@@ -39,7 +39,8 @@ async function cargarModalidades() {
 
                         <button
                             class="btn btn-sm btn-warning btn-editar"
-                            data-id="${modalidad.id_modalidad}">
+                            data-id="${modalidad.id_modalidad}"
+                            title="Editar modalidad">
 
                             <i class="bi bi-pencil-fill"></i>
 
@@ -54,13 +55,13 @@ async function cargarModalidades() {
 
                             data-id="${modalidad.id_modalidad}"
 
-                            data-activo="${modalidad.activo}">
+                            data-activo="${modalidad.activo}"
+                            title="${modalidad.activo
+                                        ? 'Inactivar modalidad'
+                                        : 'Activar modalidad'
+                                }">
 
-                            <i class="bi ${
-                                modalidad.activo
-                                    ? 'bi-x-circle-fill'
-                                    : 'bi-check-circle-fill'
-                            }"></i>
+                            <i class="bi bi-power"></i>
 
                         </button>
 
@@ -75,9 +76,9 @@ async function cargarModalidades() {
 
     configurarBotonNuevaModalidad();
 
-    configurarBotonesEditar();
+    configurarBotonesEditarModalidad();
 
-    configurarBotonesEstado();
+    configurarBotonesEstadoModalidad();
 
 
 }
@@ -173,9 +174,8 @@ function filtrarModalidades() {
 
     });
 
-    configurarBotonesEditar();
-
-    configurarBotonesEstado();
+    configurarBotonesEditarModalidad()
+    configurarBotonesEstadoModalidad()
 
 }
 
@@ -342,7 +342,7 @@ async function guardarNuevaModalidad() {
 
 }
 
-function configurarBotonesEditar() {
+function configurarBotonesEditarModalidad() {
 
     document
         .querySelectorAll('.btn-editar')
@@ -399,7 +399,7 @@ function abrirEditarModalidad() {
 
 }
 
-function configurarBotonesEstado() {
+function configurarBotonesEstadoModalidad() {
 
     document
         .querySelectorAll('.btn-estado')

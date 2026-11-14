@@ -132,6 +132,118 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'grados') {
+
+        if (!window.gradosCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/grados/grados.js';
+
+            document.body.appendChild(script);
+
+            window.gradosCargado = true;
+
+            script.onload = () => {
+
+                cargarGrados();
+
+            };
+
+        } else {
+
+            cargarGrados();
+
+        }
+
+    }
+
+    if (nombreModulo === 'anos-escolares') {
+
+        if (!window.anosEscolaresCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/anos-escolares/anos-escolares.js';
+
+            document.body.appendChild(script);
+
+            window.anosEscolaresCargado = true;
+
+            script.onload = () => {
+
+                cargarAnosEscolares();
+
+            };
+
+        } else {
+
+            cargarAnosEscolares();
+
+        }
+
+    }
+
+    if (nombreModulo === 'asignaturas') {
+
+        if (!window.asignaturasCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/asignaturas/asignaturas.js';
+
+            document.body.appendChild(script);
+
+            window.asignaturasCargado = true;
+
+            script.onload = () => {
+
+                inicializarAsignaturas();
+
+            };
+
+        } else {
+
+            inicializarAsignaturas();
+
+        }
+
+    }
+
+    if (nombreModulo === 'titulos') {
+
+        if (!window.titulosCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/titulos/titulos.js';
+
+            document.body.appendChild(script);
+
+            window.titulosCargado = true;
+
+            script.onload = () => {
+
+                inicializarTitulos();
+
+            };
+
+        } else {
+
+            inicializarTitulos();
+
+        }
+
+    }
+
 }
 
 async function cerrarSesion() {

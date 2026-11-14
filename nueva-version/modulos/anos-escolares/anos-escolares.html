@@ -1,0 +1,170 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>
+        Años Escolares
+    </h2>
+
+    <button
+        id="btnNuevoAnoEscolar"
+        class="btn btn-primary">
+
+        Nuevo Año Escolar
+
+    </button>
+
+</div>
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+
+        <input
+            type="text"
+            id="txtBuscarAnoEscolar"
+            class="form-control"
+            placeholder="Buscar año escolar...">
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Año Escolar</th>
+
+                    <th>Fecha Inicio</th>
+
+                    <th>Fecha Fin</th>
+
+                    <th>Estado</th>
+
+                    <th width="180">
+                        Acciones
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="tbodyAnosEscolares">
+
+            </tbody>
+
+        </table>
+
+            <div
+                class="modal fade"
+                id="modalAnoEscolar"
+                tabindex="-1">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+
+                            <h5
+                                id="tituloModalAnoEscolar"
+                                class="modal-title">
+
+                                Nuevo Año Escolar
+
+                            </h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal">
+                            </button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Año Escolar
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtAnoEscolar"
+                                    class="form-control"
+                                    placeholder="Ej.: 2026-2027">
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Fecha Inicio
+
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="txtFechaInicio"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Fecha Fin
+
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="txtFechaFin"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+
+                                Cancelar
+
+                            </button>
+
+                            <button
+                                type="button"
+                                id="btnGuardarAnoEscolar"
+                                class="btn btn-primary">
+
+                                Guardar
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+    </div>
+
+</div>

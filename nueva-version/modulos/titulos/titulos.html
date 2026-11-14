@@ -1,0 +1,150 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Títulos</h2>
+
+    <button
+        id="btnNuevoTitulo"
+        class="btn btn-primary">
+
+        Nuevo Título
+
+    </button>
+
+</div>
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+
+        <input
+            type="text"
+            id="txtBuscarTitulo"
+            class="form-control"
+            placeholder="Buscar título...">
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Modalidad</th>
+                    <th>Título</th>
+                    <th>Estado</th>
+                    <th width="150">Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="tbodyTitulos">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div
+    class="modal fade"
+    id="modalTitulo"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModalTitulo">
+
+                    Nuevo Título
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Modalidad
+
+                    </label>
+
+                    <select
+                        id="cmbModalidadTitulo"
+                        class="form-select">
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Título
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="txtTitulo"
+                        class="form-control">
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnGuardarTitulo"
+                    class="btn btn-primary">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

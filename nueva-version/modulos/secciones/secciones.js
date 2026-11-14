@@ -39,7 +39,8 @@ async function cargarSecciones() {
 
                         <button
                             class="btn btn-sm btn-warning btn-editar"
-                            data-id="${seccion.id_seccion}">
+                            data-id="${seccion.id_seccion}"
+                            title="Editar sección">
 
                             <i class="bi bi-pencil-fill"></i>
 
@@ -53,14 +54,13 @@ async function cargarSecciones() {
                             }"
 
                             data-id="${seccion.id_seccion}"
+                            data-activo="${seccion.activo}"
+                            title="${seccion.activo
+                                        ? 'Inactivar sección'
+                                        : 'Activar sección'
+                                }">
 
-                            data-activo="${seccion.activo}">
-
-                            <i class="bi ${
-                                seccion.activo
-                                    ? 'bi-x-circle-fill'
-                                    : 'bi-check-circle-fill'
-                            }"></i>
+                            <i class="bi bi-power"></i>
 
                         </button>
 
@@ -75,9 +75,9 @@ async function cargarSecciones() {
 
     configurarBotonNuevaSeccion();
 
-    configurarBotonesEditar();
+    configurarBotonesEditarSeccion();
 
-    configurarBotonesEstado();
+    configurarBotonesEstadoSeccion();
 
 
 }
@@ -173,9 +173,9 @@ function filtrarSecciones() {
 
     });
 
-    configurarBotonesEditar();
+    configurarBotonesEditarSeccion();
 
-    configurarBotonesEstado();
+    configurarBotonesEstadoSeccion();
 
 }
 
@@ -344,7 +344,7 @@ async function guardarNuevaSeccion() {
 
 }
 
-function configurarBotonesEditar() {
+function configurarBotonesEditarSeccion() {
 
     document
         .querySelectorAll('.btn-editar')
@@ -401,7 +401,7 @@ function abrirEditarSeccion() {
 
 }
 
-function configurarBotonesEstado() {
+function configurarBotonesEstadoSeccion() {
 
     document
         .querySelectorAll('.btn-estado')
