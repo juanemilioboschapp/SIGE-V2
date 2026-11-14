@@ -1,50 +1,84 @@
-<!DOCTYPE html>
-<html lang="es">
+document.addEventListener(
+    'DOMContentLoaded',
+    iniciarAplicacion
+);
 
-<head>
+async function iniciarAplicacion() {
 
-    <meta charset="UTF-8">
+    const { data } =
+        await supabaseClient.auth.getSession();
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    const sesion = data.session;
 
-    <title>SIGE V2 - Login</title>
+    if (!sesion) {
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        window.location.href = 'login.html';
+        return;
+    }
 
-</head>
+    document.getElementById('usuario').textContent =
+        sesion.user.email;
 
-<body>
+    configurarMenus();
 
-    <h2>Inicio de Sesión</h2>
+    cargarModulo('dashboard');
+}
 
-    <form id="frmLogin">
+function configurarMenus() {
 
-        <input
-            type="email"
-            id="correo"
-            placeholder="Correo"
-            required>
+    document
+        .querySelectorAll('[data-modulo]')
+        .forEach(menu => {
 
-        <br><br>
+            menu.addEventListener(
+                'click',
+                function(e) {
 
-        <input
-            type="password"
-            id="clave"
-            placeholder="Contraseña"
-            required>
+                    e.preventDefault();
 
-        <br><br>
+                    document
+                        .querySelectorAll('[data-modulo]')
+                        .forEach(item =>
+                            item.classList.remove('activo')
+                        );
 
-        <button type="submit">
-            Entrar
-        </button>
+                    this.classList.add('activo');
 
-    </form>
+                    cargarModulo(
+                        this.dataset.modulo
+                    );
 
-    <script src="js/supabase.js"></script>
-    <script src="js/auth.js"></script>
+                }
+            );
 
-</body>
+        });
 
-</html>
+    document
+        .getElementById('btnCerrarSesion')
+        .addEventListener(
+            'click',
+            cerrarSesion
+        );
+}
+
+async function cargarModulo(nombreModulo) {
+
+    const respuesta =
+        await fetch(
+            `modulos/${nombreModulo}/${nombreModulo}.html`
+        );
+
+    const html =
+        await respuesta.text();
+
+    document.getElementById(
+        'contenidoPrincipal'
+    ).innerHTML = html;
+}
+
+async function cerrarSesion() {
+
+    await supabaseClient.auth.signOut();
+
+    window.location.href = 'login.html';
+}
