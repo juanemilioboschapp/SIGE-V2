@@ -1,84 +1,91 @@
-document.addEventListener(
-    'DOMContentLoaded',
-    iniciarAplicacion
-);
+<!DOCTYPE html>
+<html lang="es">
 
-async function iniciarAplicacion() {
+<head>
 
-    const { data } =
-        await supabaseClient.auth.getSession();
+    <meta charset="UTF-8">
 
-    const sesion = data.session;
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    if (!sesion) {
+    <title>SIGE V2 - Login</title>
 
-        window.location.href = 'login.html';
-        return;
-    }
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-    document.getElementById('usuario').textContent =
-        sesion.user.email;
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    configurarMenus();
+</head>
 
-    cargarModulo('dashboard');
-}
+<body>
 
-function configurarMenus() {
+    <div class="container mt-5">
 
-    document
-        .querySelectorAll('[data-modulo]')
-        .forEach(menu => {
+        <div class="row justify-content-center">
 
-            menu.addEventListener(
-                'click',
-                function(e) {
+            <div class="col-md-4">
 
-                    e.preventDefault();
+                <div class="card">
 
-                    document
-                        .querySelectorAll('[data-modulo]')
-                        .forEach(item =>
-                            item.classList.remove('activo')
-                        );
+                    <div class="card-body">
 
-                    this.classList.add('activo');
+                        <h3 class="text-center mb-4">
+                            SIGE V2
+                        </h3>
 
-                    cargarModulo(
-                        this.dataset.modulo
-                    );
+                        <form id="frmLogin">
 
-                }
-            );
+                            <div class="mb-3">
 
-        });
+                                <input
+                                    type="email"
+                                    id="correo"
+                                    class="form-control"
+                                    placeholder="Correo"
+                                    required>
 
-    document
-        .getElementById('btnCerrarSesion')
-        .addEventListener(
-            'click',
-            cerrarSesion
-        );
-}
+                            </div>
 
-async function cargarModulo(nombreModulo) {
+                            <div class="mb-3">
 
-    const respuesta =
-        await fetch(
-            `modulos/${nombreModulo}/${nombreModulo}.html`
-        );
+                                <input
+                                    type="password"
+                                    id="clave"
+                                    class="form-control"
+                                    placeholder="Contraseña"
+                                    required>
 
-    const html =
-        await respuesta.text();
+                            </div>
 
-    document.getElementById(
-        'contenidoPrincipal'
-    ).innerHTML = html;
-}
+                            <button
+                                type="submit"
+                                class="btn btn-primary w-100">
 
-async function cerrarSesion() {
+                                Entrar
 
-    await supabaseClient.auth.signOut();
+                            </button>
 
-    window.location.href = 'login.html';
-}
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <script src="js/utilidades.js"></script>
+
+    <script src="js/supabase.js"></script>
+
+    <script src="js/auth.js"></script>
+
+
+</body>
+
+</html>

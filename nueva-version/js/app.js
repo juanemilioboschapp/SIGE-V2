@@ -104,6 +104,34 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'secciones') {
+
+        if (!window.seccionesCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/secciones/secciones.js';
+
+            document.body.appendChild(script);
+
+            window.seccionesCargado = true;
+
+            script.onload = () => {
+
+                cargarSecciones();
+
+            };
+
+        } else {
+
+            cargarSecciones();
+
+        }
+
+    }
+
 }
 
 async function cerrarSesion() {

@@ -22,11 +22,15 @@ async function iniciarSesion(e) {
 
     if (error) {
 
-        alert(error.message);
+        mensajeError(
+            error.message
+        );
+
         return;
+
     }
 
-    alert('Inicio de sesión correcto');
+    mensajeExito('Inicio de sesión correcto.');
 
     window.location.href = 'index.html';
 }

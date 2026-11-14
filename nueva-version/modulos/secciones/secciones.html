@@ -1,7 +1,124 @@
-<h2>
-    Secciones
-</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
 
-<p>
-    Módulo en construcción.
-</p>
+    <h2>
+        Secciones
+    </h2>
+
+    <button
+        id="btnNuevaSeccion"
+        class="btn btn-primary">
+
+        Nueva Sección
+
+    </button>
+
+</div>
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+
+        <input
+            type="text"
+            id="txtBuscarSeccion"
+            class="form-control"
+            placeholder="Buscar sección...">
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Sección</th>
+                    <th>Estado</th>
+                    <th width="180">
+                        Acciones
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="tbodySecciones">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div
+    class="modal fade"
+    id="modalSeccion"
+    tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    id="tituloModalSeccion"
+                    class="modal-title">
+
+                    Nueva Sección
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <input
+                    type="text"
+                    id="txtSeccion"
+                    class="form-control"
+                    placeholder="Sección">
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnGuardarSeccion"
+                    class="btn btn-primary">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
