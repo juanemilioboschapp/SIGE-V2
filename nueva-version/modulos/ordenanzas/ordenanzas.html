@@ -1,0 +1,168 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>
+        Ordenanzas
+    </h2>
+
+    <button
+        id="btnNuevaOrdenanza"
+        class="btn btn-primary">
+
+        Nueva Ordenanza
+
+    </button>
+
+</div>
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+
+        <input
+            type="text"
+            id="txtBuscarOrdenanza"
+            class="form-control"
+            placeholder="Buscar ordenanza...">
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Ordenanza</th>
+                    <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th width="160">Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="tbodyOrdenanzas">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div
+    class="modal fade"
+    id="modalOrdenanza"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModalOrdenanza">
+
+                    Nueva Ordenanza
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Ordenanza
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="txtOrdenanza"
+                        class="form-control">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Descripción
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="txtDescripcionOrdenanza"
+                        class="form-control">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Tipo de Ordenanza
+
+                    </label>
+
+                    <select
+                        id="cmbTipoOrdenanza"
+                        class="form-select">
+
+                        <option value="">
+                            Seleccione...
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnGuardarOrdenanza"
+                    class="btn btn-primary">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

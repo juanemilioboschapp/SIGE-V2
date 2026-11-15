@@ -244,6 +244,62 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'tipos-ordenanza') {
+
+        if (!window.tiposOrdenanzaCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/tipos-ordenanza/tipos-ordenanza.js';
+
+            document.body.appendChild(script);
+
+            window.tiposOrdenanzaCargado = true;
+
+            script.onload = () => {
+
+                inicializarTiposOrdenanza();
+
+            };
+
+        } else {
+
+            inicializarTiposOrdenanza();
+
+        }
+
+    }
+
+    if (nombreModulo === 'ordenanzas') {
+
+        if (!window.ordenanzasCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/ordenanzas/ordenanzas.js';
+
+            document.body.appendChild(script);
+
+            window.ordenanzasCargado = true;
+
+            script.onload = () => {
+
+                inicializarOrdenanzas();
+
+            };
+
+        } else {
+
+            inicializarOrdenanzas();
+
+        }
+
+    }
+
 }
 
 async function cerrarSesion() {

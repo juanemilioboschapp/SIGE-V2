@@ -29,11 +29,16 @@ body{
 
 .sidebar{
     width:270px;
+    height:100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    
     background:linear-gradient(
         180deg,
         #0b57d0 0%,
         #1565c0 45%,
         #1976d2 100%
+        
     );
 
     color:#fff;

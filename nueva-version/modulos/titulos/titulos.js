@@ -147,8 +147,8 @@ async function cargarTitulos() {
                         <td>
                             ${
                                 titulo.activo
-                                    ? 'Activo'
-                                    : 'Inactivo'
+                                    ? '<span class="badge bg-success">Activo</span>'
+                                    : '<span class="badge bg-danger">Inactivo</span>'
                             }
                         </td>
 
@@ -348,7 +348,99 @@ async function guardarTitulo() {
 
 function buscarTitulos() {
 
-    console.log('Buscar títulos');
+    const textoBusqueda =
+        document
+            .getElementById(
+                'txtBuscarTitulo'
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+    const tbody =
+        document.getElementById(
+            'tbodyTitulos'
+        );
+
+    tbody.innerHTML = '';
+
+    const titulosFiltrados =
+        titulosOriginales.filter(
+            titulo =>
+
+                titulo.titulo
+                    ?.toLowerCase()
+                    .includes(textoBusqueda)
+
+                ||
+
+                titulo.modalidades_tabla.modalidad
+                    ?.toLowerCase()
+                    .includes(textoBusqueda)
+        );
+
+    titulosFiltrados.forEach(
+        titulo => {
+
+            tbody.innerHTML += `
+                <tr>
+
+                    <td>
+                        ${titulo.modalidades_tabla.modalidad}
+                    </td>
+
+                    <td>
+                        ${titulo.titulo}
+                    </td>
+
+                    <td>
+                        ${
+                            titulo.activo
+                                ? '<span class="badge bg-success">Activo</span>'
+                                : '<span class="badge bg-danger">Inactivo</span>'
+                        }
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="btn btn-sm btn-warning btnEditarTitulo"
+                            data-id="${titulo.id_titulo}"
+                            title="Editar Título">
+
+                            <i class="bi bi-pencil-fill"></i>
+
+                        </button>
+
+                        <button
+                            class="btn btn-sm ${
+                                titulo.activo
+                                    ? 'btn-danger'
+                                    : 'btn-success'
+                            } btnEstadoTitulo"
+                            data-id="${titulo.id_titulo}"
+                            data-activo="${titulo.activo}"
+                            title="${
+                                titulo.activo
+                                    ? 'Inactivar Título'
+                                    : 'Activar Título'
+                            }">
+
+                            <i class="bi bi-power"></i>
+
+                        </button>
+
+                    </td>
+
+                </tr>
+            `;
+
+        }
+    );
+
+    configurarBotonesEditarTitulo();
+
+    configurarBotonesEstadoTitulo();
 
 }
 

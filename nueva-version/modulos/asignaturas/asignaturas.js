@@ -79,8 +79,9 @@ async function cargarAsignaturas() {
                         <td>${asignatura.codigo}</td>
                         <td>${asignatura.asignatura}</td>
                         <td>${asignatura.activo
-                                ? 'Activo'
-                                : 'Inactivo'}
+                                ? '<span class="badge bg-success">Activo</span>'
+                                : '<span class="badge bg-danger">Inactivo</span>'
+                            }
                         </td>
 
                         <td>
@@ -371,9 +372,11 @@ function buscarAsignaturas() {
                     </td>
 
                     <td>
-                        ${asignatura.activo
-                            ? 'Activo'
-                            : 'Inactivo'}
+                        ${
+                            asignatura.activo
+                                ? '<span class="badge bg-success">Activo</span>'
+                                : '<span class="badge bg-danger">Inactivo</span>'
+                        }
                     </td>
 
                     <td>
