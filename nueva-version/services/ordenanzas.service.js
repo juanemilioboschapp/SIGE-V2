@@ -5,8 +5,11 @@ async function obtenerOrdenanzas() {
             .from('ordenanzas_tabla')
             .select(`
                 *,
-                tipos_ordenanza_tabla (
-                    tipo_ordenanza
+                ordenanzas_tipos_tabla (
+                    id_tipo_ordenanza,
+                    tipos_ordenanza_tabla (
+                        tipo_ordenanza
+                    )
                 )
             `)
             .order('ordenanza');
@@ -19,7 +22,7 @@ async function obtenerOrdenanzas() {
 
 }
 
-async function guardarOrdenanzaBD(datos) {
+async function guardarOrdenanzaBD(datos, tiposSeleccionados) {
 
     const { data, error } =
         await supabaseClient
@@ -31,14 +34,31 @@ async function guardarOrdenanzaBD(datos) {
         throw error;
     }
 
+    const idOrdenanza =
+        data[0].id_ordenanza;
+
+    const relaciones =
+        tiposSeleccionados.map(
+            idTipo => ({
+                id_ordenanza: idOrdenanza,
+                id_tipo_ordenanza: idTipo
+            })
+        );
+
+    const { error: errorTipos } =
+        await supabaseClient
+            .from('ordenanzas_tipos_tabla')
+            .insert(relaciones);
+
+    if (errorTipos) {
+        throw errorTipos;
+    }
+
     return data;
 
 }
 
-async function actualizarOrdenanza(
-    id,
-    datos
-) {
+async function actualizarOrdenanza(id, datos, tiposSeleccionados) {
 
     const { data, error } =
         await supabaseClient
@@ -52,6 +72,36 @@ async function actualizarOrdenanza(
 
     if (error) {
         throw error;
+    }
+
+    const { error: errorDelete } =
+        await supabaseClient
+            .from('ordenanzas_tipos_tabla')
+            .delete()
+            .eq(
+                'id_ordenanza',
+                id
+            );
+
+    if (errorDelete) {
+        throw errorDelete;
+    }
+
+    const relaciones =
+        tiposSeleccionados.map(
+            idTipo => ({
+                id_ordenanza: id,
+                id_tipo_ordenanza: idTipo
+            })
+        );
+
+    const { error: errorInsert } =
+        await supabaseClient
+            .from('ordenanzas_tipos_tabla')
+            .insert(relaciones);
+
+    if (errorInsert) {
+        throw errorInsert;
     }
 
     return data;

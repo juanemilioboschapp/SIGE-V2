@@ -26,7 +26,7 @@ async function inicializarOrdenanzas() {
 
     configurarEventosOrdenanzas();
 
-    await cargarComboTiposOrdenanza();
+    await cargarTiposOrdenanzaCheckboxes();
 
     await cargarOrdenanzas();
 
@@ -97,7 +97,8 @@ async function cargarOrdenanzas() {
                         </td>
 
                         <td>
-                            ${ordenanza.tipos_ordenanza_tabla.tipo_ordenanza}
+                            ${ordenanza.ordenanzas_tipos_tabla?.map(
+                            item => item.tipos_ordenanza_tabla.tipo_ordenanza).join(', ')}
                         </td>
 
                         <td>
@@ -276,10 +277,29 @@ function abrirEditarOrdenanza() {
     ).value =
         ordenanza.descripcion;
 
-    document.getElementById(
-        'cmbTipoOrdenanza'
-    ).value =
-        ordenanza.id_tipo_ordenanza;
+    // Limpiar todos los checks
+
+    document
+        .querySelectorAll('.chkTipoOrdenanza')
+        .forEach(check => {
+            check.checked = false;
+        });
+
+    // Marcar los tipos asociados
+
+    ordenanza.ordenanzas_tipos_tabla
+        ?.forEach(relacion => {
+
+            const checkbox =
+                document.getElementById(
+                    `tipo_${relacion.id_tipo_ordenanza}`
+                );
+
+            if (checkbox) {
+                checkbox.checked = true;
+            }
+
+        });
 
     modalOrdenanza.show();
 
@@ -345,10 +365,12 @@ function abrirNuevaOrdenanza() {
         'txtDescripcionOrdenanza'
     ).value = '';
 
-    document.getElementById(
-        'cmbTipoOrdenanza'
-    ).value = '';
-
+    document
+    .querySelectorAll('.chkTipoOrdenanza')
+    .forEach(check => {
+        check.checked = false;
+    });
+    
     modalOrdenanza.show();
 
 }
@@ -378,38 +400,25 @@ async function guardarOrdenanza() {
             .value
             .trim();
 
-        const idTipoOrdenanza =
-            document.getElementById(
-                'cmbTipoOrdenanza'
-            )
-            .value;
+        const tiposSeleccionados = obtenerTiposOrdenanzaSeleccionados();
+
+        if (tiposSeleccionados.length === 0) {
+
+            mensajeError('Debe seleccionar al menos un tipo de ordenanza.');
+            return;
+
+        }
 
         if (!ordenanza) {
 
-            mensajeError(
-                'Debe indicar la ordenanza.'
-            );
-
+            mensajeError('Debe indicar la ordenanza.');
             return;
 
         }
 
         if (!descripcion) {
 
-            mensajeError(
-                'Debe indicar la descripción.'
-            );
-
-            return;
-
-        }
-
-        if (!idTipoOrdenanza) {
-
-            mensajeError(
-                'Debe seleccionar el tipo de ordenanza.'
-            );
-
+            mensajeError('Debe indicar la descripción.');
             return;
 
         }
@@ -433,10 +442,7 @@ async function guardarOrdenanza() {
 
         if (duplicada) {
 
-            mensajeError(
-                'La ordenanza ya existe.'
-            );
-
+            mensajeError('La ordenanza ya existe.');
             return;
 
         }
@@ -447,33 +453,23 @@ async function guardarOrdenanza() {
 
             descripcion,
 
-            id_tipo_ordenanza:
-                Number(
-                    idTipoOrdenanza
-                )
-
         };
 
         if (ordenanzaEditando) {
 
-            await actualizarOrdenanza(
+           await actualizarOrdenanza(
                 ordenanzaEditando.id_ordenanza,
-                datos
+                datos,
+                tiposSeleccionados
             );
 
-            mensajeExito(
-                'Ordenanza actualizada correctamente.'
-            );
+            mensajeExito('Ordenanza actualizada correctamente.');
 
         } else {
 
-            await guardarOrdenanzaBD(
-                datos
-            );
+            await guardarOrdenanzaBD(datos, tiposSeleccionados);
 
-            mensajeExito(
-                'Ordenanza guardada correctamente.'
-            );
+            mensajeExito('Ordenanza guardada correctamente.');
 
         }
 
@@ -485,9 +481,8 @@ async function guardarOrdenanza() {
 
         console.error(error);
 
-        mensajeError(
-            'Error al guardar la ordenanza.'
-        );
+        mensajeError(error.message || 'Error al guardar la ordenanza.');
+
 
     } finally {
 
@@ -517,27 +512,48 @@ function buscarOrdenanzas() {
 
     const ordenanzasFiltradas =
         ordenanzasOriginales.filter(
-            ordenanza =>
+            ordenanza => {
 
-                ordenanza.ordenanza
-                    ?.toLowerCase()
-                    .includes(textoBusqueda)
+                const tipos =
+                    (ordenanza.ordenanzas_tipos_tabla || [])
+                        .map(
+                            item =>
+                                item.tipos_ordenanza_tabla?.tipo_ordenanza || ''
+                        )
+                        .join(', ')
+                        .toLowerCase();
 
-                ||
+                return (
 
-                ordenanza.descripcion
-                    ?.toLowerCase()
-                    .includes(textoBusqueda)
+                    ordenanza.ordenanza
+                        ?.toLowerCase()
+                        .includes(textoBusqueda)
 
-                ||
+                    ||
 
-                ordenanza.tipos_ordenanza_tabla.tipo_ordenanza
-                    ?.toLowerCase()
-                    .includes(textoBusqueda)
+                    ordenanza.descripcion
+                        ?.toLowerCase()
+                        .includes(textoBusqueda)
+
+                    ||
+
+                    tipos.includes(textoBusqueda)
+
+                );
+
+            }
         );
 
     ordenanzasFiltradas.forEach(
         ordenanza => {
+
+            const tipos =
+                (ordenanza.ordenanzas_tipos_tabla || [])
+                    .map(
+                        item =>
+                            item.tipos_ordenanza_tabla?.tipo_ordenanza || ''
+                    )
+                    .join(', ');
 
             tbody.innerHTML += `
                 <tr>
@@ -551,7 +567,7 @@ function buscarOrdenanzas() {
                     </td>
 
                     <td>
-                        ${ordenanza.tipos_ordenanza_tabla.tipo_ordenanza}
+                        ${tipos}
                     </td>
 
                     <td>
@@ -602,6 +618,71 @@ function buscarOrdenanzas() {
     configurarBotonesEditarOrdenanza();
 
     configurarBotonesEstadoOrdenanza();
+
+}
+
+async function cargarTiposOrdenanzaCheckboxes() {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from('tipos_ordenanza_tabla')
+            .select('*')
+            .eq('activo', true)
+            .order('tipo_ordenanza');
+
+        if (error) throw error;
+
+        const contenedor =
+            document.getElementById(
+                'contenedorTiposOrdenanza'
+            );
+
+        contenedor.innerHTML = '';
+
+        data.forEach(tipo => {
+
+            contenedor.innerHTML += `
+                <div class="form-check">
+                    <input
+                        class="form-check-input chkTipoOrdenanza"
+                        type="checkbox"
+                        value="${tipo.id_tipo_ordenanza}"
+                        id="tipo_${tipo.id_tipo_ordenanza}">
+
+                    <label
+                        class="form-check-label"
+                        for="tipo_${tipo.id_tipo_ordenanza}">
+                        ${tipo.tipo_ordenanza}
+                    </label>
+                </div>
+            `;
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensajeError(error.message);
+
+    }
+
+}
+
+function obtenerTiposOrdenanzaSeleccionados() {
+
+    const tipos = [];
+
+    document
+        .querySelectorAll('.chkTipoOrdenanza:checked')
+        .forEach(check => {
+
+            tipos.push(Number(check.value));
+
+        });
+
+    return tipos;
 
 }
 
