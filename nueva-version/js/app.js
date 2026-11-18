@@ -1,7 +1,4 @@
-document.addEventListener(
-    'DOMContentLoaded',
-    iniciarAplicacion
-);
+document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
 
@@ -188,29 +185,29 @@ async function cargarModulo(nombreModulo) {
 
     }
 
-    if (nombreModulo === 'asignaturas') {
+    if (nombreModulo === 'componentes-curriculares') {
 
-        if (!window.asignaturasCargado) {
+        if (!window.componentesCurricularesCargado) {
 
             const script =
                 document.createElement('script');
 
             script.src =
-                'modulos/asignaturas/asignaturas.js';
+                'modulos/componentes-curriculares/componentes-curriculares.js';
 
             document.body.appendChild(script);
 
-            window.asignaturasCargado = true;
+            window.componentesCurricularesCargado = true;
 
             script.onload = () => {
 
-                inicializarAsignaturas();
+                inicializarComponentesCurriculares();
 
             };
 
         } else {
 
-            inicializarAsignaturas();
+            inicializarComponentesCurriculares();
 
         }
 
@@ -295,6 +292,41 @@ async function cargarModulo(nombreModulo) {
         } else {
 
             inicializarOrdenanzas();
+
+        }
+
+    }
+
+    if (nombreModulo === 'detalle-ordenanza-curricular') {
+
+        if (
+            !window.detalleOrdenanzaCurricularCargado
+        ) {
+
+            const script =
+                document.createElement(
+                    'script'
+                );
+
+            script.src =
+                'modulos/detalle-ordenanza-curricular/detalle-ordenanza-curricular.js';
+
+            document.body.appendChild(
+                script
+            );
+
+            window.detalleOrdenanzaCurricularCargado =
+                true;
+
+            script.onload = () => {
+
+                inicializarDetalleOrdenanzaCurricular();
+
+            };
+
+        } else {
+
+            inicializarDetalleOrdenanzaCurricular();
 
         }
 

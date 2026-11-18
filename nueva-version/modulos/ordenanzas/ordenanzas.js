@@ -28,6 +28,8 @@ async function inicializarOrdenanzas() {
 
     await cargarTiposOrdenanzaCheckboxes();
 
+    await cargarFormasEvaluacion();
+
     await cargarOrdenanzas();
 
 }
@@ -301,7 +303,14 @@ function abrirEditarOrdenanza() {
 
         });
 
-    modalOrdenanza.show();
+    validarFormaEvaluacion();
+
+        document.getElementById(
+            'cmbFormaEvaluacion'
+        ).value =
+            ordenanza.id_forma_evaluacion || '';
+    
+     modalOrdenanza.show();
 
 }
 
@@ -370,6 +379,18 @@ function abrirNuevaOrdenanza() {
     .forEach(check => {
         check.checked = false;
     });
+
+    document.getElementById(
+    'cmbFormaEvaluacion'
+    ).value = '';
+
+    document.getElementById(
+        'grupoFormaEvaluacion'
+    ).style.display = 'none';
+    
+    validarFormaEvaluacion();
+
+    
     
     modalOrdenanza.show();
 
@@ -400,25 +421,77 @@ async function guardarOrdenanza() {
             .value
             .trim();
 
-        const tiposSeleccionados = obtenerTiposOrdenanzaSeleccionados();
+        const tiposSeleccionados =
+            obtenerTiposOrdenanzaSeleccionados();
+
+        const idFormaEvaluacion =
+            document.getElementById(
+                'cmbFormaEvaluacion'
+            ).value;
+
+        const tiposMarcados =
+            document.querySelectorAll(
+                '.chkTipoOrdenanza:checked'
+            );
+
+        let requiereFormaEvaluacion = false;
+
+        tiposMarcados.forEach(check => {
+
+            const texto =
+                check.parentElement
+                    .querySelector('label')
+                    .textContent
+                    .trim()
+                    .toUpperCase();
+
+            if (
+                texto.includes('EVALU')
+            ) {
+                requiereFormaEvaluacion = true;
+            }
+
+        });
 
         if (tiposSeleccionados.length === 0) {
 
-            mensajeError('Debe seleccionar al menos un tipo de ordenanza.');
+            mensajeError(
+                'Debe seleccionar al menos un tipo de ordenanza.'
+            );
+
+            return;
+
+        }
+
+        if (
+            requiereFormaEvaluacion &&
+            !idFormaEvaluacion
+        ) {
+
+            mensajeError(
+                'Debe seleccionar la forma de evaluación.'
+            );
+
             return;
 
         }
 
         if (!ordenanza) {
 
-            mensajeError('Debe indicar la ordenanza.');
+            mensajeError(
+                'Debe indicar la ordenanza.'
+            );
+
             return;
 
         }
 
         if (!descripcion) {
 
-            mensajeError('Debe indicar la descripción.');
+            mensajeError(
+                'Debe indicar la descripción.'
+            );
+
             return;
 
         }
@@ -429,20 +502,23 @@ async function guardarOrdenanza() {
 
                     item.ordenanza
                         .toUpperCase()
-                        ===
+                    ===
                     ordenanza
                         .toUpperCase()
 
                     &&
 
                     item.id_ordenanza
-                        !==
+                    !==
                     ordenanzaEditando?.id_ordenanza
             );
 
         if (duplicada) {
 
-            mensajeError('La ordenanza ya existe.');
+            mensajeError(
+                'La ordenanza ya existe.'
+            );
+
             return;
 
         }
@@ -453,23 +529,35 @@ async function guardarOrdenanza() {
 
             descripcion,
 
+            id_forma_evaluacion:
+                requiereFormaEvaluacion
+                    ? Number(idFormaEvaluacion)
+                    : null
+
         };
 
         if (ordenanzaEditando) {
 
-           await actualizarOrdenanza(
+            await actualizarOrdenanza(
                 ordenanzaEditando.id_ordenanza,
                 datos,
                 tiposSeleccionados
             );
 
-            mensajeExito('Ordenanza actualizada correctamente.');
+            mensajeExito(
+                'Ordenanza actualizada correctamente.'
+            );
 
         } else {
 
-            await guardarOrdenanzaBD(datos, tiposSeleccionados);
+            await guardarOrdenanzaBD(
+                datos,
+                tiposSeleccionados
+            );
 
-            mensajeExito('Ordenanza guardada correctamente.');
+            mensajeExito(
+                'Ordenanza guardada correctamente.'
+            );
 
         }
 
@@ -481,8 +569,10 @@ async function guardarOrdenanza() {
 
         console.error(error);
 
-        mensajeError(error.message || 'Error al guardar la ordenanza.');
-
+        mensajeError(
+            error.message ||
+            'Error al guardar la ordenanza.'
+        );
 
     } finally {
 
@@ -660,6 +750,17 @@ async function cargarTiposOrdenanzaCheckboxes() {
 
         });
 
+        document
+    .querySelectorAll('.chkTipoOrdenanza')
+    .forEach(check => {
+
+        check.addEventListener(
+            'change',
+            validarFormaEvaluacion
+        );
+
+    });
+
     } catch (error) {
 
         console.error(error);
@@ -683,6 +784,97 @@ function obtenerTiposOrdenanzaSeleccionados() {
         });
 
     return tipos;
+
+}
+
+// =====================================================
+// FORMAS DE EVALUACIÓN
+// =====================================================
+
+async function cargarFormasEvaluacion() {
+
+    try {
+
+        const formas =
+            await obtenerFormasEvaluacionActivas();
+
+        const combo =
+            document.getElementById(
+                'cmbFormaEvaluacion'
+            );
+
+        combo.innerHTML = `
+            <option value="">
+                Seleccione...
+            </option>
+        `;
+
+        formas.forEach(
+            forma => {
+
+                combo.innerHTML += `
+                    <option
+                        value="${forma.id_forma_evaluacion}">
+                        ${forma.forma_evaluacion}
+                    </option>
+                `;
+
+            }
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensajeError(
+            'Error al cargar las formas de evaluación.'
+        );
+
+    }
+}
+
+function validarFormaEvaluacion() {
+
+    const tiposSeleccionados =
+        document.querySelectorAll(
+            '.chkTipoOrdenanza:checked'
+        );
+
+    let esEvaluacion = false;
+
+    tiposSeleccionados.forEach(
+        check => {
+
+            const texto =
+                check.parentElement
+                    .querySelector('label')
+                    .textContent
+                    .trim()
+                    .toUpperCase();
+
+            if (
+                texto.includes('EVALU')
+            ) {
+                esEvaluacion = true;
+            }
+
+        }
+    );
+
+    document.getElementById(
+        'grupoFormaEvaluacion'
+    ).style.display =
+        esEvaluacion
+            ? 'block'
+            : 'none';
+
+    if (!esEvaluacion) {
+
+        document.getElementById(
+            'cmbFormaEvaluacion'
+        ).value = '';
+
+    }
 
 }
 

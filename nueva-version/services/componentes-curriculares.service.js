@@ -1,10 +1,10 @@
-async function obtenerAsignaturas() {
+async function obtenerComponentesCurriculares() {
 
     const { data, error } =
         await supabaseClient
-            .from('asignaturas_tabla')
+            .from('componentes_curriculares_tabla')
             .select('*')
-            .order('asignatura');
+            .order('componente');
 
     if (error) {
         throw error;
@@ -13,11 +13,11 @@ async function obtenerAsignaturas() {
     return data;
 }
 
-async function guardarAsignaturaBD(datos) {
+async function guardarComponenteBD(datos) {
 
     const { data, error } =
         await supabaseClient
-            .from('asignaturas_tabla')
+            .from('componentes_curriculares_tabla')
             .insert([datos])
             .select();
 
@@ -28,13 +28,14 @@ async function guardarAsignaturaBD(datos) {
     return data;
 }
 
-async function actualizarAsignatura(id, datos) {
+
+async function actualizarComponente(id, datos) {
 
     const { data, error } =
         await supabaseClient
-            .from('asignaturas_tabla')
+            .from('componentes_curriculares_tabla')
             .update(datos)
-            .eq('id_asignatura', id)
+            .eq('id_componente', id)
             .select();
 
     if (error) {
@@ -44,19 +45,19 @@ async function actualizarAsignatura(id, datos) {
     return data;
 }
 
-async function cambiarEstadoAsignatura(
+async function cambiarEstadoComponente(
     id,
     activo
 ) {
 
     const { data, error } =
         await supabaseClient
-            .from('asignaturas_tabla')
+            .from('componentes_curriculares_tabla')
             .update({
                 activo
             })
             .eq(
-                'id_asignatura',
+                'id_componente',
                 id
             )
             .select();

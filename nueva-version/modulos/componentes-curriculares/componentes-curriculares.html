@@ -1,13 +1,13 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
 
     <h2>
-        Asignaturas
+        Componentes Curriculares
     </h2>
 
     <button
-        id="btnNuevaAsignatura"
+        id="btnNuevoComponente"
         class="btn btn-primary">
-        Nueva Asignatura
+        Nuevo Componente Curricular
     </button>
 
 </div>
@@ -18,9 +18,9 @@
 
         <input
             type="text"
-            id="txtBuscarAsignatura"
+            id="txtBuscarComponente"
             class="form-control"
-            placeholder="Buscar asignatura...">
+            placeholder="Buscar componente curricular...">
 
     </div>
 
@@ -36,14 +36,15 @@
 
                 <tr>
                     <th>Código</th>
-                    <th>Asignatura</th>
+                    <th>Tipo</th>
+                    <th>Componente</th>
                     <th>Estado</th>
                     <th width="180">Acciones</th>
                 </tr>
 
             </thead>
 
-            <tbody id="tbodyAsignaturas">
+            <tbody id="tbodyComponentes">
 
             </tbody>
 
@@ -55,7 +56,7 @@
 
 <div
     class="modal fade"
-    id="modalAsignatura"
+    id="modalComponente"
     tabindex="-1">
 
     <div class="modal-dialog">
@@ -66,9 +67,9 @@
 
                 <h5
                     class="modal-title"
-                    id="tituloModalAsignatura">
+                    id="tituloModalComponente">
 
-                    Nueva Asignatura
+                    Nuevo Componente Curricular
 
                 </h5>
 
@@ -85,7 +86,7 @@
                 <div class="mb-3">
 
                     <label
-                        for="txtCodigoAsignatura"
+                        for="txtCodigoComponente"
                         class="form-label">
 
                         Código
@@ -94,7 +95,7 @@
 
                     <input
                         type="text"
-                        id="txtCodigoAsignatura"
+                        id="txtCodigoComponente"
                         class="form-control"
                         maxlength="20">
 
@@ -103,16 +104,42 @@
                 <div class="mb-3">
 
                     <label
-                        for="txtAsignatura"
+                        for="cmbTipoComponente"
                         class="form-label">
 
-                        Asignatura
+                        Tipo
+
+                    </label>
+
+                    <select
+                        id="cmbTipoComponente"
+                        class="form-select">
+
+                        <option value="ASIGNATURA">
+                            Asignatura
+                        </option>
+
+                        <option value="MODULO">
+                            Módulo
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label
+                        for="txtComponente"
+                        class="form-label">
+
+                        Componente Curricular
 
                     </label>
 
                     <input
                         type="text"
-                        id="txtAsignatura"
+                        id="txtComponente"
                         class="form-control"
                         maxlength="100">
 
@@ -133,7 +160,7 @@
 
                 <button
                     type="button"
-                    id="btnGuardarAsignatura"
+                    id="btnGuardarComponente"
                     class="btn btn-primary">
 
                     Guardar
