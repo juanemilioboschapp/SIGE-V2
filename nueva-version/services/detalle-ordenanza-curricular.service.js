@@ -5,15 +5,30 @@ async function obtenerOrdenanzasCurriculares() {
             .from('ordenanzas_tabla')
             .select(`
                 id_ordenanza,
-                ordenanza
+                ordenanza,
+                ordenanzas_tipos_tabla (
+                    tipos_ordenanza_tabla (
+                        tipo_ordenanza
+                    )
+                )
             `)
-            .eq('activo', true);
+            .eq('activo', true)
+            .order('ordenanza');
 
     if (error) {
         throw error;
     }
 
-    return data;
+    return data.filter(ordenanza =>
+
+        ordenanza.ordenanzas_tipos_tabla?.some(
+            relacion =>
+                relacion.tipos_ordenanza_tabla?.tipo_ordenanza
+                    ?.toUpperCase()
+                    .includes('CURRICULAR')
+        )
+
+    );
 
 }
 
@@ -85,5 +100,175 @@ async function obtenerDetalleOrdenanzaCurricular(
     }
 
     return data;
+
+}
+
+async function obtenerComponentesCurricularesActivos() {
+
+    const { data, error } =
+        await supabaseClient
+            .from(
+                'componentes_curriculares_tabla'
+            )
+            .select('*')
+            .eq('activo', true)
+            .order('componente');
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+
+}
+
+async function guardarDetalleOrdenanzaCurricularBD(datos) {
+
+    const { data, error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .insert([datos])
+            .select();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+
+}
+
+async function duplicarDetalleOrdenanzaCurricular(
+    registros
+) {
+
+    const { data, error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .insert(
+                registros
+            )
+            .select();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+
+}
+
+async function existeDetalleOrdenanzaCurricular(
+    idOrdenanza,
+    idModalidad,
+    idTitulo,
+    idGrado
+) {
+
+    const { data, error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .select(
+                'id_detalle'
+            )
+            .eq(
+                'id_ordenanza',
+                idOrdenanza
+            )
+            .eq(
+                'id_modalidad',
+                idModalidad
+            )
+            .eq(
+                'id_titulo',
+                idTitulo
+            )
+            .eq(
+                'id_grado',
+                idGrado
+            )
+            .limit(1);
+
+    if (error) {
+        throw error;
+    }
+
+    return data.length > 0;
+
+}
+
+async function actualizarDetalleOrdenanzaCurricularBD(
+    idDetalle,
+    datos
+) {
+
+    const { data, error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .update(datos)
+            .eq(
+                'id_detalle',
+                idDetalle
+            )
+            .select();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+
+}
+
+async function eliminarDetalleOrdenanzaCurricularBD(
+    idDetalle
+) {
+
+    const { error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .delete()
+            .eq(
+                'id_detalle',
+                idDetalle
+            );
+
+    if (error) {
+        throw error;
+    }
+
+}
+
+async function actualizarOrdenDetalleOrdenanza(
+    idDetalle,
+    orden
+) {
+
+    const { error } =
+        await supabaseClient
+            .from(
+                'detalle_ordenanza_curricular_tabla'
+            )
+            .update({
+                orden_presentacion: orden
+            })
+            .eq(
+                'id_detalle',
+                idDetalle
+            );
+
+    if (error) {
+        throw error;
+    }
 
 }

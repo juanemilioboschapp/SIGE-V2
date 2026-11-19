@@ -332,6 +332,75 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'estructura-curricular') {
+
+        if (
+            !window.estructuraCurricularCargado
+        ) {
+
+            const script =
+                document.createElement(
+                    'script'
+                );
+
+            script.src =
+                'modulos/estructura-curricular/estructura-curricular.js';
+
+            document.body.appendChild(
+                script
+            );
+
+            window.estructuraCurricularCargado =
+                true;
+
+            script.onload = () => {
+
+                inicializarEstructuraCurricular();
+
+            };
+
+        } else {
+
+            inicializarEstructuraCurricular();
+
+        }
+
+    }
+
+    if (
+    nombreModulo === 'datos-centro') {
+
+        if (!window.datosCentroCargado) {
+
+            const script =
+                document.createElement(
+                    'script'
+                );
+
+            script.src =
+                'modulos/datos-centro/datos-centro.js';
+
+            document.body.appendChild(
+                script
+            );
+
+            window.datosCentroCargado =
+                true;
+
+            script.onload = () => {
+
+                inicializarDatosCentro();
+
+            };
+
+        } else {
+
+            inicializarDatosCentro();
+
+        }
+
+    }
+
 }
 
 async function cerrarSesion() {

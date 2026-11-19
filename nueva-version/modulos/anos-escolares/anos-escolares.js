@@ -53,7 +53,8 @@ async function cargarAnosEscolares() {
                 <td class="btn-acciones">
 
                     <button
-                        class="btn btn-sm btn-warning btn-editar"
+                        
+                    class="btn btn-sm btn-outline-primary btn-editar"
                         data-id="${ano.id_ano}"
                         title="Editar año escolar">
 

@@ -38,7 +38,7 @@ async function cargarModalidades() {
                     <td class="btn-acciones">
 
                         <button
-                            class="btn btn-sm btn-warning btn-editar"
+                            class="btn btn-sm btn-outline-primary btn-editar"
                             data-id="${modalidad.id_modalidad}"
                             title="Editar modalidad">
 

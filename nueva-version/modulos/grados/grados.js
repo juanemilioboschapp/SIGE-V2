@@ -38,7 +38,7 @@ async function cargarGrados() {
                     <td class="btn-acciones">
 
                         <button
-                            class="btn btn-sm btn-warning btn-editar"
+                            class="btn btn-sm btn-outline-primary btn-editar"
                             data-id="${grado.id_grado}"
                             title="Editar grado">
 

@@ -155,7 +155,7 @@ async function cargarTitulos() {
                         <td>
 
                             <button
-                                class="btn btn-sm btn-warning btnEditarTitulo"
+                                class="btn btn-sm btn-outline-primary btnEditarTitulo"
                                 data-id="${titulo.id_titulo}"
                                 title="Editar Título">
 

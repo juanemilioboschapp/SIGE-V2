@@ -101,7 +101,7 @@ async function cargarTiposOrdenanza() {
                         <td>
 
                             <button
-                                class="btn btn-sm btn-warning btnEditarTipoOrdenanza"
+                                class="btn btn-sm btn-outline-primary btnEditarTipoOrdenanza"
                                 data-id="${tipo.id_tipo_ordenanza}"
                                 title="Editar Tipo">
 

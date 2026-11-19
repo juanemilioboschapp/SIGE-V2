@@ -1,0 +1,510 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>
+
+        Datos del Centro
+
+    </h2>
+
+    <button
+        id="btnNuevoCentro"
+        class="btn btn-success">
+
+        Nuevo
+
+    </button>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <table
+            class="table table-striped table-sm">
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Código
+                    </th>
+
+                    <th>
+                        Centro
+                    </th>
+
+                    <th>
+                        Regional
+                    </th>
+
+                    <th>
+                        Distrito
+                    </th>
+
+                    <th>
+                        Director
+                    </th>
+
+                    <th>
+                        Estado
+                    </th>
+
+                    <th width="180">
+                        Acciones
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody
+                id="tbodyDatosCentro">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- MODAL -->
+
+<div
+    class="modal fade"
+    id="modalDatosCentro"
+    tabindex="-1">
+
+    <div class="modal-dialog modal-xl">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModalCentro">
+
+                    Nuevo Centro
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <ul
+                    class="nav nav-tabs"
+                    id="tabsCentro">
+
+                    <li class="nav-item">
+
+                        <button
+                            type="button"
+                            class="nav-link active"
+                            data-bs-toggle="tab"
+                            data-bs-target="#tabGeneral">
+
+                            General
+
+                        </button>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <button
+                            type="button"
+                            class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#tabAutoridades">
+
+                            Autoridades
+
+                        </button>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <button
+                            type="button"
+                            class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#tabLogos">
+
+                            Logos
+
+                        </button>
+
+                    </li>
+
+                </ul>
+
+                <div class="tab-content mt-3">
+
+                    <div
+                        class="tab-pane fade show active"
+                        id="tabGeneral">
+
+                        <div class="row">
+
+                            <div class="col-md-8">
+
+                                <label class="form-label">
+                                    Nombre del Centro *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtNombreCentro"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label class="form-label">
+                                    Código Centro *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtCodigoCentro"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                        <div class="row mt-3">
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Regional *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtRegional"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Distrito *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtDistrito"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Provincia *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtProvincia"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-md-3">
+
+                                <label class="form-label">
+                                    Municipio *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtMunicipio"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                        <div class="row mt-3">
+
+                            <div class="col-md-12">
+
+                                <label class="form-label">
+                                    Dirección *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtDireccion"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                        <div class="row mt-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Teléfono
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtTelefono"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Correo Electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="txtCorreo"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                        <div class="row mt-3">
+
+                            <div class="col-md-12">
+
+                                <label class="form-label">
+                                    Eslogan
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="txtEslogan"
+                                    class="form-control">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                    class="tab-pane fade"
+                    id="tabAutoridades">
+
+                    <div class="row">
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Director del Centro
+                            </label>
+
+                            <input
+                                type="text"
+                                id="txtDirector"
+                                class="form-control">
+
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Coordinador de Registro / Secretario Docente
+                            </label>
+
+                            <input
+                                type="text"
+                                id="txtCoordinadorRegistro"
+                                class="form-control">
+
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Director Distrital
+                            </label>
+
+                            <input
+                                type="text"
+                                id="txtDirectorDistrital"
+                                class="form-control">
+
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Técnico de Acreditación y Titulación de Estudios
+                            </label>
+
+                            <input
+                                type="text"
+                                id="txtTecnicoAcreditacion"
+                                class="form-control">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                    <div
+                        class="tab-pane fade"
+                        id="tabLogos">
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Logo MINERD
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="fileLogoMinerd"
+                                    class="form-control"
+                                    accept="image/*">
+
+                                <div
+                                    class="border rounded mt-3 p-3 text-center">
+
+                                    <img
+                                        id="previewLogoMinerd"
+                                        src=""
+                                        alt="Logo MINERD"
+                                        style="
+                                            max-width:150px;
+                                            max-height:150px;
+                                            display:none;
+                                            object-fit:contain;
+                                        ">
+
+                                    <div
+                                        id="textoLogoMinerd"
+                                        class="text-muted">
+
+                                        Sin imagen seleccionada
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Logo del Centro
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="fileLogoCentro"
+                                    class="form-control"
+                                    accept="image/*">
+
+                                <div
+                                    class="border rounded mt-3 p-3 text-center">
+
+                                    <img
+                                        id="previewLogoCentro"
+                                        src=""
+                                        alt="Logo Centro"
+                                        style="
+                                            max-width:150px;
+                                            max-height:150px;
+                                            display:none;
+                                            object-fit:contain;
+                                        ">
+
+                                    <div
+                                        id="textoLogoCentro"
+                                        class="text-muted">
+
+                                        Sin imagen seleccionada
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info mt-4">
+
+                            <strong>Recomendación:</strong>
+
+                            Utilice imágenes PNG con fondo transparente y tamaño aproximado de
+                            <strong>300 x 300 píxeles</strong> o superior para obtener la mejor
+                            calidad en reportes, certificaciones, actas y récord académico.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnGuardarCentro"
+                    class="btn btn-primary">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

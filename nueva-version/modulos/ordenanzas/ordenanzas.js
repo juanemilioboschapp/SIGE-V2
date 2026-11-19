@@ -114,7 +114,7 @@ async function cargarOrdenanzas() {
                         <td>
 
                             <button
-                                class="btn btn-sm btn-warning btnEditarOrdenanza"
+                                class="btn btn-sm btn-outline-primary btnEditarOrdenanza"
                                 data-id="${ordenanza.id_ordenanza}"
                                 title="Editar Ordenanza">
 
@@ -671,7 +671,7 @@ function buscarOrdenanzas() {
                     <td>
 
                         <button
-                            class="btn btn-sm btn-warning btnEditarOrdenanza"
+                            class="btn btn-sm btn-outline-primary btnEditarOrdenanza"
                             data-id="${ordenanza.id_ordenanza}"
                             title="Editar Ordenanza">
 

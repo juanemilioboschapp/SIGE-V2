@@ -92,7 +92,7 @@ async function cargarComponentesCurriculares() {
                         <td>
 
                             <button
-                                class="btn btn-sm btn-warning btnEditarComponente"
+                                class="btn btn-sm btn-outline-primary btnEditarComponente"
                                 data-id="${componente.id_componente}"
                                 title="Editar componente curricular">
 
@@ -182,7 +182,7 @@ function abrirNuevoComponente() {
     document.getElementById(
         'tituloModalComponente'
     ).textContent =
-        'Nuevo Componente Curricular';
+        'Agregar Componente Curricular';
 
     document.getElementById(
         'txtCodigoComponente'
@@ -411,7 +411,7 @@ function buscarComponentes() {
                     <td>
 
                         <button
-                            class="btn btn-sm btn-warning btnEditarComponente"
+                            class="btn btn-sm btn-outline-primary"
                             data-id="${componente.id_componente}"
                             title="Editar Componente Curricular">
 
