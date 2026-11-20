@@ -24,10 +24,17 @@ async function cargarCentros() {
 
     try {
 
-        centros =
-            await obtenerCentros();
+        centros = await obtenerCentros();
 
         mostrarCentros();
+
+        if (centros.length > 0) {
+
+            actualizarSidebarCentro(
+                centros[0]
+            );
+
+        }
 
     } catch (error) {
 
@@ -36,6 +43,38 @@ async function cargarCentros() {
         mensajeError(
             'Error cargando los centros.'
         );
+
+    }
+
+}
+
+function actualizarSidebarCentro(centro) {
+
+    const logoSidebar =
+        document.getElementById(
+            'logoSidebar'
+        );
+
+    const nombreCentroSidebar =
+        document.getElementById(
+            'nombreCentroSidebar'
+        );
+
+    if (nombreCentroSidebar) {
+
+        nombreCentroSidebar.textContent =
+            centro.nombre_centro ||
+            'SIGE V2';
+
+    }
+
+    if (
+        logoSidebar &&
+        centro.logo_centro_url
+    ) {
+
+        logoSidebar.src =
+            centro.logo_centro_url;
 
     }
 
@@ -241,49 +280,49 @@ function cargarDatosCentroEnFormulario(centro) {
     ).style.display =
         'none';
 
-} else {
+    } else {
 
-    document.getElementById(
-        'previewLogoMinerd'
-    ).style.display =
-        'none';
+        document.getElementById(
+            'previewLogoMinerd'
+        ).style.display =
+            'none';
 
-    document.getElementById(
-        'textoLogoMinerd'
-    ).style.display =
-        'block';
-}
+        document.getElementById(
+            'textoLogoMinerd'
+        ).style.display =
+            'block';
+    }
 
-if (centro.logo_centro_url) {
+    if (centro.logo_centro_url) {
 
-    document.getElementById(
-        'previewLogoCentro'
-    ).src =
-        centro.logo_centro_url;
+        document.getElementById(
+            'previewLogoCentro'
+        ).src =
+            centro.logo_centro_url;
 
-    document.getElementById(
-        'previewLogoCentro'
-    ).style.display =
-        'block';
+        document.getElementById(
+            'previewLogoCentro'
+        ).style.display =
+            'block';
 
-    document.getElementById(
-        'textoLogoCentro'
-    ).style.display =
-        'none';
+        document.getElementById(
+            'textoLogoCentro'
+        ).style.display =
+            'none';
 
-} else {
+    } else {
 
-    document.getElementById(
-        'previewLogoCentro'
-    ).style.display =
-        'none';
+        document.getElementById(
+            'previewLogoCentro'
+        ).style.display =
+            'none';
 
-    document.getElementById(
-        'textoLogoCentro'
-    ).style.display =
-        'block';
-}
-
+        document.getElementById(
+            'textoLogoCentro'
+        ).style.display =
+            'block';
+    }
+        
 }
 
 function configurarEventosDatosCentro() {
@@ -669,7 +708,120 @@ async function guardarCentro() {
                     'txtCodigoCentro'
                 ).value.trim(),
 
- 
+            regional:
+                document.getElementById(
+                    'txtRegional'
+                ).value.trim(),
+
+            distrito:
+                document.getElementById(
+                    'txtDistrito'
+                ).value.trim(),
+
+            provincia:
+                document.getElementById(
+                    'txtProvincia'
+                ).value.trim(),
+
+            municipio:
+                document.getElementById(
+                    'txtMunicipio'
+                ).value.trim(),
+
+            direccion:
+                document.getElementById(
+                    'txtDireccion'
+                ).value.trim(),
+
+            telefono:
+                document.getElementById(
+                    'txtTelefono'
+                ).value.trim(),
+
+            correo:
+                document.getElementById(
+                    'txtCorreo'
+                ).value.trim(),
+
+            director:
+                document.getElementById(
+                    'txtDirector'
+                ).value.trim(),
+
+            coordinador_registro_secretario_docente:
+                document.getElementById(
+                    'txtCoordinadorRegistro'
+                ).value.trim(),
+
+            director_distrital:
+                document.getElementById(
+                    'txtDirectorDistrital'
+                ).value.trim(),
+
+            tecnico_acreditacion_titulacion_estudios:
+                document.getElementById(
+                    'txtTecnicoAcreditacion'
+                ).value.trim(),
+
+            eslogan:
+                document.getElementById(
+                    'txtEslogan'
+                ).value.trim()
+
+        };
+
+        if (logoMinerdUrl) {
+
+            datos.logo_minerd_url =
+                logoMinerdUrl;
+
+        }
+
+        if (logoCentroUrl) {
+
+            datos.logo_centro_url =
+                logoCentroUrl;
+
+        }
+
+        if (centroEditando) {
+
+            await actualizarCentroBD(
+                centroEditando.id_centro,
+                datos
+            );
+
+            mensajeExito(
+                'Centro actualizado correctamente.'
+            );
+
+        } else {
+
+            await guardarCentroBD(
+                datos
+            );
+
+            mensajeExito(
+                'Centro guardado correctamente.'
+            );
+
+        }
+
+        await cargarCentros();
+
+        modalDatosCentro.hide();
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensajeError(
+            'Error guardando los datos del centro.'
+        );
+
+    }
+
+}
 
 async function subirLogoStorage(archivo, carpeta) {
 

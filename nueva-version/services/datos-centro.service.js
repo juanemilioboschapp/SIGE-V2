@@ -62,3 +62,49 @@ async function actualizarCentroBD(
 
 }
 
+async function cargarCentroSidebar() {
+
+    try {
+
+        const centros = await obtenerCentros();
+
+        if (!centros || centros.length === 0) {
+            return;
+        }
+
+        const centro = centros[0];
+
+        const logoSidebar =
+            document.getElementById('logoSidebar');
+
+        const nombreCentroSidebar =
+            document.getElementById('nombreCentroSidebar');
+
+        if (nombreCentroSidebar) {
+
+            nombreCentroSidebar.textContent =
+                centro.nombre_centro || 'SIGE V2';
+
+        }
+
+        if (
+            logoSidebar &&
+            centro.logo_centro_url
+        ) {
+
+            logoSidebar.src =
+                centro.logo_centro_url;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            'Error cargando centro:',
+            error
+        );
+
+    }
+
+}
+

@@ -2,23 +2,37 @@ document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
 
+    console.log('INICIANDO APP');
+console.log(typeof obtenerCentros);
+console.log(typeof actualizarSidebarCentro);
+
     const { data } =
         await supabaseClient.auth.getSession();
 
-    const sesion = data.session;
+    const sesion =
+        data.session;
 
     if (!sesion) {
 
-        window.location.href = 'login.html';
+        window.location.href =
+            'login.html';
+
         return;
+
     }
 
-    document.getElementById('usuario').textContent =
+    document.getElementById(
+        'usuario'
+    ).textContent =
         sesion.user.email;
 
     configurarMenus();
 
-    cargarModulo('dashboard');
+    await cargarCentroSidebar();
+
+    cargarModulo(
+        'dashboard'
+    );
 
 }
 
