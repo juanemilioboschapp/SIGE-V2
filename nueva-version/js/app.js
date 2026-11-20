@@ -2,10 +2,6 @@ document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
 
-    console.log('INICIANDO APP');
-console.log(typeof obtenerCentros);
-console.log(typeof actualizarSidebarCentro);
-
     const { data } =
         await supabaseClient.auth.getSession();
 
@@ -414,6 +410,64 @@ async function cargarModulo(nombreModulo) {
         }
 
     }
+
+        if (nombreModulo === 'inscripcion') {
+
+        if (!window.inscripcionCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/inscripcion/inscripcion.js';
+
+            document.body.appendChild(script);
+
+            window.inscripcionCargado = true;
+
+            script.onload = () => {
+
+                inicializarInscripcion();
+
+            };
+
+        } else {
+
+            inicializarInscripcion();
+
+        }
+
+    }
+
+
+    if (nombreModulo === 'reinscripcion') {
+
+        if (!window.reinscripcionCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/reinscripcion/reinscripcion.js';
+
+            document.body.appendChild(script);
+
+            window.reinscripcionCargado = true;
+
+            script.onload = () => {
+
+                inicializarReinscripcion();
+
+            };
+
+        } else {
+
+            inicializarReinscripcion();
+
+        }
+
+    }
+
 
 }
 

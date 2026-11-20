@@ -280,3 +280,15 @@ body{
     letter-spacing:.5px;
 }
 
+/* Fondo gris claro y estilo limpio para las etiquetas de formularios */
+.card-body .form-label, .modal-body .form-label {
+    display: block;
+    background-color: #eef1f5;
+    color: #334155;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border-left: 3px solid #cbd5e1;
+}
+
+
