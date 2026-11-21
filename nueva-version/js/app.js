@@ -482,6 +482,93 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'orden-listado') {
+
+        if (!window.ordenListadoCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/orden-listado/orden-listado.js';
+
+            document.body.appendChild(script);
+
+            window.ordenListadoCargado = true;
+
+            script.onload = () => {
+
+                inicializarOrdenListado();
+
+            };
+
+        } else {
+
+            inicializarOrdenListado();
+
+        }
+
+    }
+
+    if (nombreModulo === 'condicion-final') {
+
+    if (!window.condicionFinalCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/condicion-final/condicion-final.js';
+
+        document.body.appendChild(script);
+
+        window.condicionFinalCargado = true;
+
+        script.onload = () => {
+
+            inicializarCondicionFinal();
+
+        };
+
+    } else {
+
+        inicializarCondicionFinal();
+
+    }
+
+}
+
+if (nombreModulo === 'actualizar-estudiante') {
+
+    if (!window.actualizarEstudianteCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/actualizar-estudiante/actualizar-estudiante.js';
+
+        document.body.appendChild(script);
+
+        window.actualizarEstudianteCargado = true;
+
+        script.onload = () => {
+
+            inicializarActualizarEstudiante();
+
+        };
+
+    } else {
+
+        inicializarActualizarEstudiante();
+
+    }
+
+}
+
+
+
+
 
 
 

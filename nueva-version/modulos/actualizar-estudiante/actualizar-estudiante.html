@@ -1,0 +1,388 @@
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <h5 class="mb-0">
+            <i class="bi bi-person-lines-fill me-2"></i>
+            Actualizar Ficha del Estudiante
+        </h5>
+        <button id="btnLimpiarActEst" type="button" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-eraser me-1"></i> Limpiar
+        </button>
+    </div>
+
+    <div class="card-body py-3">
+        <!-- BARRA SUPERIOR DE BÚSQUEDA -->
+        <div class="row g-2 align-items-end bg-light p-2 rounded mb-3 border">
+            <div class="col-md-5">
+                <label class="form-label form-label-sm mb-1">Buscar Estudiante (Nombre, SIGERD, Expediente o Cédula)</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="txtBuscarEstudianteAct" class="form-control" placeholder="Escriba nombre, apellido, código SIGERD o cédula...">
+                    <button id="btnBuscarEstudianteAct" class="btn btn-primary" type="button">
+                        <i class="bi bi-search me-1"></i> Buscar
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <small id="lblInfoBusquedaAct" class="text-muted">
+                    Busque al estudiante para cargar y actualizar sus datos generales, padres/tutores o documentación.
+                </small>
+            </div>
+        </div>
+
+        <!-- TABLA DE RESULTADOS DE BÚSQUEDA -->
+        <div id="contenedorResultadosAct" class="table-responsive mb-3 d-none" style="max-height: 220px; overflow-y: auto;">
+            <table class="table table-hover table-bordered table-sm align-middle mb-0">
+                <thead class="table-primary sticky-top">
+                    <tr>
+                        <th>Código SIGERD</th>
+                        <th>No. Expediente</th>
+                        <th>Nombre Completo</th>
+                        <th>Cédula</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center" style="width: 110px;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyResultadosAct"></tbody>
+            </table>
+        </div>
+
+        <!-- CONTENEDOR PRINCIPAL DE PESTAÑAS -->
+        <div id="contenedorFichaAct" class="d-none">
+            <input type="hidden" id="hdnIdEstudianteAct" value="">
+
+            <ul class="nav nav-tabs mb-3" id="tabsActEst" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="tab-est-act-btn" data-bs-toggle="tab" data-bs-target="#pane-est-act" type="button" role="tab">
+                        <i class="bi bi-person-vcard me-1"></i> 1. Datos del Estudiante y Acta
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-tut-act-btn" data-bs-toggle="tab" data-bs-target="#pane-tut-act" type="button" role="tab">
+                        <i class="bi bi-people me-1"></i> 2. Padres / Tutores <span id="badgeTutoresAct" class="badge bg-secondary ms-1">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-doc-act-btn" data-bs-toggle="tab" data-bs-target="#pane-doc-act" type="button" role="tab">
+                        <i class="bi bi-folder-check me-1"></i> 3. Documentos
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="tabsActEstContent">
+                <!-- PESTAÑA 1: ESTUDIANTE Y ACTA -->
+                <div class="tab-pane fade show active" id="pane-est-act" role="tabpanel">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Código SIGERD <span class="text-danger">*</span></label>
+                            <input type="text" id="txtCodigoSigerdAct" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">No. Expediente</label>
+                            <input type="text" id="txtNoExpedienteAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Sexo <span class="text-danger">*</span></label>
+                            <select id="cmbSexoEstAct" class="form-select form-select-sm" required>
+                                <option value="">Seleccione...</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Fecha Nacimiento <span class="text-danger">*</span></label>
+                            <input type="text" id="txtFechaNacEstAct" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Nacionalidad <span class="text-danger">*</span></label>
+                            <select id="cmbNacionalidadEstAct" class="form-select form-select-sm" required>
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Primer Nombre <span class="text-danger">*</span></label>
+                            <input type="text" id="txtPrimerNombreEstAct" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Segundo Nombre</label>
+                            <input type="text" id="txtSegundoNombreEstAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Primer Apellido <span class="text-danger">*</span></label>
+                            <input type="text" id="txtPrimerApellidoEstAct" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Segundo Apellido</label>
+                            <input type="text" id="txtSegundoApellidoEstAct" class="form-control form-control-sm">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Cédula</label>
+                            <input type="text" id="txtCedulaEstAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Pasaporte</label>
+                            <input type="text" id="txtPasaporteEstAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Provincia Nacimiento</label>
+                            <select id="cmbProvinciaNacEstAct" class="form-select form-select-sm">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Municipio Nacimiento</label>
+                            <select id="cmbMunicipioNacEstAct" class="form-select form-select-sm">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm mb-1">Oficialía</label>
+                            <select id="cmbOficialiaEstAct" class="form-select form-select-sm">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Libro</label>
+                            <input type="text" id="txtLibroActaAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Folio</label>
+                            <input type="text" id="txtFolioActaAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">No. Acta</label>
+                            <input type="text" id="txtNoActaAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Año Acta</label>
+                            <input type="text" id="txtAnoActaAct" class="form-control form-control-sm" maxlength="4">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Situación Familiar</label>
+                            <select id="cmbSituacionFamiliarEstAct" class="form-select form-select-sm">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label form-label-sm mb-1">Observación Familiar</label>
+                            <input type="text" id="txtObservacionFamiliarEstAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end pb-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkEstudianteActivoAct" checked>
+                                <label class="form-check-label small fw-bold" for="chkEstudianteActivoAct">Estudiante Activo</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3 pt-2 border-top">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="cambiarPestanaActEst('tab-tut-act-btn')">
+                            Siguiente: Padres / Tutores <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PESTAÑA 2: PADRES / TUTORES -->
+                <div class="tab-pane fade" id="pane-tut-act" role="tabpanel">
+                    <input type="hidden" id="hdnIdTutorEditandoAct" value="">
+                    <input type="hidden" id="hdnIdEstTutorEditandoAct" value="">
+                    <input type="hidden" id="hdnIndiceTutorEditandoAct" value="-1">
+
+                    <!-- Buscador para agregar o reemplazar un tutor existente -->
+                    <div class="row g-2 align-items-end mb-2 bg-light p-2 rounded border">
+                        <div class="col-md-5">
+                            <label class="form-label form-label-sm mb-1">Buscar Tutor Existente (Cédula, Pasaporte o Nombre)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="txtBuscarTutorAct" class="form-control" placeholder="Buscar para vincular o reemplazar...">
+                                <button id="btnBuscarTutorAct" class="btn btn-secondary" type="button">
+                                    <i class="bi bi-search"></i> Buscar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <small id="lblEstadoTutorAct" class="text-muted">
+                                Edite un tutor de la tabla inferior, búsquelo arriba o llene los datos para agregar uno nuevo.
+                            </small>
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <button id="btnNuevoTutorFormAct" type="button" class="btn btn-outline-secondary btn-sm w-100">
+                                <i class="bi bi-person-plus"></i> Nuevo / Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Resultados de búsqueda de tutores existentes -->
+                    <div id="contenedorResultadosTutorAct" class="table-responsive mb-2 d-none" style="max-height: 140px; overflow-y: auto;">
+                        <table class="table table-sm table-bordered table-hover mb-0">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Nombre Completo</th>
+                                    <th>Cédula / Pasaporte</th>
+                                    <th>Celular</th>
+                                    <th class="text-center" style="width: 100px;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyResultadosTutorAct"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Formulario de edición / creación de tutor -->
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Parentesco <span class="text-danger">*</span></label>
+                            <select id="cmbParentescoTutorAct" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Primer Nombre <span class="text-danger">*</span></label>
+                            <input type="text" id="txtPrimerNombreTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Segundo Nombre</label>
+                            <input type="text" id="txtSegundoNombreTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Primer Apellido <span class="text-danger">*</span></label>
+                            <input type="text" id="txtPrimerApellidoTutorAct" class="form-control form-control-sm">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Segundo Apellido</label>
+                            <input type="text" id="txtSegundoApellidoTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Cédula</label>
+                            <input type="text" id="txtCedulaTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Pasaporte</label>
+                            <input type="text" id="txtPasaporteTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Teléfono Celular <span class="text-danger">*</span></label>
+                            <input type="text" id="txtCelularTutorAct" class="form-control form-control-sm">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Teléfono Trabajo</label>
+                            <input type="text" id="txtTelTrabajoTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Correo Electrónico</label>
+                            <input type="email" id="txtCorreoTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Ocupación</label>
+                            <select id="cmbOcupacionTutorAct" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Nivel Académico</label>
+                            <select id="cmbNivelAcademicoTutorAct" class="form-select form-select-sm"></select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Provincia</label>
+                            <select id="cmbProvinciaTutorAct" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Municipio</label>
+                            <select id="cmbMunicipioTutorAct" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Barrio / Sector</label>
+                            <input type="text" id="txtBarrioTutorAct" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label form-label-sm mb-1">Calle y No. Casa</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="txtCalleTutorAct" class="form-control" placeholder="Calle">
+                                <input type="text" id="txtNoCasaTutorAct" class="form-control" placeholder="No." style="max-width: 70px;">
+                            </div>
+                        </div>
+
+                        <div class="col-md-9 d-flex flex-wrap align-items-center gap-3 mt-2">
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chkContactoPrincipalAct">
+                                <label class="form-check-label small" for="chkContactoPrincipalAct">Contacto Principal</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chkViveConEstudianteAct">
+                                <label class="form-check-label small" for="chkViveConEstudianteAct">Vive con estudiante</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chkTutorLegalAct">
+                                <label class="form-check-label small" for="chkTutorLegalAct">Tutor Legal</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chkTutorFallecidoAct">
+                                <label class="form-check-label small" for="chkTutorFallecidoAct">Fallecido</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-end mt-2">
+                            <button id="btnAgregarTutorListaAct" type="button" class="btn btn-success btn-sm w-100">
+                                <i class="bi bi-check-lg me-1"></i> Aplicar a Ficha
+                            </button>
+                        </div>
+                    </div>
+
+                                        <!-- Tabla de tutores vinculados actualmente -->
+                    <div class="table-responsive mt-2" style="max-height: 200px; overflow-y: auto;">
+                        <table class="table table-bordered table-sm align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Parentesco</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Documento</th>
+                                    <th>Teléfono</th>
+                                    <th>Rol</th>
+                                    <th class="text-center" style="width: 110px;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyTutoresAct"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-3 pt-2 border-top">
+                        <button type="button" class="btn btn-success btn-sm" onclick="cambiarPestanaActEst('tab-est-act-btn')">
+                            <i class="bi bi-arrow-left me-1"></i> Anterior
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="cambiarPestanaActEst('tab-doc-act-btn')">
+                            Siguiente: Documentos <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PESTAÑA 3: DOCUMENTOS -->
+                <div class="tab-pane fade" id="pane-doc-act" role="tabpanel">
+                    <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
+                        <table class="table table-sm table-striped align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th style="width: 70px;" class="text-center">Entregó</th>
+                                    <th>Documento</th>
+                                    <th style="width: 120px;">Requisito</th>
+                                    <th>Observación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDocumentosAct"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-success btn-sm" onclick="cambiarPestanaActEst('tab-tut-act-btn')">
+                            <i class="bi bi-arrow-left me-1"></i> Anterior
+                        </button>
+
+                        <button id="btnGuardarActEstudiante" type="button" class="btn btn-primary px-4 fw-bold">
+                            <i class="bi bi-save-fill me-2"></i> Guardar Cambios de Ficha
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+

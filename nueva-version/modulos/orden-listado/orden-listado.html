@@ -1,0 +1,83 @@
+<div class="container-fluid py-2">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
+            <h6 class="mb-0">
+                <i class="bi bi-sort-numeric-down me-1"></i> Orden de Listados (Registro de Grado)
+            </h6>
+            <span id="contadorEstudiantesOrden" class="badge bg-light text-dark">0 estudiantes</span>
+        </div>
+
+        <div class="card-body py-3">
+            <!-- Filtros por Curso -->
+            <div class="row g-2 mb-3">
+                <div class="col-md-2">
+                    <label for="ordenIdAno" class="form-label small fw-bold mb-1">Año Escolar</label>
+                    <select id="ordenIdAno" class="form-select form-select-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="ordenIdModalidad" class="form-label small fw-bold mb-1">Modalidad</label>
+                    <select id="ordenIdModalidad" class="form-select form-select-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="ordenIdTitulo" class="form-label small fw-bold mb-1">Título</label>
+                    <select id="ordenIdTitulo" class="form-select form-select-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="ordenIdGrado" class="form-label small fw-bold mb-1">Grado</label>
+                    <select id="ordenIdGrado" class="form-select form-select-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="ordenIdSeccion" class="form-label small fw-bold mb-1">Sección</label>
+                    <select id="ordenIdSeccion" class="form-select form-select-sm">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Botones de las Dos Condiciones -->
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center border-top border-bottom py-2 mb-3 bg-light px-2 rounded">
+                <button type="button" id="btnOrdenAlfabetico" class="btn btn-primary btn-sm fw-bold">
+                    <i class="bi bi-sort-alpha-down me-1"></i> 1. Ordenar Alfabéticamente (Inicial)
+                </button>
+
+
+                <button type="button" id="btnOrdenSiguiente" class="btn btn-success btn-sm fw-bold">
+                    <i class="bi bi-plus-circle me-1"></i> 2. Asignar Siguiente Número (Tardíos)
+                </button>
+            </div>
+
+            <!-- Tabla de Vista Previa -->
+            <div class="table-responsive" style="max-height: 430px; overflow-y: auto;">
+                <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th style="width: 90px;" class="text-center">No. Orden</th>
+                            <th style="width: 140px;">Código SIGERD</th>
+                            <th>Apellidos y Nombres</th>
+                            <th style="width: 140px;" class="text-center">Fecha Inscripción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyOrdenListado">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                Seleccione Año, Modalidad, Título, Grado y Sección para cargar el listado.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

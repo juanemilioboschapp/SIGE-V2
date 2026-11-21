@@ -147,23 +147,33 @@
             <div class="modal-body">
                 <input type="hidden" id="hdnIdInscripcionEdit" value="">
                 <div class="row g-2">
-                    <div class="col-md-4">
+                    
+                    <div class="col-md-4" style="cursor: not-allowed;">
                         <label class="form-label">Código SIGERD</label>
-                        <input type="text" id="editSigerdModIns" class="form-control form-control-sm bg-light" readonly>
+                        <input type="text" id="editSigerdModIns" class="form-control form-control-sm bg-light" 
+                            readonly tabindex="-1" onfocus="this.blur();"
+                            style="pointer-events: none; user-select: none; -webkit-user-select: none;">
                     </div>
-                    <div class="col-md-8">
+                    
+                    <div class="col-md-8" style="cursor: not-allowed;">
                         <label class="form-label">Estudiante</label>
-                        <input type="text" id="editNombreModIns" class="form-control form-control-sm bg-light" readonly>
+                        <input type="text" id="editNombreModIns" class="form-control form-control-sm bg-light" 
+                            readonly tabindex="-1" onfocus="this.blur();"
+                            style="pointer-events: none; user-select: none; -webkit-user-select: none;">
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Año Escolar (Bloqueado)</label>
-                        <input type="text" id="editAnoModIns" class="form-control form-control-sm bg-light fw-bold" readonly>
+                    <div class="col-md-4" style="cursor: not-allowed;">
+                        <label class="form-label">Año Escolar</label>
+                        <input type="text" id="editAnoModIns" class="form-control form-control-sm bg-light fw-bold" 
+                            readonly tabindex="-1" onfocus="this.blur();"
+                            style="pointer-events: none; user-select: none; -webkit-user-select: none;">
                     </div>
+                    
                     <div class="col-md-4">
                         <label class="form-label">Grado <span class="text-danger">*</span></label>
                         <select id="editGradoModIns" class="form-select form-select-sm"></select>
                     </div>
+                    
                     <div class="col-md-4">
                         <label class="form-label">Sección <span class="text-danger">*</span></label>
                         <select id="editSeccionModIns" class="form-select form-select-sm"></select>
@@ -173,6 +183,7 @@
                         <label class="form-label">Modalidad <span class="text-danger">*</span></label>
                         <select id="editModalidadModIns" class="form-select form-select-sm"></select>
                     </div>
+                    
                     <div class="col-md-8">
                         <label class="form-label">Título / Área Técnica <span class="text-danger">*</span></label>
                         <select id="editTituloModIns" class="form-select form-select-sm"></select>
