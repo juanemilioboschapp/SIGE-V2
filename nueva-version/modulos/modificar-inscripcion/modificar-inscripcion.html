@@ -1,0 +1,200 @@
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <h5 class="mb-0">
+            <i class="bi bi-pencil-square me-2"></i>
+            Modificar Inscripción (Reubicación / Corrección)
+        </h5>
+    </div>
+
+    <div class="card-body py-3">
+        <!-- FILTROS Y CUADRO DE BÚSQUEDA -->
+        <div class="row g-2 align-items-end bg-light p-2 rounded mb-3 border">
+            <div class="col-md-2">
+                <label class="form-label mb-1">Año Escolar <span class="text-danger">*</span></label>
+                <select id="cmbFiltroAnoModIns" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Grado</label>
+                <select id="cmbFiltroGradoModIns" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Sección</label>
+                <select id="cmbFiltroSeccionModIns" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                
+                <button 
+                    id="btnFiltrarModIns" 
+                    type="button" 
+                    class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-funnel me-1"></i> Cargar Lista
+                </button>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label mb-1">Buscar en la lista (Nombre o SIGERD)</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="txtBuscarTablaModIns" class="form-control" placeholder="Filtrar estudiante...">
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DE INSCRITOS -->
+        <div class="table-responsive" style="max-height: 62vh; overflow-y: auto;">
+            <table class="table table-bordered table-hover table-sm align-middle mb-0">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th>Código SIGERD</th>
+                        <th>Estudiante</th>
+                        <th>Grado</th>
+                        <th>Sección</th>
+                        <th>Modalidad</th>
+                        <th>Título / Área</th>
+                        <th class="text-center" style="width: 110px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyModificarInscripcion">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Seleccione un Año Escolar y pulse "Cargar Lista".</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VER DETALLE DE INSCRIPCIÓN -->
+<div class="modal fade" id="modalVerInscripcion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-eye-fill me-2"></i>Detalle de Inscripción</h5>
+                
+                <button 
+                    type="button" 
+                    class="btn-close" 
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Código SIGERD</label>
+                        <input type="text" id="verSigerdModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Estudiante</label>
+                        <input type="text" id="verNombreModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Año Escolar</label>
+                        <input type="text" id="verAnoModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Condición Académica</label>
+                        <input type="text" id="verCondicionModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Grado</label>
+                        <input type="text" id="verGradoModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Sección</label>
+                        <input type="text" id="verSeccionModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Modalidad</label>
+                        <input type="text" id="verModalidadModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Título / Área Técnica</label>
+                        <input type="text" id="verTituloModIns" class="form-control form-control-sm" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                
+                <button
+                     type="button" 
+                     class="btn btn-secondary btn-sm" 
+                     data-bs-dismiss="modal">Cerrar
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR INSCRIPCIÓN (Solo Grado, Sección, Modalidad y Título) -->
+<div class="modal fade" id="modalEditarInscripcion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Modificar Asignación Académica</h5>
+               
+                <button 
+                    type="button" 
+                    class="btn-close" 
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="hdnIdInscripcionEdit" value="">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Código SIGERD</label>
+                        <input type="text" id="editSigerdModIns" class="form-control form-control-sm bg-light" readonly>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Estudiante</label>
+                        <input type="text" id="editNombreModIns" class="form-control form-control-sm bg-light" readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Año Escolar (Bloqueado)</label>
+                        <input type="text" id="editAnoModIns" class="form-control form-control-sm bg-light fw-bold" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Grado <span class="text-danger">*</span></label>
+                        <select id="editGradoModIns" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sección <span class="text-danger">*</span></label>
+                        <select id="editSeccionModIns" class="form-select form-select-sm"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Modalidad <span class="text-danger">*</span></label>
+                        <select id="editModalidadModIns" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Título / Área Técnica <span class="text-danger">*</span></label>
+                        <select id="editTituloModIns" class="form-select form-select-sm"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                
+                <button 
+                    type="button" 
+                    class="btn btn-secondary btn-sm" 
+                    data-bs-dismiss="modal">Cancelar
+                </button>
+                
+                <button 
+                    id="btnGuardarCambioInscripcion" 
+                    type="button" 
+                    class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Guardar Cambios
+                </button>
+                
+            </div>
+        </div>
+    </div>
+</div>
