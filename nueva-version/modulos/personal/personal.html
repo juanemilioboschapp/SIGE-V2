@@ -1,0 +1,284 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 id="tituloModuloPersonal">Gestión de Personal</h2>
+  <button type="button" id="btnNuevoEmpleado" class="btn btn-primary">
+    <i class="bi bi-person-plus-fill"></i> Nuevo Empleado
+  </button>
+</div>
+
+<!-- Pestañas de Navegación -->
+<ul class="nav nav-tabs mb-3" id="tabsPersonal" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" id="tab-listado-btn" data-bs-toggle="tab" data-bs-target="#pane-listado-personal" type="button">
+      <i class="bi bi-people-fill"></i> Listado de Personal
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" id="tab-datos-btn" data-bs-toggle="tab" data-bs-target="#pane-datos-personales" type="button">
+      1. Datos Personales
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" id="tab-salud-dir-btn" data-bs-toggle="tab" data-bs-target="#pane-salud-direccion" type="button">
+      2. Salud y Dirección
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" id="tab-laboral-btn" data-bs-toggle="tab" data-bs-target="#pane-formacion-laboral" type="button">
+      3. Formación y Laboral
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- PESTAÑA 0: LISTADO DE PERSONAL -->
+  <div class="tab-pane fade show active" id="pane-listado-personal">
+    <div class="row mb-2 g-2">
+      <div class="col-md-5">
+        <input type="text" id="txtBuscarPersonal" class="form-control form-control-sm" placeholder="Buscar por nombre, apellido, cédula o función...">
+      </div>
+      <div class="col-md-3">
+        <select id="selFiltroDeptoPersonal" class="form-select form-select-sm">
+          <option value="">Todos los departamentos...</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select id="selFiltroEstadoPersonal" class="form-select form-select-sm">
+          <option value="activos">Solo Activos</option>
+          <option value="inactivos">Solo Inactivos</option>
+          <option value="todos">Todos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Cédula</th>
+              <th>Nombre Completo</th>
+              <th>Teléfono</th>
+              <th>Departamento</th>
+              <th>Función / Cargo</th>
+              <th>Estado</th>
+              <th width="110">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPersonal"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 1: DATOS PERSONALES Y CONTACTO -->
+  <div class="tab-pane fade" id="pane-datos-personales">
+    <div class="card">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-3">
+            <label class="form-label">Primer Nombre *</label>
+            <input type="text" id="txtPrimerNombreEmp" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Segundo Nombre</label>
+            <input type="text" id="txtSegundoNombreEmp" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Primer Apellido *</label>
+            <input type="text" id="txtPrimerApellidoEmp" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Segundo Apellido</label>
+            <input type="text" id="txtSegundoApellidoEmp" class="form-control form-control-sm">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Cédula *</label>
+            <input type="text" id="txtCedulaEmp" class="form-control form-control-sm mascara-cedula" placeholder="000-0000000-0" maxlength="13">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Sexo *</label>
+            <select id="selSexoEmp" class="form-select form-select-sm">
+              <option value="">Seleccione...</option>
+              <option value="F">Femenino</option>
+              <option value="M">Masculino</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Fecha de Nacimiento</label>
+            <input type="text" id="txtFechaNacEmp" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Teléfono</label>
+            <input type="text" id="txtTelefonoEmp" class="form-control form-control-sm mascara-telefono" placeholder="(809) 000-0000" maxlength="14">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Correo Personal</label>
+            <input type="email" id="txtCorreoPersonalEmp" class="form-control form-control-sm" placeholder="ejemplo@gmail.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Correo Institucional</label>
+            <input type="email" id="txtCorreoInstitucionalEmp" class="form-control form-control-sm" placeholder="usuario@educacion.edu.do">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button type="button" class="btn btn-primary btn-sm btn-siguiente-tab" data-siguiente="tab-salud-dir-btn">
+            Siguiente <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- PESTAÑA 2: SALUD Y DIRECCIÓN -->
+  <div class="tab-pane fade" id="pane-salud-direccion">
+    <div class="card">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-3">
+            <label class="form-label">Tipo de Sangre</label>
+            <select id="selTipoSangreEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">¿Puede Donar Sangre?</label>
+            <select id="selPuedeDonarEmp" class="form-select form-select-sm">
+              <option value="false">No</option>
+              <option value="true">Sí</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Causa que Impide Donar</label>
+            <input type="text" id="txtCausaNoDonarEmp" class="form-control form-control-sm" placeholder="Opcional">
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Alergias / Condiciones Médicas</label>
+            <input type="text" id="txtAlergiaEmp" class="form-control form-control-sm" placeholder="Indique si posee alguna alergia">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Provincia</label>
+            <select id="selProvinciaEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Municipio</label>
+            <select id="selMunicipioEmp" class="form-select form-select-sm" disabled></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Sector</label>
+            <select id="selSectorEmp" class="form-select form-select-sm" disabled></select>
+          </div>
+
+          <div class="col-md-8">
+            <label class="form-label">Calle / Avenida</label>
+            <input type="text" id="txtCalleEmp" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Casa / Apartamento / Edificio</label>
+            <input type="text" id="txtCasaAptoEmp" class="form-control form-control-sm">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+          <button type="button" class="btn btn-success btn-sm btn-anterior-tab" data-anterior="tab-datos-btn">
+            <i class="bi bi-arrow-left"></i> Anterior
+          </button>
+
+
+          <button type="button" class="btn btn-primary btn-sm btn-siguiente-tab" data-siguiente="tab-laboral-btn">
+            Siguiente <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 3: FORMACIÓN ACADÉMICA Y DATOS LABORALES -->
+  <div class="tab-pane fade" id="pane-formacion-laboral">
+    <div class="card">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label">Área de Formación (Grado)</label>
+            <select id="selAreaFormacionEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Área de Trabajo</label>
+            <select id="selAreaTrabajoEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Departamento</label>
+            <select id="selDepartamentoEmp" class="form-select form-select-sm"></select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Condición Laboral</label>
+            <select id="selCondicionLaboralEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Función / Cargo</label>
+            <select id="selFuncionEmp" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Centro de Nombramiento</label>
+            <input type="text" id="txtCentroNombramientoEmp" class="form-control form-control-sm">
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Observaciones</label>
+            <input type="text" id="txtObservacionEmp" class="form-control form-control-sm">
+          </div>
+        </div>
+
+        <!-- Sub-sección dinámica de Postgrados -->
+        <hr class="my-2">
+        <div class="row g-2 align-items-end mb-2">
+          <div class="col-md-5">
+            <label class="form-label">Agregar Postgrado (Especialidad / Maestría / Doctorado)</label>
+            <select id="selPostgradoAgregar" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Institución / Universidad</label>
+            <input type="text" id="txtInstitucionPostgrado" class="form-control form-control-sm" placeholder="Ej.: PUCMM, UASD, ISFODOSU...">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Año</label>
+            <input type="number" id="txtAnioPostgrado" class="form-control form-control-sm" placeholder="2024">
+          </div>
+          <div class="col-md-1">
+            <button type="button" id="btnAgregarPostgradoEmp" class="btn btn-success btn-sm w-100" title="Agregar postgrado">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <table class="table table-bordered table-sm mb-2">
+          <thead>
+            <tr>
+              <th>Postgrado</th>
+              <th>Nivel</th>
+              <th>Institución</th>
+              <th width="80">Año</th>
+              <th width="60">Quitar</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPostgradosEmp"></tbody>
+        </table>
+
+        <div class="d-flex justify-content-between mt-3">
+          <button type="button" class="btn btn-success btn-sm btn-anterior-tab" data-anterior="tab-salud-dir-btn">
+            <i class="bi bi-arrow-left"></i> Anterior
+          </button>
+          <div>
+            <button type="button" id="btnCancelarEdicionEmp" class="btn btn-secondary btn-sm me-2">Cancelar</button>
+            <button type="button" id="btnGuardarPersonal" class="btn btn-primary btn-sm">
+              <i class="bi bi-save-fill"></i> Guardar Ficha de Personal
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

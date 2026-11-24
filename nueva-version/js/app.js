@@ -72,10 +72,12 @@ function configurarMenus() {
 
 async function cargarModulo(nombreModulo) {
 
+    const rutaHtml = nombreModulo.startsWith('cat-')
+        ? `modulos/catalogos/${nombreModulo}.html`
+        : `modulos/${nombreModulo}/${nombreModulo}.html`;
+
     const respuesta =
-        await fetch(
-            `modulos/${nombreModulo}/${nombreModulo}.html`
-        );
+        await fetch(rutaHtml);
 
     const html =
         await respuesta.text();
@@ -83,6 +85,7 @@ async function cargarModulo(nombreModulo) {
     document.getElementById(
         'contenidoPrincipal'
     ).innerHTML = html;
+
 
     if (nombreModulo === 'modalidades') {
 
@@ -565,6 +568,149 @@ if (nombreModulo === 'actualizar-estudiante') {
     }
 
 }
+
+if (nombreModulo === 'cat-ubicacion') {
+
+    if (!window.catUbicacionCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/catalogos/cat-ubicacion.js';
+
+        script.onload = () => {
+            inicializarCatUbicacion();
+        };
+
+        document.body.appendChild(script);
+        window.catUbicacionCargado = true;
+
+    } else {
+
+        inicializarCatUbicacion();
+
+    }
+
+}
+
+if (nombreModulo === 'cat-oficialias') {
+
+    if (!window.catOficialiasCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/catalogos/cat-oficialias.js';
+
+        document.body.appendChild(script);
+
+        window.catOficialiasCargado = true;
+
+        script.onload = () => {
+
+            inicializarCatOficialias();
+
+        };
+
+    } else {
+
+        inicializarCatOficialias();
+
+    }
+
+}
+
+if (nombreModulo === 'cat-laboral') {
+
+    if (!window.catLaboralCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/catalogos/cat-laboral.js';
+
+        document.body.appendChild(script);
+
+        window.catLaboralCargado = true;
+
+        script.onload = () => {
+
+            inicializarCatLaboral();
+
+        };
+
+    } else {
+
+        inicializarCatLaboral();
+
+    }
+
+}
+
+if (nombreModulo === 'cat-academico-salud') {
+
+    if (!window.catAcademicoSaludCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/catalogos/cat-academico-salud.js';
+
+        document.body.appendChild(script);
+
+        window.catAcademicoSaludCargado = true;
+
+        script.onload = () => {
+
+            inicializarCatAcademicoSalud();
+
+        };
+
+    } else {
+
+        inicializarCatAcademicoSalud();
+
+    }
+
+}
+
+if (nombreModulo === 'personal') {
+
+    if (!window.personalCargado) {
+
+        const script =
+            document.createElement('script');
+
+        script.src =
+            'modulos/personal/personal.js';
+
+        document.body.appendChild(script);
+
+        window.personalCargado = true;
+
+        script.onload = () => {
+
+            inicializarPersonal();
+
+        };
+
+    } else {
+
+        inicializarPersonal();
+
+    }
+
+}
+
+
+
+
+
+
 
 
 

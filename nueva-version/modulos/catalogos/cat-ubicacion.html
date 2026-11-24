@@ -1,0 +1,184 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Catálogo de Ubicación Geográfica</h2>
+</div>
+
+<!-- Pestañas Bootstrap -->
+<ul class="nav nav-tabs mb-4" id="tabsUbicacion" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pane-provincias" type="button">Provincias</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-municipios" type="button">Municipios</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-sectores" type="button">Sectores</button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- PESTAÑA 1: PROVINCIAS -->
+  <div class="tab-pane fade show active" id="pane-provincias">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarProvincia" class="form-control" placeholder="Buscar provincia...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevaProvincia" class="btn btn-primary">Nueva Provincia</button>
+      </div>
+    </div>
+    <div class="card">
+      
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Provincia</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProvincias"></tbody>
+        </table>
+      </div>
+
+    
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: MUNICIPIOS -->
+  <div class="tab-pane fade" id="pane-municipios">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarMunicipio" class="form-control" placeholder="Buscar municipio o provincia...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevoMunicipio" class="btn btn-primary">Nuevo Municipio</button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Provincia</th>
+              <th>Municipio</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMunicipios"></tbody>
+        </table>
+      </div>
+    </div>
+  
+  </div>
+
+    <!-- PESTAÑA 3: SECTORES -->
+  <div class="tab-pane fade" id="pane-sectores">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarSector" class="form-control" placeholder="Buscar sector, municipio o provincia...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevoSector" class="btn btn-primary">Nuevo Sector</button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Provincia</th>
+              <th>Municipio</th>
+              <th>Sector</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySectores"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL 1: PROVINCIA -->
+<div class="modal fade" id="modalProvincia" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="tituloModalProvincia" class="modal-title">Nueva Provincia</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Nombre de la Provincia</label>
+          <input type="text" id="txtNombreProvincia" class="form-control" placeholder="Ej.: Santiago">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnGuardarProvincia" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: MUNICIPIO -->
+<div class="modal fade" id="modalMunicipio" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="tituloModalMunicipio" class="modal-title">Nuevo Municipio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Provincia</label>
+          <select id="selProvinciaMun" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nombre del Municipio</label>
+          <input type="text" id="txtNombreMunicipio" class="form-control" placeholder="Ej.: Santiago de los Caballeros">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnGuardarMunicipio" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: SECTOR -->
+<div class="modal fade" id="modalSector" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="tituloModalSector" class="modal-title">Nuevo Sector</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Provincia</label>
+          <select id="selProvinciaSec" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Municipio</label>
+          <select id="selMunicipioSec" class="form-select" disabled></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nombre del Sector</label>
+          <input type="text" id="txtNombreSector" class="form-control" placeholder="Ej.: Los Jardines Metropolitanos">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnGuardarSector" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>

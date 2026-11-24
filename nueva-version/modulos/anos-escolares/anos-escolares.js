@@ -6,8 +6,6 @@ let anoEscolarEditando = null;
 
 async function cargarAnosEscolares() {
 
-    console.log('CARGANDO AÑOS ESCOLARES');
-
     const anosEscolares =
         await obtenerAnosEscolares();
 

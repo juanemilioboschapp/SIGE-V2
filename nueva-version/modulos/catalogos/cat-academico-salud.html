@@ -1,0 +1,128 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Catálogo de Formación y Salud</h2>
+</div>
+
+<!-- Pestañas Bootstrap -->
+<ul class="nav nav-tabs mb-4" id="tabsAcademicoSalud" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pane-areas-formacion" type="button">Áreas de Formación</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-postgrados" type="button">Postgrados</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-tipos-sangre" type="button">Tipos de Sangre</button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- PESTAÑA 1: ÁREAS DE FORMACIÓN -->
+  <div class="tab-pane fade show active" id="pane-areas-formacion">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarAreaFormacion" class="form-control" placeholder="Buscar área de formación...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevaAreaFormacion" class="btn btn-primary">Nueva Área de Formación</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Área de Formación</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAreasFormacion"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: POSTGRADOS -->
+  <div class="tab-pane fade" id="pane-postgrados">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarPostgrado" class="form-control" placeholder="Buscar postgrado o nivel...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevoPostgrado" class="btn btn-primary">Nuevo Postgrado</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Postgrado</th>
+              <th>Nivel</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPostgrados"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+    <!-- PESTAÑA 3: TIPOS DE SANGRE -->
+  <div class="tab-pane fade" id="pane-tipos-sangre">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarTipoSangre" class="form-control" placeholder="Buscar tipo de sangre...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevoTipoSangre" class="btn btn-primary">Nuevo Tipo de Sangre</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Tipo de Sangre</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyTiposSangre"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REUTILIZABLE FORMACIÓN Y SALUD -->
+<div class="modal fade" id="modalAcademicoSalud" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="tituloModalAcademicoSalud" class="modal-title">Nuevo Registro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label id="lblCampoAcademicoSalud" class="form-label">Descripción</label>
+          <input type="text" id="txtValorAcademicoSalud" class="form-control">
+        </div>
+        <div class="mb-3" id="grupoNivelPostgrado" hidden>
+          <label class="form-label">Nivel del Postgrado</label>
+          <select id="selNivelPostgrado" class="form-select">
+            <option value="">Seleccione Nivel...</option>
+            <option value="Especialidad">Especialidad</option>
+            <option value="Maestría">Maestría</option>
+            <option value="Doctorado">Doctorado</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnGuardarAcademicoSalud" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>

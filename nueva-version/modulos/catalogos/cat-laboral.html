@@ -1,0 +1,154 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Catálogo de Estructura Laboral</h2>
+</div>
+
+<!-- Pestañas Bootstrap -->
+<ul class="nav nav-tabs mb-4" id="tabsLaboral" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pane-areas-trabajo" type="button">Áreas de Trabajo</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-departamentos" type="button">Departamentos</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-condiciones" type="button">Condiciones Laborales</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-funciones" type="button">Funciones / Cargos</button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- PESTAÑA 1: ÁREAS DE TRABAJO -->
+  <div class="tab-pane fade show active" id="pane-areas-trabajo">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarAreaTrabajo" class="form-control" placeholder="Buscar área de trabajo...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevaAreaTrabajo" class="btn btn-primary">Nueva Área de Trabajo</button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Área de Trabajo</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAreasTrabajo"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- PESTAÑA 2: DEPARTAMENTOS -->
+  <div class="tab-pane fade" id="pane-departamentos">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarDepartamento" class="form-control" placeholder="Buscar departamento...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevoDepartamento" class="btn btn-primary">Nuevo Departamento</button>
+      </div>
+    </div>
+    <div class="card">
+      
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Departamento</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDepartamentos"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+    <!-- PESTAÑA 3: CONDICIONES LABORALES -->
+  <div class="tab-pane fade" id="pane-condiciones">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarCondicion" class="form-control" placeholder="Buscar condición laboral...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevaCondicion" class="btn btn-primary">Nueva Condición Laboral</button>
+      </div>
+    </div>
+    <div class="card">
+      
+      <div class="card-body tabla-scroll-catalogo p-0">
+        <table class="table table-striped table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Condición Laboral</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCondiciones"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PESTAÑA 4: FUNCIONES / CARGOS -->
+  <div class="tab-pane fade" id="pane-funciones">
+    <div class="row mb-3 justify-content-between">
+      <div class="col-md-4">
+        <input type="text" id="txtBuscarFuncion" class="form-control" placeholder="Buscar función o cargo...">
+      </div>
+      <div class="col-md-auto">
+        <button id="btnNuevaFuncion" class="btn btn-primary">Nueva Función</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Función / Cargo</th>
+              <th>Estado</th>
+              <th width="180">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyFunciones"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ÚNICO REUTILIZABLE PARA ESTRUCTURA LABORAL -->
+<div class="modal fade" id="modalLaboral" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="tituloModalLaboral" class="modal-title">Nuevo Registro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label id="lblCampoLaboral" class="form-label">Descripción</label>
+          <input type="text" id="txtValorLaboral" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnGuardarLaboral" class="btn btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>

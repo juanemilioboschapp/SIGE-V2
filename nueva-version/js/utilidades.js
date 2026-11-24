@@ -124,3 +124,59 @@ function activarMascaraFechaDMY(selector = '.fecha-dmy') {
         });
     });
 }
+
+// Traduce códigos de error técnicos de Supabase/PostgreSQL a mensajes amigables
+function obtenerMensajeErrorSupabase(error, mensajeDuplicado = 'Este registro ya existe en el sistema.') {
+    if (!error) return 'Ocurrió un error inesperado.';
+    
+    // 23505 = Unique violation (Registro duplicado)
+    if (error.code === '23505') {
+        return mensajeDuplicado;
+    }
+    
+    // 23503 = Foreign key violation (Registro en uso)
+    if (error.code === '23503') {
+        return 'No se puede completar la acción porque este registro está vinculado a otros datos.';
+    }
+
+    return error.message;
+}
+
+// Formatea solo dígitos a 000-0000000-0
+function formatearCedulaVisual(valor) {
+    const v = String(valor || '').replace(/\D/g, '').slice(0, 11);
+    if (v.length > 10) return `${v.slice(0, 3)}-${v.slice(3, 10)}-${v.slice(10)}`;
+    if (v.length > 3) return `${v.slice(0, 3)}-${v.slice(3)}`;
+    return v;
+}
+
+// Formatea solo dígitos a (000) 000-0000
+function formatearTelefonoVisual(valor) {
+    const v = String(valor || '').replace(/\D/g, '').slice(0, 10);
+    if (v.length > 6) return `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}`;
+    if (v.length > 3) return `(${v.slice(0, 3)}) ${v.slice(3)}`;
+    if (v.length > 0) return `(${v}`;
+    return '';
+}
+
+// Quita guiones, paréntesis y espacios para guardar limpio en Supabase
+function limpiarSoloDigitos(valor) {
+    return String(valor || '').replace(/\D/g, '');
+}
+
+// Activa las máscaras visuales en tiempo real en los inputs
+function activarMascaraCedula(selector = '.mascara-cedula') {
+    document.querySelectorAll(selector).forEach(input => {
+        input.addEventListener('input', e => {
+            e.target.value = formatearCedulaVisual(e.target.value);
+        });
+    });
+}
+
+function activarMascaraTelefono(selector = '.mascara-telefono') {
+    document.querySelectorAll(selector).forEach(input => {
+        input.addEventListener('input', e => {
+            e.target.value = formatearTelefonoVisual(e.target.value);
+        });
+    });
+}
