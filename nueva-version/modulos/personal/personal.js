@@ -31,6 +31,12 @@ async function cargarCatalogosPersonal() {
   llenarSelectCatalogo('selCondicionLaboralEmp', condiciones.filter(c => c.activo), 'id_condicion_laboral', 'condicion_laboral');
   llenarSelectCatalogo('selFuncionEmp', funciones.filter(f => f.activo), 'id_funcion', 'funcion');
 
+  // Inicializar combos vacíos en cascada
+  activarBuscadorSelect('#selMunicipioEmp', 'Seleccione...');
+  habilitarSelectBuscable('#selMunicipioEmp', false);
+  activarBuscadorSelect('#selSectorEmp', 'Seleccione...');
+  habilitarSelectBuscable('#selSectorEmp', false);
+
   // Filtro de departamentos en pestaña Listado
   llenarSelectCatalogo('selFiltroDeptoPersonal', departamentos.filter(d => d.activo), 'id_departamento', 'departamento', 'Todos los departamentos...');
 
@@ -38,12 +44,14 @@ async function cargarCatalogosPersonal() {
   const selPg = document.getElementById('selPostgradoAgregar');
   selPg.innerHTML = '<option value="">Seleccione Postgrado...</option>' +
     postgradosCatalogoCache.map(pg => `<option value="${pg.id_postgrado}">${pg.nombre_postgrado} (${pg.nivel || 'N/A'})</option>`).join('');
+  activarBuscadorSelect('#selPostgradoAgregar', 'Escriba para buscar postgrado...');
 }
 
 function llenarSelectCatalogo(idSelect, lista, campoId, campoTexto, textoDefault = 'Seleccione...') {
   const select = document.getElementById(idSelect);
   select.innerHTML = `<option value="">${textoDefault}</option>` +
     lista.map(item => `<option value="${item[campoId]}">${item[campoTexto]}</option>`).join('');
+  activarBuscadorSelect(select, textoDefault);
 }
 
 // ==========================================
@@ -91,7 +99,6 @@ function renderizarTablaPersonal(lista) {
         <td>${formatearCedulaVisual(emp.cedula_empleado)}</td>
         <td>${nombre}</td>
         <td>${emp.telefono_empleado ? formatearTelefonoVisual(emp.telefono_empleado) : '-'}</td>
-
         <td>${depto}</td>
         <td>${funcion}</td>
         <td>
@@ -133,34 +140,43 @@ function renderizarTablaPersonal(lista) {
 // ==========================================
 // 3. CASCADA DIRECCIÓN Y POSTGRADOS DINÁMICOS
 // ==========================================
+
 async function cargarMunicipiosEmpleado(idProvincia, idMunSeleccionar = null) {
   const selMun = document.getElementById('selMunicipioEmp');
   const selSec = document.getElementById('selSectorEmp');
+
   selMun.innerHTML = '<option value="">Seleccione...</option>';
   selMun.disabled = true;
+  activarBuscadorSelect(selMun, 'Seleccione...');
+
   selSec.innerHTML = '<option value="">Seleccione...</option>';
   selSec.disabled = true;
+  activarBuscadorSelect(selSec, 'Seleccione...');
 
   if (!idProvincia) return;
 
   const municipios = await obtenerMunicipios(idProvincia);
   selMun.innerHTML += municipios.map(m => `<option value="${m.id_municipio}">${m.municipio}</option>`).join('');
   selMun.disabled = false;
-  if (idMunSeleccionar) selMun.value = idMunSeleccionar;
+  activarBuscadorSelect(selMun, 'Escriba para buscar municipio...');
+  if (idMunSeleccionar) setValorSelect(selMun, idMunSeleccionar);
 }
 
 function cargarSectoresEmpleado(idMunicipio, idSecSeleccionar = null) {
   const selSec = document.getElementById('selSectorEmp');
   selSec.innerHTML = '<option value="">Seleccione...</option>';
   selSec.disabled = true;
+  activarBuscadorSelect(selSec, 'Seleccione...');
 
   if (!idMunicipio) return;
 
   const filtrados = todosSectoresCache.filter(s => String(s.id_municipio) === String(idMunicipio));
   selSec.innerHTML += filtrados.map(s => `<option value="${s.id_sector}">${s.sector}</option>`).join('');
   selSec.disabled = false;
-  if (idSecSeleccionar) selSec.value = idSecSeleccionar;
+  activarBuscadorSelect(selSec, 'Escriba para buscar sector...');
+  if (idSecSeleccionar) setValorSelect(selSec, idSecSeleccionar);
 }
+
 
 function renderizarPostgradosEmpleado() {
   const tbody = document.getElementById('tbodyPostgradosEmp');
@@ -172,7 +188,9 @@ function renderizarPostgradosEmpleado() {
         <td>${pg.nombre_postgrado}</td>
         <td>${pg.nivel || '-'}</td>
         <td>${pg.institucion || '-'}</td>
-        <td>${pg.anio_graduacion || '-'}</td>
+        <td>${pg.ciudad_postgrado || '-'}</td>
+        <td>${pg.fecha_inicio_postgrado ? convertirISOaDMY(pg.fecha_inicio_postgrado) : '-'}</td>
+        <td>${pg.fecha_fin_postgrado ? convertirISOaDMY(pg.fecha_fin_postgrado) : '-'}</td>
         <td class="text-center">
           <button type="button" class="btn btn-sm btn-outline-danger btn-quitar-pg" data-index="${index}" title="Quitar">
             <i class="bi bi-trash-fill"></i>
@@ -207,26 +225,37 @@ async function cargarEmpleadoEnFormulario(idPersonal) {
   document.getElementById('selSexoEmp').value = emp.sexo || '';
   document.getElementById('txtFechaNacEmp').value = convertirISOaDMY(emp.fecha_nacimiento);
   document.getElementById('txtTelefonoEmp').value = formatearTelefonoVisual(emp.telefono_empleado);
+  document.getElementById('txtTelefonoEmergenciaEmp').value = formatearTelefonoVisual(emp.telefono_emergencia);
   document.getElementById('txtCorreoPersonalEmp').value = emp.correo_personal || '';
   document.getElementById('txtCorreoInstitucionalEmp').value = emp.correo_institucional || '';
 
-  document.getElementById('selTipoSangreEmp').value = emp.id_tipo_sangre || '';
+  setValorSelect('#selTipoSangreEmp', emp.id_tipo_sangre);
   document.getElementById('selPuedeDonarEmp').value = String(Boolean(emp.puede_donar_sangre));
   document.getElementById('txtCausaNoDonarEmp').value = emp.causa_impide_donar || '';
   document.getElementById('txtAlergiaEmp').value = emp.alergia || '';
 
-  document.getElementById('selProvinciaEmp').value = emp.id_provincia || '';
+  setValorSelect('#selProvinciaEmp', emp.id_provincia);
   await cargarMunicipiosEmpleado(emp.id_provincia, emp.id_municipio);
   cargarSectoresEmpleado(emp.id_municipio, emp.id_sector);
   document.getElementById('txtCalleEmp').value = emp.calle_empleado || '';
   document.getElementById('txtCasaAptoEmp').value = emp.casa_apto_empleado || '';
 
-  document.getElementById('selAreaFormacionEmp').value = emp.id_area_formacion || '';
-  document.getElementById('selAreaTrabajoEmp').value = emp.id_area_trabajo || '';
-  document.getElementById('selDepartamentoEmp').value = emp.id_departamento || '';
-  document.getElementById('selCondicionLaboralEmp').value = emp.id_condicion_laboral || '';
-  document.getElementById('selFuncionEmp').value = emp.id_funcion || '';
-  document.getElementById('txtCentroNombramientoEmp').value = emp.centro_nombramiento || '';
+  setValorSelect('#selAreaFormacionEmp', emp.id_area_formacion);
+  document.getElementById('txtCiudadFormacionEmp').value = emp.ciudad_formacion || '';
+  document.getElementById('txtFechaInicioFormacionEmp').value = convertirISOaDMY(emp.fecha_inicio_formacion);
+  document.getElementById('txtFechaFinFormacionEmp').value = convertirISOaDMY(emp.fecha_fin_formacion);
+
+  setValorSelect('#selAreaTrabajoEmp', emp.id_area_trabajo);
+  setValorSelect('#selDepartamentoEmp', emp.id_departamento);
+  setValorSelect('#selCondicionLaboralEmp', emp.id_condicion_laboral);
+  setValorSelect('#selFuncionEmp', emp.id_funcion);
+  
+  document.getElementById('hidIdCentroNombramientoEmp').value = emp.id_centro || '';
+  document.getElementById('txtCentroNombramientoEmp').value = emp.centros_educativos
+  ? `${emp.centros_educativos.nombre} (${emp.centros_educativos.codigo_sigerd})`
+  : '';
+
+  document.getElementById('txtFechaIngresoMinisterioEmp').value = convertirISOaDMY(emp.fecha_ingreso_ministerio);
   document.getElementById('txtObservacionEmp').value = emp.observacion || '';
 
   postgradosEmpleadoActual = (emp.personal_postgrados_tabla || []).map(pg => ({
@@ -234,6 +263,9 @@ async function cargarEmpleadoEnFormulario(idPersonal) {
     nombre_postgrado: pg.postgrados_tabla?.nombre_postgrado || '',
     nivel: pg.postgrados_tabla?.nivel || '',
     institucion: pg.institucion || '',
+    ciudad_postgrado: pg.ciudad_postgrado || '',
+    fecha_inicio_postgrado: pg.fecha_inicio_postgrado || null,
+    fecha_fin_postgrado: pg.fecha_fin_postgrado || null,
     anio_graduacion: pg.anio_graduacion || ''
   }));
   renderizarPostgradosEmpleado();
@@ -246,22 +278,22 @@ function limpiarFormularioPersonal() {
   document.getElementById('tituloModuloPersonal').textContent = 'Gestión de Personal';
 
   ['txtPrimerNombreEmp', 'txtSegundoNombreEmp', 'txtPrimerApellidoEmp', 'txtSegundoApellidoEmp',
-   'txtCedulaEmp', 'txtFechaNacEmp', 'txtTelefonoEmp', 'txtCorreoPersonalEmp', 'txtCorreoInstitucionalEmp',
-   'txtCausaNoDonarEmp', 'txtAlergiaEmp', 'txtCalleEmp', 'txtCasaAptoEmp', 'txtCentroNombramientoEmp',
-   'txtObservacionEmp', 'txtInstitucionPostgrado', 'txtAnioPostgrado'].forEach(id => {
+   'txtCedulaEmp', 'txtFechaNacEmp', 'txtTelefonoEmp', 'txtTelefonoEmergenciaEmp',
+   'txtCorreoPersonalEmp', 'txtCorreoInstitucionalEmp', 'txtCausaNoDonarEmp', 'txtAlergiaEmp',
+   'txtCalleEmp', 'txtCasaAptoEmp', 'txtCiudadFormacionEmp', 'txtFechaInicioFormacionEmp',
+   'txtFechaFinFormacionEmp', 'hidIdCentroNombramientoEmp', 'txtFechaIngresoMinisterioEmp', 'txtObservacionEmp',
+   'txtInstitucionPostgrado', 'txtCiudadPostgrado', 'txtFechaInicioPostgrado',
+   'txtFechaFinPostgrado'].forEach(id => {
     document.getElementById(id).value = '';
   });
 
-  ['selSexoEmp', 'selTipoSangreEmp', 'selProvinciaEmp', 'selAreaFormacionEmp',
-   'selAreaTrabajoEmp', 'selDepartamentoEmp', 'selCondicionLaboralEmp', 'selFuncionEmp', 'selPostgradoAgregar'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
+  document.getElementById('selSexoEmp').value = '';
+  ['#selTipoSangreEmp', '#selProvinciaEmp', '#selAreaFormacionEmp',
+   '#selAreaTrabajoEmp', '#selDepartamentoEmp', '#selCondicionLaboralEmp',
+   '#selFuncionEmp', '#selPostgradoAgregar'].forEach(sel => setValorSelect(sel, ''));
 
   document.getElementById('selPuedeDonarEmp').value = 'false';
-  document.getElementById('selMunicipioEmp').innerHTML = '<option value="">Seleccione...</option>';
-  document.getElementById('selMunicipioEmp').disabled = true;
-  document.getElementById('selSectorEmp').innerHTML = '<option value="">Seleccione...</option>';
-  document.getElementById('selSectorEmp').disabled = true;
+  cargarMunicipiosEmpleado(null);
 
   postgradosEmpleadoActual = [];
   renderizarPostgradosEmpleado();
@@ -271,20 +303,13 @@ function limpiarFormularioPersonal() {
 // 5. EVENTOS, MÁSCARAS Y GUARDADO DE FICHA
 // ==========================================
 function configurarEventosPersonal() {
-  // Navegación entre pestañas (Anterior / Siguiente)
   document.querySelectorAll('.btn-siguiente-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      bootstrap.Tab.getOrCreateInstance(document.getElementById(btn.dataset.siguiente)).show();
-    });
+    btn.addEventListener('click', () => bootstrap.Tab.getOrCreateInstance(document.getElementById(btn.dataset.siguiente)).show());
   });
-
   document.querySelectorAll('.btn-anterior-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      bootstrap.Tab.getOrCreateInstance(document.getElementById(btn.dataset.anterior)).show();
-    });
+    btn.addEventListener('click', () => bootstrap.Tab.getOrCreateInstance(document.getElementById(btn.dataset.anterior)).show());
   });
 
-  // Botones Nuevo y Cancelar
   document.getElementById('btnNuevoEmpleado').addEventListener('click', () => {
     limpiarFormularioPersonal();
     bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-datos-btn')).show();
@@ -295,35 +320,37 @@ function configurarEventosPersonal() {
     bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-listado-btn')).show();
   });
 
-  // Filtros en pestaña Listado
   document.getElementById('txtBuscarPersonal').addEventListener('input', filtrarYRenderizarPersonal);
   document.getElementById('selFiltroDeptoPersonal').addEventListener('change', filtrarYRenderizarPersonal);
   document.getElementById('selFiltroEstadoPersonal').addEventListener('change', filtrarYRenderizarPersonal);
 
-  // Cascada Provincia -> Municipio -> Sector
-  document.getElementById('selProvinciaEmp').addEventListener('change', e => {
-    cargarMunicipiosEmpleado(e.target.value);
-  });
+  document.getElementById('selProvinciaEmp').addEventListener('change', e => cargarMunicipiosEmpleado(e.target.value));
+  document.getElementById('selMunicipioEmp').addEventListener('change', e => cargarSectoresEmpleado(e.target.value));
 
-  document.getElementById('selMunicipioEmp').addEventListener('change', e => {
-    cargarSectoresEmpleado(e.target.value);
-  });
-
-  // Máscara automática de Cédula (000-0000000-0) y Fecha (dd/mm/yyyy)
   activarMascaraCedula('.mascara-cedula');
   activarMascaraTelefono('.mascara-telefono');
   activarMascaraFechaDMY('.fecha-dmy');
 
-
-  // Agregar Postgrado a la lista temporal
   document.getElementById('btnAgregarPostgradoEmp').addEventListener('click', () => {
     const idPg = Number(document.getElementById('selPostgradoAgregar').value);
     const institucion = document.getElementById('txtInstitucionPostgrado').value.trim();
-    const anio = document.getElementById('txtAnioPostgrado').value.trim();
+    const ciudadPg = document.getElementById('txtCiudadPostgrado').value.trim();
+    const fInicioTxt = document.getElementById('txtFechaInicioPostgrado').value.trim();
+    const fFinTxt = document.getElementById('txtFechaFinPostgrado').value.trim();
 
     if (!idPg) return mensajeAdvertencia('Seleccione un postgrado de la lista');
     if (postgradosEmpleadoActual.some(p => p.id_postgrado === idPg)) {
       return mensajeAdvertencia('Este postgrado ya fue agregado a la ficha');
+    }
+
+    let fInicioISO = null, fFinISO = null;
+    if (fInicioTxt) {
+      fInicioISO = convertirDMYaISO(fInicioTxt);
+      if (!fInicioISO) return mensajeAdvertencia('Fecha inicio de postgrado inválida (dd/mm/yyyy)');
+    }
+    if (fFinTxt) {
+      fFinISO = convertirDMYaISO(fFinTxt);
+      if (!fFinISO) return mensajeAdvertencia('Fecha final de postgrado inválida (dd/mm/yyyy)');
     }
 
     const catPg = postgradosCatalogoCache.find(p => p.id_postgrado === idPg);
@@ -332,18 +359,18 @@ function configurarEventosPersonal() {
       nombre_postgrado: catPg?.nombre_postgrado || '',
       nivel: catPg?.nivel || '',
       institucion,
-      anio_graduacion: anio ? Number(anio) : null
+      ciudad_postgrado: ciudadPg,
+      fecha_inicio_postgrado: fInicioISO,
+      fecha_fin_postgrado: fFinISO
     });
 
-    document.getElementById('selPostgradoAgregar').value = '';
-    document.getElementById('txtInstitucionPostgrado').value = '';
-    document.getElementById('txtAnioPostgrado').value = '';
+    setValorSelect('#selPostgradoAgregar', '');
+    ['txtInstitucionPostgrado', 'txtCiudadPostgrado', 'txtFechaInicioPostgrado', 'txtFechaFinPostgrado']
+      .forEach(id => document.getElementById(id).value = '');
     renderizarPostgradosEmpleado();
   });
 
-  // Guardar Ficha Completa
-    // Guardar Ficha Completa
-  document.getElementById('btnGuardarPersonal').addEventListener('click', async () => {
+    document.getElementById('btnGuardarPersonal').addEventListener('click', async () => {
     if (guardandoPersonal) return;
 
     const primerNombre = document.getElementById('txtPrimerNombreEmp').value.trim();
@@ -351,19 +378,36 @@ function configurarEventosPersonal() {
     const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaEmp').value);
     const sexo = document.getElementById('selSexoEmp').value;
     const fechaNacTexto = document.getElementById('txtFechaNacEmp').value.trim();
+    const fInicioFormTxt = document.getElementById('txtFechaInicioFormacionEmp').value.trim();
+    const fFinFormTxt = document.getElementById('txtFechaFinFormacionEmp').value.trim();
+
+    const fIngresoMinTxt = document.getElementById('txtFechaIngresoMinisterioEmp').value.trim();
+      let fIngresoMinISO = null;
+      if (fIngresoMinTxt) {
+        fIngresoMinISO = convertirDMYaISO(fIngresoMinTxt);
+        if (!fIngresoMinISO) return mensajeAdvertencia('Fecha de ingreso al ministerio inválida (use dd/mm/yyyy)');
+    }
+
 
     if (!primerNombre || !primerApellido || !cedula || !sexo) {
       return mensajeAdvertencia('Complete los campos obligatorios (*) en la pestaña Datos Personales');
     }
-
     if (cedula.length !== 11) {
       return mensajeAdvertencia('La cédula debe tener exactamente 11 dígitos');
     }
 
-    let fechaNacISO = null;
+    let fechaNacISO = null, fInicioFormISO = null, fFinFormISO = null;
     if (fechaNacTexto) {
       fechaNacISO = convertirDMYaISO(fechaNacTexto);
       if (!fechaNacISO) return mensajeAdvertencia('La fecha de nacimiento no es válida (use dd/mm/yyyy)');
+    }
+    if (fInicioFormTxt) {
+      fInicioFormISO = convertirDMYaISO(fInicioFormTxt);
+      if (!fInicioFormISO) return mensajeAdvertencia('Fecha inicio de formación inválida (use dd/mm/yyyy)');
+    }
+    if (fFinFormTxt) {
+      fFinFormISO = convertirDMYaISO(fFinFormTxt);
+      if (!fFinFormISO) return mensajeAdvertencia('Fecha final de formación inválida (use dd/mm/yyyy)');
     }
 
     const datosPersonal = {
@@ -375,6 +419,7 @@ function configurarEventosPersonal() {
       sexo: sexo,
       fecha_nacimiento: fechaNacISO,
       telefono_empleado: limpiarSoloDigitos(document.getElementById('txtTelefonoEmp').value) || null,
+      telefono_emergencia: limpiarSoloDigitos(document.getElementById('txtTelefonoEmergenciaEmp').value) || null,
       correo_personal: document.getElementById('txtCorreoPersonalEmp').value.trim() || null,
       correo_institucional: document.getElementById('txtCorreoInstitucionalEmp').value.trim() || null,
       id_tipo_sangre: document.getElementById('selTipoSangreEmp').value || null,
@@ -387,11 +432,15 @@ function configurarEventosPersonal() {
       calle_empleado: document.getElementById('txtCalleEmp').value.trim() || null,
       casa_apto_empleado: document.getElementById('txtCasaAptoEmp').value.trim() || null,
       id_area_formacion: document.getElementById('selAreaFormacionEmp').value || null,
+      ciudad_formacion: document.getElementById('txtCiudadFormacionEmp').value.trim() || null,
+      fecha_inicio_formacion: fInicioFormISO,
+      fecha_fin_formacion: fFinFormISO,
       id_area_trabajo: document.getElementById('selAreaTrabajoEmp').value || null,
       id_departamento: document.getElementById('selDepartamentoEmp').value || null,
       id_condicion_laboral: document.getElementById('selCondicionLaboralEmp').value || null,
       id_funcion: document.getElementById('selFuncionEmp').value || null,
-      centro_nombramiento: document.getElementById('txtCentroNombramientoEmp').value.trim() || null,
+      id_centro: document.getElementById('hidIdCentroNombramientoEmp').value || null,
+      fecha_ingreso_ministerio: fIngresoMinISO,
       observacion: document.getElementById('txtObservacionEmp').value.trim() || null
     };
 
@@ -411,13 +460,74 @@ function configurarEventosPersonal() {
     bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-listado-btn')).show();
   });
 
+    configurarBuscadorCentroNombramiento();
+
+
 }
 
 // ==========================================
 // 6. INICIALIZACIÓN DEL MÓDULO
 // ==========================================
+function configurarBuscadorCentroNombramiento() {
+  const input = document.getElementById('txtCentroNombramientoEmp');
+  const hidId = document.getElementById('hidIdCentroNombramientoEmp');
+  const menu = document.getElementById('menuCentrosNombramiento');
+  if (!input || !hidId || !menu) return;
+
+  let timerBusqueda = null;
+
+  input.addEventListener('input', () => {
+    clearTimeout(timerBusqueda);
+    hidId.value = ''; // Limpia el ID previo si el usuario modifica el texto
+    const texto = input.value.trim();
+
+    if (texto.length < 2) {
+      menu.classList.remove('show');
+      menu.innerHTML = '';
+      return;
+    }
+
+    timerBusqueda = setTimeout(async () => {
+      const resultados = await buscarCentrosEducativosRapido(texto);
+      menu.innerHTML = '';
+
+      if (resultados.length === 0) {
+        menu.innerHTML = '<span class="dropdown-item-text small text-muted py-1">Sin coincidencias</span>';
+        menu.classList.add('show');
+        return;
+      }
+
+      resultados.forEach(c => {
+        const textoMostrar = `${c.nombre} (${c.codigo_sigerd})`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dropdown-item small py-1 text-wrap';
+        btn.textContent = textoMostrar;
+        btn.addEventListener('mousedown', e => {
+          e.preventDefault();
+          input.value = textoMostrar;
+          hidId.value = c.id_centro; // Guarda el ID real del centro educativo
+          menu.classList.remove('show');
+        });
+        menu.appendChild(btn);
+      });
+
+      menu.classList.add('show');
+    }, 250);
+  });
+
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      menu.classList.remove('show');
+      if (!hidId.value) input.value = ''; // Evita dejar texto suelto si no eligió un centro válido
+    }, 150);
+  });
+}
+
+
 async function inicializarPersonal() {
   configurarEventosPersonal();
   await cargarCatalogosPersonal();
   await cargarListadoPersonal();
 }
+

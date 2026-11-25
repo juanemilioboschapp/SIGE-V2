@@ -5,7 +5,6 @@
   </button>
 </div>
 
-<!-- Pestañas de Navegación -->
 <ul class="nav nav-tabs mb-3" id="tabsPersonal" role="tablist">
   <li class="nav-item">
     <button class="nav-link active" id="tab-listado-btn" data-bs-toggle="tab" data-bs-target="#pane-listado-personal" type="button">
@@ -92,7 +91,7 @@
             <input type="text" id="txtSegundoApellidoEmp" class="form-control form-control-sm">
           </div>
 
-          <div class="col-md-3">
+                    <div class="col-md-3">
             <label class="form-label">Cédula *</label>
             <input type="text" id="txtCedulaEmp" class="form-control form-control-sm mascara-cedula" placeholder="000-0000000-0" maxlength="13">
           </div>
@@ -113,11 +112,15 @@
             <input type="text" id="txtTelefonoEmp" class="form-control form-control-sm mascara-telefono" placeholder="(809) 000-0000" maxlength="14">
           </div>
 
-          <div class="col-md-6">
+          <div class="col-md-4">
+            <label class="form-label">Teléfono de Emergencia</label>
+            <input type="text" id="txtTelefonoEmergenciaEmp" class="form-control form-control-sm mascara-telefono" placeholder="(809) 000-0000" maxlength="14">
+          </div>
+          <div class="col-md-4">
             <label class="form-label">Correo Personal</label>
             <input type="email" id="txtCorreoPersonalEmp" class="form-control form-control-sm" placeholder="ejemplo@gmail.com">
           </div>
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label">Correo Institucional</label>
             <input type="email" id="txtCorreoInstitucionalEmp" class="form-control form-control-sm" placeholder="usuario@educacion.edu.do">
           </div>
@@ -132,7 +135,7 @@
     </div>
   </div>
 
-    <!-- PESTAÑA 2: SALUD Y DIRECCIÓN -->
+  <!-- PESTAÑA 2: SALUD Y DIRECCIÓN -->
   <div class="tab-pane fade" id="pane-salud-direccion">
     <div class="card">
       <div class="card-body">
@@ -185,8 +188,6 @@
           <button type="button" class="btn btn-success btn-sm btn-anterior-tab" data-anterior="tab-datos-btn">
             <i class="bi bi-arrow-left"></i> Anterior
           </button>
-
-
           <button type="button" class="btn btn-primary btn-sm btn-siguiente-tab" data-siguiente="tab-laboral-btn">
             Siguiente <i class="bi bi-arrow-right"></i>
           </button>
@@ -195,7 +196,7 @@
     </div>
   </div>
 
-  <!-- PESTAÑA 3: FORMACIÓN ACADÉMICA Y DATOS LABORALES -->
+    <!-- PESTAÑA 3: FORMACIÓN ACADÉMICA Y DATOS LABORALES -->
   <div class="tab-pane fade" id="pane-formacion-laboral">
     <div class="card">
       <div class="card-body">
@@ -205,6 +206,19 @@
             <select id="selAreaFormacionEmp" class="form-select form-select-sm"></select>
           </div>
           <div class="col-md-4">
+            <label class="form-label">Ciudad de Formación</label>
+            <input type="text" id="txtCiudadFormacionEmp" class="form-control form-control-sm" placeholder="Ej.: Santiago, Santo Domingo...">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Fecha Inicio</label>
+            <input type="text" id="txtFechaInicioFormacionEmp" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Fecha Final</label>
+            <input type="text" id="txtFechaFinFormacionEmp" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
+          </div>
+
+          <div class="col-md-4">
             <label class="form-label">Área de Trabajo</label>
             <select id="selAreaTrabajoEmp" class="form-select form-select-sm"></select>
           </div>
@@ -212,18 +226,24 @@
             <label class="form-label">Departamento</label>
             <select id="selDepartamentoEmp" class="form-select form-select-sm"></select>
           </div>
-
           <div class="col-md-4">
             <label class="form-label">Condición Laboral</label>
             <select id="selCondicionLaboralEmp" class="form-select form-select-sm"></select>
           </div>
+
           <div class="col-md-4">
             <label class="form-label">Función / Cargo</label>
             <select id="selFuncionEmp" class="form-select form-select-sm"></select>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-5 position-relative">
             <label class="form-label">Centro de Nombramiento</label>
-            <input type="text" id="txtCentroNombramientoEmp" class="form-control form-control-sm">
+            <input type="hidden" id="hidIdCentroNombramientoEmp">
+            <input type="text" id="txtCentroNombramientoEmp" class="form-control form-control-sm" placeholder="Escriba nombre o código SIGERD..." autocomplete="off">
+            <div id="menuCentrosNombramiento" class="dropdown-menu w-100 shadow-sm p-0" style="max-height: 220px; overflow-y: auto; z-index: 1060;"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Fecha Ingreso MINERD</label>
+            <input type="text" id="txtFechaIngresoMinisterioEmp" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
           </div>
 
           <div class="col-md-12">
@@ -235,23 +255,34 @@
         <!-- Sub-sección dinámica de Postgrados -->
         <hr class="my-2">
         <div class="row g-2 align-items-end mb-2">
-          <div class="col-md-5">
-            <label class="form-label">Agregar Postgrado (Especialidad / Maestría / Doctorado)</label>
+          <div class="col-md-3">
+            <label class="form-label">Postgrado</label>
             <select id="selPostgradoAgregar" class="form-select form-select-sm"></select>
           </div>
-          <div class="col-md-4">
-            <label class="form-label">Institución / Universidad</label>
-            <input type="text" id="txtInstitucionPostgrado" class="form-control form-control-sm" placeholder="Ej.: PUCMM, UASD, ISFODOSU...">
+          <div class="col-md-3">
+            <label class="form-label">Institución</label>
+            <input type="text" id="txtInstitucionPostgrado" class="form-control form-control-sm" placeholder="Ej.: PUCMM, UASD...">
           </div>
           <div class="col-md-2">
-            <label class="form-label">Año</label>
-            <input type="number" id="txtAnioPostgrado" class="form-control form-control-sm" placeholder="2024">
+            <label class="form-label">Ciudad</label>
+            <input type="text" id="txtCiudadPostgrado" class="form-control form-control-sm" placeholder="Ciudad">
           </div>
-          <div class="col-md-1">
-            <button type="button" id="btnAgregarPostgradoEmp" class="btn btn-success btn-sm w-100" title="Agregar postgrado">
-              <i class="bi bi-plus-lg"></i>
+          <div class="col-md-2">
+            <label class="form-label">Inicio</label>
+            <input type="text" id="txtFechaInicioPostgrado" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Final</label>
+            <input type="text" id="txtFechaFinPostgrado" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10">
+          </div>
+          
+          <div class="d-flex justify-content-end mb-2">
+            <button type="button" id="btnAgregarPostgradoEmp" class="btn btn-success btn-sm" title="Agregar postgrado">
+              <i class="bi bi-plus-lg"></i> Agregar Postgrado
             </button>
           </div>
+
+        
         </div>
 
         <table class="table table-bordered table-sm mb-2">
@@ -260,7 +291,9 @@
               <th>Postgrado</th>
               <th>Nivel</th>
               <th>Institución</th>
-              <th width="80">Año</th>
+              <th>Ciudad</th>
+              <th width="95">Inicio</th>
+              <th width="95">Final</th>
               <th width="60">Quitar</th>
             </tr>
           </thead>
@@ -282,3 +315,4 @@
     </div>
   </div>
 </div>
+

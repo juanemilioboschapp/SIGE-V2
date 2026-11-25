@@ -16,11 +16,15 @@ async function obtenerTodoElPersonal() {
       departamentos_tabla(departamento),
       condiciones_laborales_tabla(condicion_laboral),
       funciones_personal_tabla(funcion),
+      centros_educativos(id_centro, codigo_sigerd, nombre),
       personal_postgrados_tabla(
         id_personal_postgrado,
         id_postgrado,
         anio_graduacion,
         institucion,
+        fecha_inicio_postgrado,
+        fecha_fin_postgrado,
+        ciudad_postgrado,
         activo,
         postgrados_tabla(nombre_postgrado, nivel)
       )
@@ -67,6 +71,9 @@ async function guardarFichaPersonal(idPersonal, datosPersonal, listaPostgrados) 
       id_postgrado: pg.id_postgrado,
       anio_graduacion: pg.anio_graduacion || null,
       institucion: pg.institucion || null,
+      fecha_inicio_postgrado: pg.fecha_inicio_postgrado || null,
+      fecha_fin_postgrado: pg.fecha_fin_postgrado || null,
+      ciudad_postgrado: pg.ciudad_postgrado || null,
       activo: true
     }));
 

@@ -587,200 +587,229 @@ async function cargarModulo(nombreModulo) {
 
     }
 
-}
+    }
 
-if (nombreModulo === 'actualizar-estudiante') {
+    if (nombreModulo === 'actualizar-estudiante') {
 
-    if (!window.actualizarEstudianteCargado) {
+        if (!window.actualizarEstudianteCargado) {
 
-        const script =
-            document.createElement('script');
+            const script =
+                document.createElement('script');
 
-        script.src =
-            'modulos/actualizar-estudiante/actualizar-estudiante.js';
+            script.src =
+                'modulos/actualizar-estudiante/actualizar-estudiante.js';
 
-        document.body.appendChild(script);
+            document.body.appendChild(script);
 
-        window.actualizarEstudianteCargado = true;
+            window.actualizarEstudianteCargado = true;
 
-        script.onload = () => {
+            script.onload = () => {
+
+                inicializarActualizarEstudiante();
+
+            };
+
+        } else {
 
             inicializarActualizarEstudiante();
 
-        };
-
-    } else {
-
-        inicializarActualizarEstudiante();
+        }
 
     }
 
-}
+    if (nombreModulo === 'cat-ubicacion') {
 
-if (nombreModulo === 'cat-ubicacion') {
+        if (!window.catUbicacionCargado) {
 
-    if (!window.catUbicacionCargado) {
+            const script =
+                document.createElement('script');
 
-        const script =
-            document.createElement('script');
+            script.src =
+                'modulos/catalogos/cat-ubicacion.js';
 
-        script.src =
-            'modulos/catalogos/cat-ubicacion.js';
+            script.onload = () => {
+                inicializarCatUbicacion();
+            };
 
-        script.onload = () => {
+            document.body.appendChild(script);
+            window.catUbicacionCargado = true;
+
+        } else {
+
             inicializarCatUbicacion();
-        };
 
-        document.body.appendChild(script);
-        window.catUbicacionCargado = true;
-
-    } else {
-
-        inicializarCatUbicacion();
+        }
 
     }
 
-}
+    if (nombreModulo === 'cat-oficialias') {
 
-if (nombreModulo === 'cat-oficialias') {
+        if (!window.catOficialiasCargado) {
 
-    if (!window.catOficialiasCargado) {
+            const script =
+                document.createElement('script');
 
-        const script =
-            document.createElement('script');
+            script.src =
+                'modulos/catalogos/cat-oficialias.js';
 
-        script.src =
-            'modulos/catalogos/cat-oficialias.js';
+            document.body.appendChild(script);
 
-        document.body.appendChild(script);
+            window.catOficialiasCargado = true;
 
-        window.catOficialiasCargado = true;
+            script.onload = () => {
 
-        script.onload = () => {
+                inicializarCatOficialias();
+
+            };
+
+        } else {
 
             inicializarCatOficialias();
 
-        };
-
-    } else {
-
-        inicializarCatOficialias();
+        }
 
     }
 
-}
+    if (nombreModulo === 'cat-laboral') {
 
-if (nombreModulo === 'cat-laboral') {
+        if (!window.catLaboralCargado) {
 
-    if (!window.catLaboralCargado) {
+            const script =
+                document.createElement('script');
 
-        const script =
-            document.createElement('script');
+            script.src =
+                'modulos/catalogos/cat-laboral.js';
 
-        script.src =
-            'modulos/catalogos/cat-laboral.js';
+            document.body.appendChild(script);
 
-        document.body.appendChild(script);
+            window.catLaboralCargado = true;
 
-        window.catLaboralCargado = true;
+            script.onload = () => {
 
-        script.onload = () => {
+                inicializarCatLaboral();
+
+            };
+
+        } else {
 
             inicializarCatLaboral();
 
-        };
-
-    } else {
-
-        inicializarCatLaboral();
+        }
 
     }
 
-}
+    if (nombreModulo === 'cat-academico-salud') {
 
-if (nombreModulo === 'cat-academico-salud') {
+        if (!window.catAcademicoSaludCargado) {
 
-    if (!window.catAcademicoSaludCargado) {
+            const script =
+                document.createElement('script');
 
-        const script =
-            document.createElement('script');
+            script.src =
+                'modulos/catalogos/cat-academico-salud.js';
 
-        script.src =
-            'modulos/catalogos/cat-academico-salud.js';
+            document.body.appendChild(script);
 
-        document.body.appendChild(script);
+            window.catAcademicoSaludCargado = true;
 
-        window.catAcademicoSaludCargado = true;
+            script.onload = () => {
 
-        script.onload = () => {
+                inicializarCatAcademicoSalud();
+
+            };
+
+        } else {
 
             inicializarCatAcademicoSalud();
 
-        };
-
-    } else {
-
-        inicializarCatAcademicoSalud();
+        }
 
     }
 
-}
+    if (nombreModulo === 'personal') {
 
-if (nombreModulo === 'personal') {
+        if (!window.personalCargado) {
 
-    if (!window.personalCargado) {
+            const script =
+                document.createElement('script');
 
-        const script =
-            document.createElement('script');
+            script.src =
+                'modulos/personal/personal.js';
 
-        script.src =
-            'modulos/personal/personal.js';
+            document.body.appendChild(script);
 
-        document.body.appendChild(script);
+            window.personalCargado = true;
 
-        window.personalCargado = true;
+            script.onload = () => {
 
-        script.onload = () => {
+                inicializarPersonal();
+
+            };
+
+        } else {
 
             inicializarPersonal();
 
-        };
-
-    } else {
-
-        inicializarPersonal();
+        }
 
     }
 
-}
-
-if (nombreModulo === 'cat-centros-educativos') {
-    if (!window.centrosEducativosCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/catalogos/cat-centros-educativos.js';
-        document.body.appendChild(script);
-        window.centrosEducativosCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'cat-centros-educativos') {
+        if (!window.centrosEducativosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-centros-educativos.js';
+            document.body.appendChild(script);
+            window.centrosEducativosCargado = true;
+            script.onload = () => {
+                inicializarCentrosEducativos();
+            };
+        } else {
             inicializarCentrosEducativos();
-        };
-    } else {
-        inicializarCentrosEducativos();
+        }
     }
-}
 
-if (nombreModulo === 'cat-regionales') {
-    if (!window.catRegionalesCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/catalogos/cat-regionales.js';
-        document.body.appendChild(script);
-        window.catRegionalesCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'cat-regionales') {
+        if (!window.catRegionalesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-regionales.js';
+            document.body.appendChild(script);
+            window.catRegionalesCargado = true;
+            script.onload = () => {
+                inicializarCatRegionales();
+            };
+        } else {
             inicializarCatRegionales();
-        };
-    } else {
-        inicializarCatRegionales();
+        }
     }
-}
+
+    if (nombreModulo === 'asignacion-docentes') {
+
+        if (!window.asignacionDocentesCargado) {
+
+            const script =
+                document.createElement('script');
+
+            script.src =
+                'modulos/asignacion-docentes/asignacion-docentes.js';
+
+            document.body.appendChild(script);
+
+            window.asignacionDocentesCargado = true;
+
+            script.onload = () => {
+
+                inicializarAsignacionDocentes();
+
+            };
+
+        } else {
+
+            inicializarAsignacionDocentes();
+
+        }
+
+    }
+
 
 
 

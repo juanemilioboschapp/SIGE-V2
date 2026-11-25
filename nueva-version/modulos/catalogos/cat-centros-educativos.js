@@ -135,7 +135,7 @@ function renderizarCentros(lista) {
             if (!c) return;
             const idReg = c.id_regional || '';
 
-            document.getElementById('centro-id').value = c.id;
+            document.getElementById('centro-id').value = c.id_centro;
             document.getElementById('centro-codigo-sigerd').value = c.codigo_sigerd;
             document.getElementById('centro-codigo-planta').value = c.codigo_planta || '';
             document.getElementById('centro-regional').value = idReg;

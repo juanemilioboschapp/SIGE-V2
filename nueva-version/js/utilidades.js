@@ -180,3 +180,106 @@ function activarMascaraTelefono(selector = '.mascara-telefono') {
         });
     });
 }
+
+function activarBuscadorSelect(selector, placeholder = 'Escriba para buscar...') {
+  const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+  if (!el) return null;
+
+  // Si ya tenía un buscador previo, lo eliminamos para reconstruirlo con las nuevas opciones
+  if (el.nextElementSibling && el.nextElementSibling.classList.contains('buscador-select-wrap')) {
+    el.nextElementSibling.remove();
+  }
+
+  el.classList.add('d-none');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'buscador-select-wrap position-relative';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'form-control form-control-sm';
+  input.placeholder = placeholder;
+  input.disabled = el.disabled;
+  input.autocomplete = 'off';
+
+  const menu = document.createElement('div');
+  menu.className = 'dropdown-menu w-100 shadow-sm p-0';
+  menu.style.maxHeight = '210px';
+  menu.style.overflowY = 'auto';
+  menu.style.zIndex = '1060';
+
+  wrap.appendChild(input);
+  wrap.appendChild(menu);
+  el.insertAdjacentElement('afterend', wrap);
+
+  const sincronizarTexto = () => {
+    const opt = el.options[el.selectedIndex];
+    input.value = opt && opt.value !== '' ? opt.text : '';
+  };
+
+  const renderOpciones = (filtro = '') => {
+    const q = filtro.toLowerCase().trim();
+    menu.innerHTML = '';
+    Array.from(el.options).forEach(opt => {
+      if (opt.value === '') return;
+      if (q && !opt.text.toLowerCase().includes(q)) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dropdown-item small py-1' + (opt.value === el.value ? ' active' : '');
+      btn.textContent = opt.text;
+      btn.addEventListener('mousedown', e => {
+        e.preventDefault();
+        el.value = opt.value;
+        input.value = opt.text;
+        menu.classList.remove('show');
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      menu.appendChild(btn);
+    });
+  };
+
+  input.addEventListener('focus', () => {
+    if (input.disabled) return;
+    input.select();
+    renderOpciones('');
+    menu.classList.add('show');
+  });
+
+  input.addEventListener('input', () => {
+    renderOpciones(input.value);
+    menu.classList.add('show');
+  });
+
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      menu.classList.remove('show');
+      sincronizarTexto();
+    }, 150);
+  });
+
+  el._sincronizarBuscador = sincronizarTexto;
+  el._inputBuscador = input;
+  sincronizarTexto();
+  return wrap;
+}
+
+function setValorSelect(selector, valor) {
+  const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+  if (!el) return;
+  el.value = valor !== null && valor !== undefined ? String(valor) : '';
+  if (el._sincronizarBuscador) el._sincronizarBuscador();
+}
+
+function habilitarSelectBuscable(selector, habilitar) {
+  const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+  if (!el) return;
+  el.disabled = !habilitar;
+  if (el._inputBuscador) {
+    el._inputBuscador.disabled = !habilitar;
+    if (!habilitar) el._inputBuscador.value = '';
+  }
+}
+
+
+

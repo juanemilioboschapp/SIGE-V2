@@ -41,7 +41,7 @@ const centrosService = {
             const { data, error } = await supabaseClient
                 .from('centros_educativos')
                 .update(payload)
-                .eq('id', id)
+                .eq('id_centro', id)
                 .select();
             if (error) throw error;
             return data;
@@ -55,5 +55,24 @@ const centrosService = {
         return data;
     }
 };
+
+async function buscarCentrosEducativosRapido(termino) {
+  const q = (termino || '').trim();
+  if (q.length < 2) return [];
+
+  const { data, error } = await supabaseClient
+    .from('centros_educativos')
+    .select('id_centro, codigo_sigerd, nombre')
+    .eq('activo', true)
+    .or(`nombre.ilike.%${q}%,codigo_sigerd.ilike.%${q}%`)
+    .order('nombre', { ascending: true })
+    .limit(25);
+
+  if (error) {
+    console.error('Error buscando centros educativos:', error);
+    return [];
+  }
+  return data || [];
+}
 
 
