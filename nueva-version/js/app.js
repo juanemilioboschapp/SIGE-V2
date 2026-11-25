@@ -32,6 +32,54 @@ async function iniciarAplicacion() {
 
 }
 
+// Colapsa el menu lateral
+function inicializarAcordeonMenu() {
+    const titulos = document.querySelectorAll('.titulo-menu');
+    const grupos = [];
+
+    // 1. Agrupar los <li> de opciones que siguen a cada .titulo-menu
+    titulos.forEach(titulo => {
+        const items = [];
+        let siguiente = titulo.nextElementSibling;
+        while (siguiente && !siguiente.classList.contains('titulo-menu')) {
+            items.push(siguiente);
+            siguiente.classList.add('menu-item-oculto'); // Iniciar colapsado
+            siguiente = siguiente.nextElementSibling;
+        }
+        grupos.push({ titulo, items });
+
+        // 2. Evento clic para expandir/contraer tipo acordeón
+        titulo.addEventListener('click', () => {
+            const estabaAbierto = titulo.classList.contains('abierto');
+
+            // Contraer todos los grupos primero
+            grupos.forEach(g => {
+                g.titulo.classList.remove('abierto');
+                g.items.forEach(li => li.classList.add('menu-item-oculto'));
+            });
+
+            // Si estaba cerrado, expandirlo
+            if (!estabaAbierto) {
+                titulo.classList.add('abierto');
+                items.forEach(li => li.classList.remove('menu-item-oculto'));
+            }
+        });
+    });
+}
+
+// Ejecutar al cargar el DOM
+document.addEventListener('DOMContentLoaded', inicializarAcordeonMenu);
+
+
+// Posicionar el cursor automáticamente en el primer campo visible al abrir cualquier modal
+document.addEventListener('shown.bs.modal', (e) => {
+    const primerCampo = e.target.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    if (primerCampo) {
+        primerCampo.focus();
+    }
+});
+
+
 function configurarMenus() {
 
     document
@@ -706,15 +754,33 @@ if (nombreModulo === 'personal') {
 
 }
 
+if (nombreModulo === 'cat-centros-educativos') {
+    if (!window.centrosEducativosCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/catalogos/cat-centros-educativos.js';
+        document.body.appendChild(script);
+        window.centrosEducativosCargado = true;
+        script.onload = () => {
+            inicializarCentrosEducativos();
+        };
+    } else {
+        inicializarCentrosEducativos();
+    }
+}
 
-
-
-
-
-
-
-
-
+if (nombreModulo === 'cat-regionales') {
+    if (!window.catRegionalesCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/catalogos/cat-regionales.js';
+        document.body.appendChild(script);
+        window.catRegionalesCargado = true;
+        script.onload = () => {
+            inicializarCatRegionales();
+        };
+    } else {
+        inicializarCatRegionales();
+    }
+}
 
 
 

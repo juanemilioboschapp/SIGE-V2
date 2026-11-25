@@ -3,9 +3,33 @@ let oficialiaEditando = null;
 let guardandoOficialia = false;
 
 async function cargarOficialias() {
-  oficialiasOriginales = await obtenerOficialias();
-  renderizarOficialias(oficialiasOriginales);
+    const data = await obtenerOficialias();
+    oficialiasOriginales = ordenarOficialias(data);
+    renderizarOficialias(oficialiasOriginales);
 }
+
+
+function ordenarOficialias(lista) {
+    if (!Array.isArray(lista)) return [];
+    
+    return [...lista].sort((a, b) => {
+        const textoA = a.oficialia || a.nombre || '';
+        const textoB = b.oficialia || b.nombre || '';
+
+        const matchA = textoA.match(/\d+/);
+        const matchB = textoB.match(/\d+/);
+
+        const numA = matchA ? parseInt(matchA[0], 10) : 999;
+        const numB = matchB ? parseInt(matchB[0], 10) : 999;
+
+        if (numA !== numB) {
+            return numA - numB;
+        }
+        return textoA.localeCompare(textoB, 'es', { numeric: true });
+    });
+}
+
+
 
 function renderizarOficialias(lista) {
   const tbody = document.getElementById('tbodyOficialias');

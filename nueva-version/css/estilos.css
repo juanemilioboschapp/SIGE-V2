@@ -225,6 +225,22 @@ body{
     border-radius: 8px;
 }
 
+.titulo-menu::after {
+    content: '▸';
+    font-size: 0.85rem;
+    transition: transform 0.2s ease;
+}
+
+.titulo-menu.abierto::after {
+    transform: rotate(90deg);
+}
+
+/* Clase para ocultar los ítems pertenecientes a una sección cerrada */
+.menu-item-oculto {
+    display: none !important;
+}
+
+
 .table > :not(caption) > * > * {
 
     padding-top: 0.20rem !important;
@@ -362,10 +378,11 @@ body{
    SCROLL INTERNO SOLO PARA TABLAS DE CATÁLOGOS
    ========================================================= */
 .tabla-scroll-catalogo {
-    max-height: calc(100vh - 300px); /* Con pestañas (Ubicación, Laboral, Formación) */
+    max-height: calc(100vh - 320px); /* Aumentamos el margen superior para que no desborde la ventana */
     overflow-y: auto;
     position: relative;
 }
+
 
 .tabla-scroll-catalogo-simple {
     max-height: calc(100vh - 245px); /* Sin pestañas (Oficialías, Años Escolares) */

@@ -1,0 +1,98 @@
+<div class="container-fluid py-2">
+    <h5 class="mb-3"><i class="bi bi-building me-2"></i>Catálogo de Centros Educativos</h5>
+
+    <div class="row mb-3 justify-content-between">
+        <div class="col-md-4">
+            <input type="text" id="txtBuscarCentro" class="form-control" placeholder="Buscar por nombre, SIGERD, planta o distrito...">
+        </div>
+        <div class="col-md-auto">
+            <button id="btnNuevoCentro" class="btn btn-primary">Nuevo Centro Educativo</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body tabla-scroll-catalogo-simple p-0">
+            <table class="table table-striped table-sm mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th width="100">SIGERD</th>
+                        <th width="100">Planta</th>
+                        <th>Nombre del Centro</th>
+                        <th>Regional / Distrito</th>
+                        <th width="125">Teléfono</th>
+                        <th width="85">Estado</th>
+                        <th width="100">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCentros"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CENTRO EDUCATIVO -->
+<div class="modal fade" id="modalCentro" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="form-centro-educativo">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloModalCentro">Nuevo Centro Educativo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="centro-id">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Código SIGERD *</label>
+                            <input type="text" id="centro-codigo-sigerd" class="form-control" maxlength="20" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Código de Planta</label>
+                            <input type="text" id="centro-codigo-planta" class="form-control" maxlength="20">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" id="centro-telefono" class="form-control" placeholder="(809) 000-0000" maxlength="14">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Regional Educativa *</label>
+                            <select id="centro-regional" class="form-select" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Distrito Educativo *</label>
+                            <select id="centro-distrito" class="form-select" required>
+                                <option value="">Seleccione primero una Regional...</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Nombre del Centro *</label>
+                            <input type="text" id="centro-nombre" class="form-control" maxlength="200" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" id="centro-direccion" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Director(a)</label>
+                            <input type="text" id="centro-director" class="form-control" maxlength="150">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Coordinador(a) de Registro</label>
+                            <input type="text" id="centro-coordinador" class="form-control" maxlength="150">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="centro-activo" checked>
+                                <label class="form-check-label" for="centro-activo">Activo</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
