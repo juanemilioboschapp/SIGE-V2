@@ -1,0 +1,108 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Plantillas y Control de Períodos</h4>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabControlPeriodos" type="button">
+            <i class="bi bi-lock-fill me-1"></i> Control de Períodos (Cierre)
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPlantillasCampos" type="button">
+            <i class="bi bi-table me-1"></i> Plantillas de Campos
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- PESTAÑA 1: CONTROL DE CIERRE POR PERÍODO -->
+    <div class="tab-pane fade show active" id="tabControlPeriodos">
+        <div class="card mb-3">
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label form-label-sm mb-1">Año Escolar</label>
+                        <select id="cmbCtrlAno" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label form-label-sm mb-1">Forma de Evaluación</label>
+                        <select id="cmbCtrlForma" class="form-select form-select-sm"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
+                    <table class="table table-striped table-sm align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Orden</th>
+                                <th>Grupo</th>
+                                <th>Código</th>
+                                <th>Período / Instancia</th>
+                                <th class="text-center" style="width: 140px;">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyControlPeriodos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 2: PLANTILLAS DE CAMPOS -->
+    <div class="tab-pane fade" id="tabPlantillasCampos">
+        <div class="card mb-3">
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label form-label-sm mb-1">Forma de Evaluación</label>
+                        <select id="cmbPlantForma" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label form-label-sm mb-1">Código (ej. P1)</label>
+                        <input type="text" id="txtPlantCodigo" class="form-control form-control-sm text-uppercase" placeholder="P1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label form-label-sm mb-1">Nombre a Mostrar</label>
+                        <input type="text" id="txtPlantNombre" class="form-control form-control-sm" placeholder="Período 1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label form-label-sm mb-1">Grupo</label>
+                        <input type="text" id="txtPlantGrupo" class="form-control form-control-sm text-uppercase" placeholder="SEMESTRE">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label form-label-sm mb-1">Orden</label>
+                        <input type="number" id="txtPlantOrden" class="form-control form-control-sm" min="1" value="1">
+                    </div>
+                    <div class="col-md-1">
+                        <button id="btnGuardarPlantCampo" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-save"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
+                    <table class="table table-striped table-sm align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Orden</th>
+                                <th>Código</th>
+                                <th>Nombre a Mostrar</th>
+                                <th>Grupo</th>
+                                <th>Estado</th>
+                                <th width="110">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPlantillasCampos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

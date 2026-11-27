@@ -810,6 +810,51 @@ async function cargarModulo(nombreModulo) {
 
     }
 
+    if (nombreModulo === 'calificaciones') {
+    if (!window.calificacionesCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/calificaciones/calificaciones.js';
+        document.body.appendChild(script);
+        window.calificacionesCargado = true;
+        script.onload = () => {
+            inicializarCalificaciones();
+        };
+    } else {
+        inicializarCalificaciones();
+    }
+    }
+
+    if (nombreModulo === 'ordenanzas-evaluacion') {
+        if (!window.ordenanzasEvaluacionCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/ordenanzas-evaluacion/ordenanzas-evaluacion.js';
+            document.body.appendChild(script);
+            window.ordenanzasEvaluacionCargado = true;
+            script.onload = () => {
+                inicializarOrdenanzasEvaluacion();
+            };
+        } else {
+            inicializarOrdenanzasEvaluacion();
+        }
+    }
+
+    if (nombreModulo === 'config-evaluacion') {
+        if (!window.configEvaluacionCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/config-evaluacion/config-evaluacion.js';
+            document.body.appendChild(script);
+            window.configEvaluacionCargado = true;
+            script.onload = () => {
+                inicializarConfigEvaluacion();
+            };
+        } else {
+            inicializarConfigEvaluacion();
+        }
+    }
+
+
+
+
 
 
 
@@ -822,3 +867,32 @@ async function cerrarSesion() {
     window.location.href = 'login.html';
 
 }
+
+// Navegación global con la tecla Enter hacia el siguiente campo activo
+document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+
+    const actual = e.target;
+    const etiqueta = actual.tagName;
+
+    // Permitir Enter normal en botones, enlaces y áreas de texto multilínea
+    if (etiqueta === 'BUTTON' || etiqueta === 'A' || etiqueta === 'TEXTAREA') return;
+    if (etiqueta === 'INPUT' && ['button', 'submit', 'reset'].includes(actual.type)) return;
+
+    e.preventDefault();
+
+    // Buscar todos los campos visibles y habilitados en el contenedor actual (modal o documento)
+    const contenedor = actual.closest('.modal.show') || document;
+    const campos = Array.from(
+        contenedor.querySelectorAll('input:not([type="hidden"]), select, textarea')
+    ).filter(el => !el.disabled && !el.readOnly && el.offsetParent !== null);
+
+    const indice = campos.indexOf(actual);
+    if (indice > -1 && indice + 1 < campos.length) {
+        const siguiente = campos[indice + 1];
+        siguiente.focus();
+        if (siguiente.tagName === 'INPUT' && typeof siguiente.select === 'function') {
+            siguiente.select();
+        }
+    }
+});

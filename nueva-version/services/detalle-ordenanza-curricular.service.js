@@ -3,21 +3,12 @@ async function obtenerOrdenanzasCurriculares() {
     const { data, error } =
         await supabaseClient
             .from('ordenanzas_tabla')
-            .select(`
-                id_ordenanza,
-                ordenanza,
-                ordenanzas_tipos_tabla (
-                    tipos_ordenanza_tabla (
-                        tipo_ordenanza
-                    )
-                )
-            `)
+            .select(`id_ordenanza, ordenanza, ordenanzas_tipos_tabla (tipos_ordenanza_tabla (tipo_ordenanza)),
+            id_forma_evaluacion, formas_evaluacion_tabla ( forma_evaluacion )`)
             .eq('activo', true)
             .order('ordenanza');
 
-    if (error) {
-        throw error;
-    }
+    if (error) {throw error;}
 
     return data.filter(ordenanza =>
 

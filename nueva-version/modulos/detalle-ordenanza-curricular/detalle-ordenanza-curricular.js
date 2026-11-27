@@ -2,6 +2,7 @@ let modalDetalleOrdenanza = null;
 let modalDuplicarEstructura = null;
 let detalleOrdenanzaCurricular = [];
 let detalleOrdenanzaEditando = null;
+let ordenanzasCurricularesLista = [];
 
 async function inicializarDetalleOrdenanzaCurricular() {
 
@@ -45,22 +46,10 @@ function configurarEventosDetalleOrdenanzaCurricular() {
         );
 
     document
-        .getElementById(
-            'btnBuscarDetalleOrdenanza'
-        )
-        .addEventListener(
-            'click',
-            buscarDetalleOrdenanzaCurricular
-        );
+        .getElementById('btnBuscarDetalleOrdenanza').addEventListener('click', buscarDetalleOrdenanzaCurricular);
 
     document
-        .getElementById(
-            'btnNuevoDetalleOrdenanza'
-        )
-        .addEventListener(
-            'click',
-            abrirNuevoDetalleOrdenanza
-        );
+        .getElementById('btnNuevoDetalleOrdenanza').addEventListener('click', abrirNuevoDetalleOrdenanza);
 
     document
         .getElementById(
@@ -92,47 +81,21 @@ function configurarEventosDetalleOrdenanzaCurricular() {
 }
 
 async function cargarComboOrdenanzasCurriculares() {
-
     try {
+        ordenanzasCurricularesLista = await obtenerOrdenanzasCurriculares();
+        const combo = document.getElementById('cmbOrdenanzaCurricular');
 
-        const ordenanzas =
-            await obtenerOrdenanzasCurriculares();
+        combo.innerHTML = '<option value="">Seleccione...</option>';
 
-        const combo =
-            document.getElementById(
-                'cmbOrdenanzaCurricular'
-            );
-
-        combo.innerHTML = `
-            <option value="">
-                Seleccione...
-            </option>
-        `;
-
-        ordenanzas.forEach(
-            ordenanza => {
-
-                combo.innerHTML += `
-                    <option
-                        value="${ordenanza.id_ordenanza}">
-                        ${ordenanza.ordenanza}
-                    </option>
-                `;
-
-            }
-        );
-
+        ordenanzasCurricularesLista.forEach(ordenanza => {
+            combo.innerHTML += `<option value="${ordenanza.id_ordenanza}">${ordenanza.ordenanza}</option>`;
+        });
     } catch (error) {
-
         console.error(error);
-
-        mensajeError(
-            'Error cargando ordenanzas.'
-        );
-
+        mensajeError('Error cargando ordenanzas.');
     }
-
 }
+
 
 async function cargarComboModalidadesCurriculares() {
 
@@ -362,82 +325,72 @@ function mostrarDetalleOrdenanzaCurricular() {
             tbody.innerHTML += `
                 <tr>
 
+                    <td>${item.orden_presentacion}</td>
+
+                    <td>${item.componentes_curriculares_tabla?.componente || ''}</td>
+
+                    <td>${item.componentes_curriculares_tabla?.tipo_componente || ''}</td>
+
+                    <td>${item.horas_semanales}</td>
+
                     <td>
-                        ${item.orden_presentacion}
+                        ${item.semestre_aplicacion === 1 ? '1er Sem.' : (item.semestre_aplicacion === 2 ? '2do Sem.' : 'Anual')}
+                    </td>
+
+
+                    <td>${item.activo? '<span class="badge bg-success">Activo</span>'
+                        : '<span class="badge bg-danger">Inactivo</span>'}
                     </td>
 
                     <td>
-                        ${item.componentes_curriculares_tabla?.componente || ''}
-                    </td>
+                        <button 
+                            class="btn btn-sm btn-outline-primary btnEditarDetalleOrdenanza"
+                            data-id="${item.id_detalle}"
+                            title="Editar">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
 
-                    <td>
-                        ${item.componentes_curriculares_tabla?.tipo_componente || ''}
-                    </td>
+                        <button
+                            class="btn btn-sm btn-danger btnEliminarDetalleOrdenanza"
+                            data-id="${item.id_detalle}"
+                            title="Eliminar">
 
-                    <td>
-                        ${item.horas_semanales}
-                    </td>
+                            <i class="bi bi-trash-fill"></i>
 
-                    <td>
-                        ${
-                            item.activo
-                                ? '<span class="badge bg-success">Activo</span>'
-                                : '<span class="badge bg-danger">Inactivo</span>'
-                        }
-                    </td>
+                        </button>
 
-                        <td>
+                            ${
+                            detalleOrdenanzaCurricular.indexOf(item) > 0
+                            ? `
+                        <button
+                            class="btn btn-sm btn-outline-success btnSubirDetalleOrdenanza"
+                            data-id="${item.id_detalle}"
+                            title="Mover arriba">
 
-                            <button
-                                class="btn btn-sm btn-outline-primary btnEditarDetalleOrdenanza"
-                                data-id="${item.id_detalle}"
-                                title="Editar">
+                            <i class="bi bi-chevron-up"></i>
 
-                                <i class="bi bi-pencil-fill"></i>
-
-                            </button>
-
-                            <button
-                                class="btn btn-sm btn-danger btnEliminarDetalleOrdenanza"
-                                data-id="${item.id_detalle}"
-                                title="Eliminar">
-
-                                <i class="bi bi-trash-fill"></i>
-
-                            </button>
-
-                                ${
-                                detalleOrdenanzaCurricular.indexOf(item) > 0
-                                ? `
-                            <button
-                                class="btn btn-sm btn-outline-success btnSubirDetalleOrdenanza"
-                                data-id="${item.id_detalle}"
-                                title="Mover arriba">
-
-                                <i class="bi bi-chevron-up"></i>
-
-                            </button>
-                                        `
-                                        : ''
-                                }
-
-                                ${
-                                detalleOrdenanzaCurricular.indexOf(item) <
-                                detalleOrdenanzaCurricular.length - 1
-                                ? `
-                            <button
-                                class="btn btn-sm btn-outline-primary btnBajarDetalleOrdenanza"
-                                data-id="${item.id_detalle}"
-                                title="Mover abajo">
-
-                                <i class="bi bi-chevron-down"></i>
-
-                            </button>
-                            `
-                            : ''
+                        </button>
+                                    `
+                                    : ''
                             }
 
-                        </td>
+                            ${
+                            detalleOrdenanzaCurricular.indexOf(item) <
+                            detalleOrdenanzaCurricular.length - 1
+                            ? `
+                        <button
+                            class="btn btn-sm btn-outline-primary btnBajarDetalleOrdenanza"
+                            data-id="${item.id_detalle}"
+                            title="Mover abajo">
+
+                            <i class="bi bi-chevron-down"></i>
+
+                        </button>
+                        `
+                        : ''
+                        }
+
+                    </td>
 
                 </tr>
             `;
@@ -505,62 +458,36 @@ document
 
 }
 
-function abrirNuevoDetalleOrdenanza() {
+async function abrirNuevoDetalleOrdenanza() {
 
     detalleOrdenanzaEditando = null;
 
-    const idOrdenanza =
-        document.getElementById(
-            'cmbOrdenanzaCurricular'
-        ).value;
+    const idOrdenanza = document.getElementById('cmbOrdenanzaCurricular').value;
 
-    const idModalidad =
-        document.getElementById(
-            'cmbModalidadCurricular'
-        ).value;
+    const idModalidad = document.getElementById('cmbModalidadCurricular').value;
 
-    const idTitulo =
-        document.getElementById(
-            'cmbTituloCurricular'
-        ).value;
+    const idTitulo = document.getElementById('cmbTituloCurricular').value;
 
-    const idGrado =
-        document.getElementById(
-            'cmbGradoCurricular'
-        ).value;
+    const idGrado = document.getElementById('cmbGradoCurricular').value;
 
-    if (
-        !idOrdenanza ||
-        !idModalidad ||
-        !idTitulo ||
-        !idGrado
-    ) {
+    if (!idOrdenanza || !idModalidad || !idTitulo || !idGrado) {
 
-        mensajeError(
-            'Debe seleccionar Ordenanza, Modalidad, Título y Grado.'
-        );
-
+        mensajeError('Debe seleccionar Ordenanza, Modalidad, Título y Grado.');
         return;
 
     }
 
-    document.getElementById(
-        'cmbComponenteCurricular'
-    ).value = '';
+    document.getElementById('cmbComponenteCurricular').value = '';
 
-    document.getElementById(
-        'txtHorasSemanales'
-    ).value = '';
+    document.getElementById('txtHorasSemanales').value = '';
 
-    document.getElementById(
-        'txtOrdenPresentacion'
-    ).value =
-        detalleOrdenanzaCurricular.length + 1;
+    document.getElementById('txtOrdenPresentacion').value = detalleOrdenanzaCurricular.length + 1;
 
-    document.getElementById(
-        'tituloModalDetalleOrdenanza'
-    ).textContent =
-        'Agregar Componente';
+    document.getElementById('tituloModalDetalleOrdenanza').textContent ='Agregar Componente';
+
+    document.getElementById('cmbSemestreCurricular').value = '';
+
+    await actualizarVisibilidadSemestreCurricular();
 
     cargarComboComponentesCurriculares();
    
@@ -612,157 +539,64 @@ async function cargarComboComponentesCurriculares() {
 }
 
 async function guardarDetalleOrdenanzaCurricular() {
-
     try {
-
-        const idOrdenanza =
-            document.getElementById(
-                'cmbOrdenanzaCurricular'
-            ).value;
-
-        const idModalidad =
-            document.getElementById(
-                'cmbModalidadCurricular'
-            ).value;
-
-        const idTitulo =
-            document.getElementById(
-                'cmbTituloCurricular'
-            ).value;
-
-        const idGrado =
-            document.getElementById(
-                'cmbGradoCurricular'
-            ).value;
-
-        const idComponente =
-            document.getElementById(
-                'cmbComponenteCurricular'
-            ).value;
-
-        const horasSemanales =
-            document.getElementById(
-                'txtHorasSemanales'
-            ).value;
-
-        const ordenPresentacion =
-            document.getElementById(
-                'txtOrdenPresentacion'
-            ).value;
+        const idOrdenanza = document.getElementById('cmbOrdenanzaCurricular').value;
+        const idModalidad = document.getElementById('cmbModalidadCurricular').value;
+        const idTitulo = document.getElementById('cmbTituloCurricular').value;
+        const idGrado = document.getElementById('cmbGradoCurricular').value;
+        const idComponente = document.getElementById('cmbComponenteCurricular').value;
+        const horasSemanales = document.getElementById('txtHorasSemanales').value;
+        const ordenPresentacion = document.getElementById('txtOrdenPresentacion').value;
 
         if (!idComponente) {
-
-            mensajeError(
-                'Debe seleccionar un componente.'
-            );
-
+            mensajeError('Debe seleccionar un componente.');
             return;
-
         }
-
         if (!horasSemanales) {
-
-            mensajeError(
-                'Debe indicar las horas semanales.'
-            );
-
+            mensajeError('Debe indicar las horas semanales.');
             return;
-
         }
-
         if (!ordenPresentacion) {
-
-            mensajeError(
-                'Debe indicar el orden de presentación.'
-            );
-
+            mensajeError('Debe indicar el orden de presentación.');
             return;
-
         }
+
+        const esSemestral = await esOrdenanzaActualSemestral();
+        const semVal = document.getElementById('cmbSemestreCurricular').value;
 
         const datos = {
-
-            id_ordenanza:
-                Number(idOrdenanza),
-
-            id_modalidad:
-                Number(idModalidad),
-
-            id_titulo:
-                Number(idTitulo),
-
-            id_grado:
-                Number(idGrado),
-
-            id_componente:
-                Number(idComponente),
-
-            horas_semanales:
-                Number(horasSemanales),
-
-            orden_presentacion:
-                Number(ordenPresentacion),
-
+            id_ordenanza: Number(idOrdenanza),
+            id_modalidad: Number(idModalidad),
+            id_titulo: Number(idTitulo),
+            id_grado: Number(idGrado),
+            id_componente: Number(idComponente),
+            horas_semanales: Number(horasSemanales),
+            orden_presentacion: Number(ordenPresentacion),
+            semestre_aplicacion: (esSemestral && semVal !== '') ? Number(semVal) : null,
             activo: true
-
         };
 
         if (detalleOrdenanzaEditando) {
-
-            await actualizarDetalleOrdenanzaCurricularBD(
-                detalleOrdenanzaEditando.id_detalle,
-                datos
-            );
-
-            mensajeExito(
-                'Componente actualizado correctamente.'
-            );
-
-            } else {
-
-            await guardarDetalleOrdenanzaCurricularBD(
-                datos
-            );
-
-            mensajeExito(
-                'Componente agregado correctamente.'
-            );
-
+            await actualizarDetalleOrdenanzaCurricularBD(detalleOrdenanzaEditando.id_detalle, datos);
+            mensajeExito('Componente actualizado correctamente.');
+        } else {
+            await guardarDetalleOrdenanzaCurricularBD(datos);
+            mensajeExito('Componente agregado correctamente.');
         }
-
-        mensajeExito(
-            'Componente agregado correctamente.'
-        );
 
         modalDetalleOrdenanza.hide();
-
         await buscarDetalleOrdenanzaCurricular();
 
-        } catch (error) {
-
+    } catch (error) {
         console.error(error);
-
-        if (
-            error.message?.includes(
-                'uq_detalle_ordenanza_curricular'
-            )
-        ) {
-
-            mensajeError(
-                'Ese componente ya existe para esa estructura curricular.'
-            );
-
+        if (error.message?.includes('uq_detalle_ordenanza_curricular')) {
+            mensajeError('Ese componente ya existe para esa estructura curricular.');
             return;
-
         }
-
-        mensajeError(
-            'Error al guardar el componente.'
-        );
-
+        mensajeError('Error al guardar el componente.');
     }
-
 }
+
 
 function abrirDuplicarEstructura() {
 
@@ -865,123 +699,75 @@ async function duplicarEstructuraCurricular() {
 
     try {
 
-        if (
-            detalleOrdenanzaCurricular.length === 0
-         ) {
+            if (detalleOrdenanzaCurricular.length === 0) {
 
-            mensajeError(
-                'Debe cargar la estructura curricular con el botón Buscar antes de duplicarla.'
-            );
-
-            return;
-
-        }
-
-        const gradoDestino =
-            document.getElementById(
-                'cmbGradoDestino'
-            ).value;
-
-        const idOrdenanza =
-            document.getElementById(
-                'cmbOrdenanzaCurricular'
-            ).value;
-
-        const idModalidad =
-            document.getElementById(
-                'cmbModalidadCurricular'
-            ).value;
-
-        const idTitulo =
-            document.getElementById(
-                'cmbTituloCurricular'
-            ).value;
-
-        if (!gradoDestino) {
-
-            mensajeError(
-                'Debe seleccionar un grado destino.'
-            );
-
-            return;
-
-        }
-
-        const existeDestino =
-            await existeDetalleOrdenanzaCurricular(
-                idOrdenanza,
-                idModalidad,
-                idTitulo,
-                gradoDestino
-            );
-
-        if (existeDestino) {
-
-            mensajeError(
-                'El grado destino ya posee una estructura curricular cargada.'
-            );
-
-            return;
-
-        }
-
-        if (
-            detalleOrdenanzaCurricular.length === 0
-        ) {
-
-            mensajeError(
-                'No existen componentes para duplicar.'
-            );
-
-            return;
-
-        }
-
-        const registros = [];
-
-        detalleOrdenanzaCurricular.forEach(
-            item => {
-
-                registros.push({
-
-                    id_ordenanza:
-                        item.id_ordenanza,
-
-                    id_modalidad:
-                        item.id_modalidad,
-
-                    id_titulo:
-                        item.id_titulo,
-
-                    id_grado:
-                        Number(
-                            gradoDestino
-                        ),
-
-                    id_componente:
-                        item.id_componente,
-
-                    horas_semanales:
-                        item.horas_semanales,
-
-                    orden_presentacion:
-                        item.orden_presentacion,
-
-                    activo:
-                        item.activo
-
-                });
+                mensajeError('Debe cargar la estructura curricular con el botón Buscar antes de duplicarla.');
+                return;
 
             }
-        );
 
-        await duplicarDetalleOrdenanzaCurricular(
-            registros
-        );
+            const gradoDestino = document.getElementById('cmbGradoDestino').value;
 
-        mensajeExito(
-            'Estructura duplicada correctamente.'
-        );
+            const idOrdenanza = document.getElementById('cmbOrdenanzaCurricular').value;
+
+            const idModalidad = document.getElementById('cmbModalidadCurricular').value;
+
+            const idTitulo = document.getElementById('cmbTituloCurricular').value;
+
+            if (!gradoDestino) {
+
+                mensajeError('Debe seleccionar un grado destino.');
+                return;
+
+            }
+
+            const existeDestino = await existeDetalleOrdenanzaCurricular(idOrdenanza, idModalidad, idTitulo, gradoDestino);
+
+            if (existeDestino) {
+
+                mensajeError('El grado destino ya posee una estructura curricular cargada.');
+                return;
+
+            }
+
+            if (detalleOrdenanzaCurricular.length === 0) {
+
+                mensajeError('No existen componentes para duplicar.');
+                return;
+
+            }
+
+            const registros = [];
+
+            detalleOrdenanzaCurricular.forEach(item => {
+
+                    registros.push({
+
+                        semestre_aplicacion: item.semestre_aplicacion ?? null,
+
+                        id_ordenanza: item.id_ordenanza,
+
+                        id_modalidad: item.id_modalidad,
+
+                        id_titulo: item.id_titulo,
+
+                        id_grado: Number(gradoDestino),
+
+                        id_componente: item.id_componente,
+
+                        horas_semanales: item.horas_semanales,
+
+                        orden_presentacion: item.orden_presentacion,
+
+                        activo: item.activo
+
+                    });
+
+            });
+
+        await duplicarDetalleOrdenanzaCurricular(registros);
+
+        mensajeExito('Estructura duplicada correctamente.');
 
         modalDuplicarEstructura.hide();
 
@@ -989,9 +775,7 @@ async function duplicarEstructuraCurricular() {
 
         console.error(error);
 
-        mensajeError(
-            'El grado destino ya posee componentes cargados.'
-        );
+        mensajeError('El grado destino ya posee componentes cargados.');
 
     }
 
@@ -999,45 +783,29 @@ async function duplicarEstructuraCurricular() {
 
 async function abrirEditarDetalleOrdenanza() {
 
-    const id =
-        Number(
-            this.dataset.id
-        );
+    const id = Number(this.dataset.id);
 
-    const detalle =
-        detalleOrdenanzaCurricular.find(
-            item =>
-                item.id_detalle === id
-        );
+    const detalle = detalleOrdenanzaCurricular.find(item => item.id_detalle === id);
 
     if (!detalle) {
         return;
     }
 
-    detalleOrdenanzaEditando =
-        detalle;
+    detalleOrdenanzaEditando = detalle;
 
-    document.getElementById(
-        'tituloModalDetalleOrdenanza'
-    ).textContent =
-        'Editar Componente';
+    document.getElementById('tituloModalDetalleOrdenanza').textContent = 'Editar Componente';
 
     await cargarComboComponentesCurriculares();
 
-    document.getElementById(
-        'cmbComponenteCurricular'
-    ).value =
-        detalle.id_componente;
+    document.getElementById('cmbComponenteCurricular').value = detalle.id_componente;
 
-    document.getElementById(
-        'txtHorasSemanales'
-    ).value =
-        detalle.horas_semanales;
+    document.getElementById('txtHorasSemanales').value = detalle.horas_semanales;
 
-    document.getElementById(
-        'txtOrdenPresentacion'
-    ).value =
-        detalle.orden_presentacion;
+    document.getElementById('txtOrdenPresentacion').value = detalle.orden_presentacion;
+
+    document.getElementById('cmbSemestreCurricular').value = detalle.semestre_aplicacion ?? '';
+
+    await actualizarVisibilidadSemestreCurricular();
 
     modalDetalleOrdenanza.show();
 
@@ -1202,3 +970,35 @@ async function bajarDetalleOrdenanza() {
     }
 
 }
+
+async function esOrdenanzaActualSemestral() {
+    const idOrd = Number(document.getElementById('cmbOrdenanzaCurricular').value);
+    const ord = ordenanzasCurricularesLista.find(o => Number(o.id_ordenanza) === idOrd);
+    const formaDirecta = (ord?.formas_evaluacion_tabla?.forma_evaluacion || '').toUpperCase();
+    if (formaDirecta.includes('SEMEST')) return true;
+
+    // Si la ordenanza es solo curricular, revisamos si el Grado/Título evalúa por Semestre
+    const idModalidad = Number(document.getElementById('cmbModalidadCurricular').value);
+    const idTitulo = Number(document.getElementById('cmbTituloCurricular').value);
+    const idGrado = Number(document.getElementById('cmbGradoCurricular').value);
+    if (!idModalidad || !idTitulo || !idGrado) return false;
+
+    const { data } = await supabaseClient
+        .from('ordenanzas_evaluacion_grado_tabla')
+        .select('ordenanzas_tabla(formas_evaluacion_tabla(forma_evaluacion))')
+        .match({ id_modalidad: idModalidad, id_titulo: idTitulo, id_grado: idGrado, activo: true })
+        .limit(1)
+        .maybeSingle();
+
+    const formaGrado = (data?.ordenanzas_tabla?.formas_evaluacion_tabla?.forma_evaluacion || '').toUpperCase();
+    return formaGrado.includes('SEMEST');
+}
+
+async function actualizarVisibilidadSemestreCurricular() {
+    const visible = await esOrdenanzaActualSemestral();
+    const grupo = document.getElementById('grupoSemestreCurricular');
+    if (grupo) grupo.style.display = visible ? 'block' : 'none';
+    if (!visible) document.getElementById('cmbSemestreCurricular').value = '';
+}
+
+

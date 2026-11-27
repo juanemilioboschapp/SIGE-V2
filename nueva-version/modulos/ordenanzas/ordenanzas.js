@@ -41,32 +41,11 @@ async function inicializarOrdenanzas() {
 
 function configurarEventosOrdenanzas() {
 
-    document
-        .getElementById(
-            'btnNuevaOrdenanza'
-        )
-        .addEventListener(
-            'click',
-            abrirNuevaOrdenanza
-        );
+    document.getElementById('btnNuevaOrdenanza').addEventListener('click', abrirNuevaOrdenanza);
 
-    document
-        .getElementById(
-            'btnGuardarOrdenanza'
-        )
-        .addEventListener(
-            'click',
-            guardarOrdenanza
-        );
+    document.getElementById('btnGuardarOrdenanza').addEventListener('click', guardarOrdenanza);
 
-    document
-        .getElementById(
-            'txtBuscarOrdenanza'
-        )
-        .addEventListener(
-            'input',
-            buscarOrdenanzas
-        );
+    document.getElementById('txtBuscarOrdenanza').addEventListener('input', buscarOrdenanzas);
 
 }
 
@@ -102,6 +81,11 @@ async function cargarOrdenanzas() {
                             ${ordenanza.ordenanzas_tipos_tabla?.map(
                             item => item.tipos_ordenanza_tabla.tipo_ordenanza).join(', ')}
                         </td>
+
+                        <td>
+                            ${ordenanza.minimo_aprobatorio != null ? ordenanza.minimo_aprobatorio : '-'}
+                        </td>
+
 
                         <td>
                             ${
@@ -303,7 +287,11 @@ function abrirEditarOrdenanza() {
 
         });
 
-    validarFormaEvaluacion();
+        validarFormaEvaluacion();
+
+        document.getElementById('cmbFormaEvaluacion').value = ordenanza.id_forma_evaluacion || '';
+        document.getElementById('txtMinimoAprobatorio').value = ordenanza.minimo_aprobatorio ?? '';
+
 
         document.getElementById(
             'cmbFormaEvaluacion'
@@ -361,32 +349,19 @@ function abrirNuevaOrdenanza() {
 
     ordenanzaEditando = null;
 
-    document.getElementById(
-        'tituloModalOrdenanza'
-    ).textContent =
-        'Nueva Ordenanza';
+    document.getElementById('tituloModalOrdenanza').textContent ='Nueva Ordenanza';
 
-    document.getElementById(
-        'txtOrdenanza'
-    ).value = '';
+    document.getElementById('txtOrdenanza').value = '';
 
-    document.getElementById(
-        'txtDescripcionOrdenanza'
-    ).value = '';
+    document.getElementById('txtDescripcionOrdenanza').value = '';
 
-    document
-    .querySelectorAll('.chkTipoOrdenanza')
-    .forEach(check => {
-        check.checked = false;
-    });
+    document.querySelectorAll('.chkTipoOrdenanza').forEach(check => {check.checked = false;});
 
-    document.getElementById(
-    'cmbFormaEvaluacion'
-    ).value = '';
+    document.getElementById('cmbFormaEvaluacion').value = '';
 
-    document.getElementById(
-        'grupoFormaEvaluacion'
-    ).style.display = 'none';
+    document.getElementById('grupoFormaEvaluacion').style.display = 'none';
+
+    document.getElementById('txtMinimoAprobatorio').value = '';
     
     validarFormaEvaluacion();
 
@@ -397,190 +372,84 @@ function abrirNuevaOrdenanza() {
 }
 
 async function guardarOrdenanza() {
-
-    const boton =
-        document.getElementById(
-            'btnGuardarOrdenanza'
-        );
+    const boton = document.getElementById('btnGuardarOrdenanza');
 
     try {
-
         boton.disabled = true;
 
-        const ordenanza =
-            document.getElementById(
-                'txtOrdenanza'
-            )
-            .value
-            .trim();
-
-        const descripcion =
-            document.getElementById(
-                'txtDescripcionOrdenanza'
-            )
-            .value
-            .trim();
-
-        const tiposSeleccionados =
-            obtenerTiposOrdenanzaSeleccionados();
-
-        const idFormaEvaluacion =
-            document.getElementById(
-                'cmbFormaEvaluacion'
-            ).value;
-
-        const tiposMarcados =
-            document.querySelectorAll(
-                '.chkTipoOrdenanza:checked'
-            );
+        const ordenanza = document.getElementById('txtOrdenanza').value.trim();
+        const descripcion = document.getElementById('txtDescripcionOrdenanza').value.trim();
+        const tiposSeleccionados = obtenerTiposOrdenanzaSeleccionados();
+        const idFormaEvaluacion = document.getElementById('cmbFormaEvaluacion').value;
+        const minimoAprobatorioRaw = document.getElementById('txtMinimoAprobatorio').value.trim();
+        const minimoAprobatorio = minimoAprobatorioRaw !== '' ? Number(minimoAprobatorioRaw) : null;
+        const tiposMarcados = document.querySelectorAll('.chkTipoOrdenanza:checked');
 
         let requiereFormaEvaluacion = false;
-
         tiposMarcados.forEach(check => {
-
-            const texto =
-                check.parentElement
-                    .querySelector('label')
-                    .textContent
-                    .trim()
-                    .toUpperCase();
-
-            if (
-                texto.includes('EVALU')
-            ) {
+            const texto = check.parentElement.querySelector('label').textContent.trim().toUpperCase();
+            if (texto.includes('EVALU')) {
                 requiereFormaEvaluacion = true;
             }
-
         });
 
         if (tiposSeleccionados.length === 0) {
-
-            mensajeError(
-                'Debe seleccionar al menos un tipo de ordenanza.'
-            );
-
+            mensajeError('Debe seleccionar al menos un tipo de ordenanza.');
             return;
-
         }
-
-        if (
-            requiereFormaEvaluacion &&
-            !idFormaEvaluacion
-        ) {
-
-            mensajeError(
-                'Debe seleccionar la forma de evaluación.'
-            );
-
+        if (requiereFormaEvaluacion && !idFormaEvaluacion) {
+            mensajeError('Debe seleccionar la forma de evaluación.');
             return;
-
         }
-
+        if (requiereFormaEvaluacion && (minimoAprobatorio === null || isNaN(minimoAprobatorio) || minimoAprobatorio <= 0 || minimoAprobatorio > 100)) {
+            mensajeError('Debe indicar una nota mínima aprobatoria válida (entre 1 y 100).');
+            return;
+        }
         if (!ordenanza) {
-
-            mensajeError(
-                'Debe indicar la ordenanza.'
-            );
-
+            mensajeError('Debe indicar la ordenanza.');
             return;
-
         }
-
         if (!descripcion) {
-
-            mensajeError(
-                'Debe indicar la descripción.'
-            );
-
+            mensajeError('Debe indicar la descripción.');
             return;
-
         }
 
-        const duplicada =
-            ordenanzasOriginales.find(
-                item =>
-
-                    item.ordenanza
-                        .toUpperCase()
-                    ===
-                    ordenanza
-                        .toUpperCase()
-
-                    &&
-
-                    item.id_ordenanza
-                    !==
-                    ordenanzaEditando?.id_ordenanza
-            );
+        const duplicada = ordenanzasOriginales.find(item =>
+            item.ordenanza.toUpperCase() === ordenanza.toUpperCase() &&
+            item.id_ordenanza !== ordenanzaEditando?.id_ordenanza
+        );
 
         if (duplicada) {
-
-            mensajeError(
-                'La ordenanza ya existe.'
-            );
-
+            mensajeError('La ordenanza ya existe.');
             return;
-
         }
 
         const datos = {
-
             ordenanza,
-
             descripcion,
-
-            id_forma_evaluacion:
-                requiereFormaEvaluacion
-                    ? Number(idFormaEvaluacion)
-                    : null
-
+            id_forma_evaluacion: requiereFormaEvaluacion ? Number(idFormaEvaluacion) : null,
+            minimo_aprobatorio: requiereFormaEvaluacion ? minimoAprobatorio : null
         };
 
         if (ordenanzaEditando) {
-
-            await actualizarOrdenanza(
-                ordenanzaEditando.id_ordenanza,
-                datos,
-                tiposSeleccionados
-            );
-
-            mensajeExito(
-                'Ordenanza actualizada correctamente.'
-            );
-
+            await actualizarOrdenanza(ordenanzaEditando.id_ordenanza, datos, tiposSeleccionados);
+            mensajeExito('Ordenanza actualizada correctamente.');
         } else {
-
-            await guardarOrdenanzaBD(
-                datos,
-                tiposSeleccionados
-            );
-
-            mensajeExito(
-                'Ordenanza guardada correctamente.'
-            );
-
+            await guardarOrdenanzaBD(datos, tiposSeleccionados);
+            mensajeExito('Ordenanza guardada correctamente.');
         }
 
         modalOrdenanza.hide();
-
         await cargarOrdenanzas();
 
     } catch (error) {
-
         console.error(error);
-
-        mensajeError(
-            error.message ||
-            'Error al guardar la ordenanza.'
-        );
-
+        mensajeError(error.message || 'Error al guardar la ordenanza.');
     } finally {
-
         boton.disabled = false;
-
     }
-
 }
+
 
 function buscarOrdenanzas() {
 
@@ -658,6 +527,10 @@ function buscarOrdenanzas() {
 
                     <td>
                         ${tipos}
+                    </td>
+
+                    <td>
+                        ${ordenanza.minimo_aprobatorio != null ? ordenanza.minimo_aprobatorio : '-'}
                     </td>
 
                     <td>
@@ -835,44 +708,26 @@ async function cargarFormasEvaluacion() {
 
 function validarFormaEvaluacion() {
 
-    const tiposSeleccionados =
-        document.querySelectorAll(
-            '.chkTipoOrdenanza:checked'
-        );
+    const tiposSeleccionados = document.querySelectorAll('.chkTipoOrdenanza:checked');
 
     let esEvaluacion = false;
 
     tiposSeleccionados.forEach(
         check => {
 
-            const texto =
-                check.parentElement
-                    .querySelector('label')
-                    .textContent
-                    .trim()
-                    .toUpperCase();
+            const texto = check.parentElement.querySelector('label').textContent.trim().toUpperCase();
 
-            if (
-                texto.includes('EVALU')
-            ) {
-                esEvaluacion = true;
-            }
-
+            if (texto.includes('EVALU')) {
+                esEvaluacion = true;}
         }
     );
 
-    document.getElementById(
-        'grupoFormaEvaluacion'
-    ).style.display =
-        esEvaluacion
-            ? 'block'
-            : 'none';
+    document.getElementById('grupoFormaEvaluacion').style.display = esEvaluacion? 'block': 'none';
 
     if (!esEvaluacion) {
 
-        document.getElementById(
-            'cmbFormaEvaluacion'
-        ).value = '';
+        document.getElementById('cmbFormaEvaluacion').value = '';
+        document.getElementById('txtMinimoAprobatorio').value = '';
 
     }
 

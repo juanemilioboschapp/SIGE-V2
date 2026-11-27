@@ -1,0 +1,90 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-0">Registro de Calificaciones</h4>
+        <small id="lblInfoOrdenanza" class="text-muted">Seleccione los filtros para detectar la ordenanza</small>
+    </div>
+    <button id="btnGuardarCalificaciones" class="btn btn-primary" disabled>
+        <i class="bi bi-save me-1"></i> Guardar Calificaciones
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body py-2">
+        
+        <div class="row g-2">
+            <div class="col-md-2">
+                <label class="form-label form-label-sm mb-1">Año Escolar</label>
+                <select id="cmbCalifAno" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label form-label-sm mb-1">Grado - Modalidad - Título</label>
+                <select id="cmbCalifOferta" class="form-select form-select-sm">
+                    <option value="">Seleccione año escolar...</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label form-label-sm mb-1">Sección</label>
+                <select id="cmbCalifSeccion" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label form-label-sm mb-1">Asignatura</label>
+                <select id="cmbCalifComponente" class="form-select form-select-sm"></select>
+            </div>
+        </div>
+
+
+        <div class="row g-2 mt-2 align-items-center" id="barraSubfiltrosSemestral" style="display:none;">
+            <div class="col-md-3">
+                <label class="form-label form-label-sm mb-1 fw-bold">Semestre</label>
+                <select id="cmbCalifSemestre" class="form-select form-select-sm">
+                    <option value="1">PRIMER SEMESTRE</option>
+                    <option value="2">SEGUNDO SEMESTRE</option>
+                </select>
+            </div>
+            <div class="col-md-9 text-end">
+                <span class="badge bg-info text-dark" id="badgeMinimoAprobatorio">Mínimo aprobatorio: 70</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="contenedorTablaSemestral" style="display:none;">
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 62vh; overflow: auto;">
+            <table class="table table-bordered table-sm text-center align-middle mb-0" style="font-size: 0.78rem; min-width: 1250px;">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th colspan="2" class="bg-white"></th>
+                        <th colspan="9" id="thTituloSemestre" class="bg-light fw-bold">PRIMER SEMESTRE</th>
+                        <th colspan="4" class="bg-light fw-bold">COMPLETIVO</th>
+                        <th colspan="4" class="bg-light fw-bold">EXTRAORDINARIO</th>
+                        <th class="bg-light"></th>
+                    </tr>
+                    <tr>
+                        <th style="width:45px;">No.</th>
+                        <th class="text-start" style="min-width:210px;">Apellido / Nombre</th>
+                        <th style="width:52px;">P1</th>
+                        <th style="width:52px;">P2</th>
+                        <th style="width:52px;">P3</th>
+                        <th style="width:52px;">P4</th>
+                        <th style="width:55px;">P.C.P.</th>
+                        <th style="width:65px;">70% P.C.P.</th>
+                        <th style="width:60px;">C.P.F.S.</th>
+                        <th style="width:68px;">30% C.P.F.S.</th>
+                        <th style="width:55px;">C.F.S.</th>
+                        <th style="width:65px;">50% P.C.P.</th>
+                        <th style="width:55px;">C.P.C.</th>
+                        <th style="width:65px;">50% C.P.C.</th>
+                        <th style="width:50px;">C.C.</th>
+                        <th style="width:65px;">30% P.C.P.</th>
+                        <th style="width:58px;">C.P.EX.</th>
+                        <th style="width:68px;">70% C.P.EX.</th>
+                        <th style="width:52px;">C.EX.</th>
+                        <th style="min-width:95px;">Situación</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCalifSemestral"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

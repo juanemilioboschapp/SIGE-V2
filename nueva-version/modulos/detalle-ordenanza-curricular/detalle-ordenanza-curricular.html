@@ -127,31 +127,13 @@
             <thead>
 
                 <tr>
-
-                    <th>
-                        Orden
-                    </th>
-
-                    <th>
-                        Componente
-                    </th>
-
-                    <th>
-                        Tipo
-                    </th>
-
-                    <th>
-                        Horas
-                    </th>
-
-                    <th>
-                        Estado
-                    </th>
-
-                    <th width="160">
-                        Acciones
-                    </th>
-
+                    <th>Orden</th>
+                    <th>Componente</th>
+                    <th>Tipo</th>
+                    <th>Horas</th>
+                    <th>Semestre</th>
+                    <th>Estado</th>
+                    <th width="160">Acciones</th>
                 </tr>
 
             </thead>
@@ -249,10 +231,7 @@
 
                 <div class="mb-3">
 
-                    <label class="form-label">
-                        Orden Presentación
-                    </label>
-
+                    <label class="form-label">Orden Presentación</label>
                     <input
                         type="number"
                         id="txtOrdenPresentacion"
@@ -260,6 +239,16 @@
                         min="1">
 
                 </div>
+
+                <div class="mb-3" id="grupoSemestreCurricular" style="display:none;">
+                    <label class="form-label">Aplica en</label>
+                    <select id="cmbSemestreCurricular" class="form-select">
+                        <option value="">Ambos semestres (Anual)</option>
+                        <option value="1">1er Semestre</option>
+                        <option value="2">2do Semestre</option>
+                    </select>
+                </div>
+
 
             </div>
 
