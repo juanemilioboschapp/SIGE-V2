@@ -120,6 +120,20 @@ function configurarMenus() {
 
 async function cargarModulo(nombreModulo) {
 
+    if (nombreModulo.startsWith('rep-')) {
+        const tipoRep = nombreModulo.replace('rep-', '');
+        if (!window.reportesModalCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/reportes/reportes.js';
+            document.body.appendChild(script);
+            window.reportesModalCargado = true;
+            script.onload = () => abrirModalReporte(tipoRep);
+        } else {
+            abrirModalReporte(tipoRep);
+        }
+        return;
+    }
+
     const rutaHtml = nombreModulo.startsWith('cat-')
         ? `modulos/catalogos/${nombreModulo}.html`
         : `modulos/${nombreModulo}/${nombreModulo}.html`;
@@ -878,6 +892,34 @@ if (nombreModulo === 'calificaciones-pendientes') {
     } else {
         inicializarCalificacionesPendientes();
     }
+}
+
+if (nombreModulo === 'traslados') {
+    if (!window.trasladosCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/traslados/traslados.js';
+        document.body.appendChild(script);
+        window.trasladosCargado = true;
+        script.onload = () => {
+            inicializarTraslados();
+        };
+    } else {
+        inicializarTraslados();
+    }
+}
+
+if (nombreModulo.startsWith('rep-')) {
+    const tipoRep = nombreModulo.replace('rep-', '');
+    if (!window.reportesModalCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/reportes/reportes.js';
+        document.body.appendChild(script);
+        window.reportesModalCargado = true;
+        script.onload = () => abrirModalReporte(tipoRep);
+    } else {
+        abrirModalReporte(tipoRep);
+    }
+    return; // Importante: no reemplaza la pantalla principal activa
 }
 
 

@@ -83,8 +83,12 @@ function obtenerContextoFiltrosCalif() {
 }
 
 async function manejarCambioContextoCalif() {
+
+    ordenanzaActualCalif = null;
     const ctx = obtenerContextoFiltrosCalif();
     ocultarTablasCalificaciones();
+   document.getElementById('badgeMinimoAprobatorio').textContent = 'Mínimo aprobatorio: --';
+   
     document.getElementById('barraSubfiltrosCalif').style.display = 'none';
     document.getElementById('cmbCalifComponente').innerHTML = '<option value="">Seleccione...</option>';
 
@@ -197,7 +201,6 @@ function recalcularFilaPeriodos(tr) {
 }
 
 async function cargarMatrizCalificaciones() {
-
     const ctx = obtenerContextoFiltrosCalif();
     const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
     ocultarTablasCalificaciones();
@@ -215,11 +218,8 @@ async function cargarMatrizCalificaciones() {
         const tbodyId = esSemestral ? 'tbodyCalifSemestral' : (esPeriodos ? 'tbodyCalifPeriodos' : 'tbodyCalifCompetencias');
         const contId = esSemestral ? 'contenedorTablaSemestral' : (esPeriodos ? 'contenedorTablaPeriodos' : 'contenedorTablaCompetencias');
         const tbody = document.getElementById(tbodyId);
-        
         const anchoInp = esCompetencias ? '28px' : '44px';
-        const inpHtml = cod => `<td><input type="number" min="0" max="100" style="width:${anchoInp};" class="form-control form-control-sm text-center p-0 inp-nota" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
 
-        
         tbody.innerHTML = '';
 
         if (esSemestral) {
@@ -229,14 +229,24 @@ async function cargarMatrizCalificaciones() {
         estudiantesNotasActual.forEach((item, idx) => {
             const est = item.estudiantes_tabla || {};
             const nombre = `${est.primer_apellido || ''} ${est.segundo_apellido || ''} ${est.primer_nombre || ''} ${est.segundo_nombre || ''}`.replace(/\s+/g, ' ').trim();
+            const condTexto = (item.condicion_academica_tabla?.condicion_academica || '').toUpperCase();
+            const esTrasladado = condTexto.includes('TRANSFER') || condTexto.includes('TRASLAD');
+            const esAbandono = condTexto.includes('ABANDON') || condTexto.includes('RETIR');
+            const claseFila = esTrasladado ? 'fila-traslado' : (esAbandono ? 'fila-abandono' : '');
+            const badgeEstado = esTrasladado
+                ? ' <span class="badge text-dark ms-1" style="background-color:#fd7e14;">Transferido</span>'
+                : (esAbandono ? ' <span class="badge bg-danger ms-1">Abandono</span>' : '');
+
+            
+            
             const v = item.registro?.valores || {};
-            const inpHtml = cod => `<td><input type="number" min="0" max="100" style="width:44px;" class="form-control form-control-sm text-center p-0 inp-nota" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
+            const inpHtml = cod => `<td><input type="number" min="0" max="100" style="width:${anchoInp};" class="form-control form-control-sm text-center p-0 inp-nota" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
 
             if (esSemestral) {
                 tbody.innerHTML += `
-                    <tr data-idx="${idx}">
+                    <tr data-idx="${idx}" class="${claseFila}">
                         <td>${item.numero_orden || idx + 1}</td>
-                        <td class="text-start text-nowrap">${nombre}</td>
+                        <td class="text-start text-nowrap">${nombre}${badgeEstado}</td>
                         ${['P1', 'P2', 'P3', 'P4'].map(inpHtml).join('')}
                         <td class="fw-bold" data-calc="pcp"></td><td data-calc="pct70_pcp"></td>
                         ${inpHtml('CPFS')}<td data-calc="pct30_cpfs"></td><td class="fw-bold" data-calc="cfs"></td>
@@ -247,9 +257,9 @@ async function cargarMatrizCalificaciones() {
                 recalcularFilaSemestral(tbody.lastElementChild);
             } else if (esPeriodos) {
                 tbody.innerHTML += `
-                    <tr data-idx="${idx}">
+                    <tr data-idx="${idx}" class="${claseFila}">
                         <td>${item.numero_orden || idx + 1}</td>
-                        <td class="text-start text-nowrap">${nombre}</td>
+                        <td class="text-start text-nowrap">${nombre}${badgeEstado}</td>
                         ${['P1', 'P2', 'P3', 'P4'].map(inpHtml).join('')}
                         <td class="fw-bold" data-calc="cf"></td>
                         <td data-calc="pct50_cf"></td>${inpHtml('CPC')}<td data-calc="pct50_cpc"></td><td class="fw-bold" data-calc="cc"></td>
@@ -260,9 +270,9 @@ async function cargarMatrizCalificaciones() {
             } else {
                 const bloqueComp = c => ['P1', 'RP1', 'P2', 'RP2', 'P3', 'RP3', 'P4', 'RP4'].map(p => inpHtml(`C${c}_${p}`)).join('');
                 tbody.innerHTML += `
-                    <tr data-idx="${idx}">
+                    <tr data-idx="${idx}" class="${claseFila}">
                         <td>${item.numero_orden || idx + 1}</td>
-                        <td class="text-start text-nowrap">${nombre}</td>
+                        <td class="text-start text-nowrap">${nombre}${badgeEstado}</td>
                         ${[1, 2, 3, 4].map(bloqueComp).join('')}
                         <td class="fw-bold bg-light" data-calc="pc1"></td>
                         <td class="fw-bold bg-light" data-calc="pc2"></td>
@@ -275,7 +285,6 @@ async function cargarMatrizCalificaciones() {
                     </tr>`;
                 recalcularFilaCompetencias(tbody.lastElementChild);
             }
-
         });
 
         tbody.querySelectorAll('.inp-nota').forEach(inp => {
@@ -314,6 +323,8 @@ async function cargarMatrizCalificaciones() {
         mensajeError('Error al cargar calificaciones.');
     }
 }
+
+
 
 function recalcularFilaCompetencias(tr) {
     const min = Number(ordenanzaActualCalif?.minimo_aprobatorio || 70);

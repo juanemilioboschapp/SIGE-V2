@@ -1,0 +1,47 @@
+async function obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
+    let query = supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_inscripcion, numero_orden, fecha_inscripcion, fecha_novedad, motivo,
+            grados_tabla ( id_grado, grado ),
+            secciones_tabla ( id_seccion, seccion ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo ),
+            condicion_academica_tabla ( id_condicion_academica, condicion_academica ),
+            estudiantes_tabla!inner (
+                id_estudiante, codigo_sigerd, no_expediente, primer_nombre, segundo_nombre,
+                primer_apellido, segundo_apellido, sexo, fecha_nacimiento, cedula,
+                nacionalidad_tabla ( id_nacionalidad, nacionalidad )
+            )
+        `)
+        .eq('id_ano', id_ano)
+        .eq('activo', true)
+        .eq('estudiantes_tabla.activo', true)
+        .order('id_grado', { ascending: true })
+        .order('id_seccion', { ascending: true })
+        .order('numero_orden', { ascending: true, nullsFirst: false });
+
+    if (id_grado) query = query.eq('id_grado', id_grado);
+    if (id_modalidad) query = query.eq('id_modalidad', id_modalidad);
+    if (id_titulo) query = query.eq('id_titulo', id_titulo);
+    if (id_seccion) query = query.eq('id_seccion', id_seccion);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+}
+
+async function obtenerEncabezadoCentroReporte() {
+    const { data, error } = await supabaseClient
+        .from('datos_centro_tabla')
+        .select('*')
+        .eq('activo', true)
+        .limit(1)
+        .maybeSingle();
+    if (error) {
+        console.error('Error cargando datos del centro:', error);
+        return null;
+    }
+    return data;
+}
+

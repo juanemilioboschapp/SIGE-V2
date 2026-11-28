@@ -110,7 +110,7 @@ async function obtenerPlantillaYControlCalif({ id_ano, id_forma_evaluacion }) {
 async function obtenerEstudiantesYNotasVertical({ id_ano, id_modalidad, id_titulo, id_grado, id_seccion, id_componente, ciclo }) {
     const { data: inscritos, error: errInsc } = await supabaseClient
         .from('estudiantes_inscritos_tabla')
-        .select('id_inscripcion, numero_orden, estudiantes_tabla ( * )')
+        .select('id_inscripcion, numero_orden, id_condicion_academica, condicion_academica_tabla ( condicion_academica ), estudiantes_tabla ( * )')
         .match({ id_ano, id_modalidad, id_titulo, id_grado, id_seccion, activo: true })
         .order('numero_orden', { ascending: true, nullsFirst: false });
 
@@ -144,6 +144,7 @@ async function obtenerEstudiantesYNotasVertical({ id_ano, id_modalidad, id_titul
 
     return inscritos.map(est => ({ ...est, registro: mapa.get(est.id_inscripcion) || null }));
 }
+
 
 async function guardarNotasVerticalBD(listaEstudiantes) {
     // 1. Guardar/actualizar encabezados

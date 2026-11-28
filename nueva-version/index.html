@@ -147,6 +147,13 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-modulo="traslados" data-title="Traslados y Control de Matrícula">
+                            <i class="bi bi-arrow-left-right me-2"></i>Traslados y Bajas
+                        </a>
+                    </li>
+
+
                     <li>
                         <a href="#"
                         data-modulo="orden-listado">
@@ -389,7 +396,21 @@
                         </a>
                     </li>
 
-                                        
+                    <li class="titulo-menu" text-align="center">
+                        Reportes
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-modulo="rep-listado_estudiantes">Listado de Estudiantes</a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-modulo="rep-estadistica_sexo">Estadística por Sexo (H/V)</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="#" data-modulo="rep-estadistica_nacionalidad">Estadística por Nacionalidad</a>
+                    </li>
+
 
                 </ul>
 
@@ -492,6 +513,10 @@
 
             <script src="services/calificaciones.service.js"></script>
 
+            <script src="services/traslados.Service.js"></script>
+
+            <script src="services/reportes.Service.js"></script>
+
             <script src="js/utilidades.js"></script>
             
             <script src="js/app.js"></script>
@@ -501,5 +526,42 @@
     </div>
 
 </body>
+
+<div class="modal fade" id="modalReporteMaestro" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header py-2 bg-light">
+                <h6 class="modal-title fw-bold" id="tituloModalReporte">Reporte</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-2">
+                <div class="row g-2 align-items-end mb-2 border-bottom pb-2">
+                    <div class="col-md-2">
+                        <label class="form-label form-label-sm mb-1">Año Escolar</label>
+                        <select id="cmbRepAno" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label form-label-sm mb-1">Grado / Modalidad / Título</label>
+                        <select id="cmbRepOferta" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label form-label-sm mb-1">Sección</label>
+                        <select id="cmbRepSeccion" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button type="button" id="btnGenerarReporte" class="btn btn-sm btn-primary">Generar</button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="imprimirReporteModal()">Imprimir</button>
+                        <button type="button" class="btn btn-sm btn-success" onclick="exportarReporteExcel()">Excel</button>
+                        <button type="button" class="btn btn-sm btn-info text-dark" onclick="exportarReporteWord()">Word</button>
+                    </div>
+                </div>
+                <div id="areaImpresionReporte" class="p-2 bg-white">
+                    <p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 </html>

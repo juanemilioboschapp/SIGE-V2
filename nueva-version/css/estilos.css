@@ -471,7 +471,7 @@ input[type="number"] {
 #contenedorTablaCompetencias th,
 #contenedorTablaCompetencias td {
   padding: 2px 1px !important;
-  font-size: 16px !important;
+  font-size: 14px !important;
   min-width: 28px;
 }
 
@@ -499,5 +499,70 @@ input[type="number"] {
   border-right: 2.5px solid #475569 !important;
 }
 
+/* Fila para estudiante trasladado / transferido (Naranja suave) */
+tr.fila-traslado,
+tr.fila-traslado > td {
+    background-color: #ffe5d0 !important;
+    --bs-table-bg: #ffe5d0;
+}
+
+/* Fila para estudiante en abandono / retirado (Rojo claro) */
+tr.fila-abandono,
+tr.fila-abandono > td {
+    background-color: #f8d7da !important;
+    --bs-table-bg: #f8d7da;
+}
+
+
+/* para impresion de repotres */
+
+@media print {
+    html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    body * {
+        visibility: hidden;
+    }
+    #modalReporteMaestro,
+    #modalReporteMaestro .modal-dialog,
+    #modalReporteMaestro .modal-content,
+    #modalReporteMaestro .modal-body {
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    #areaImpresionReporte,
+    #areaImpresionReporte * {
+        visibility: visible !important;
+        color: #000000 !important;
+    }
+    #areaImpresionReporte {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+    }
+    #areaImpresionReporte table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+    #areaImpresionReporte th,
+    #areaImpresionReporte td {
+        border: 1px solid #333333 !important;
+        padding: 4px 6px !important;
+    }
+}
+
+.encabezado-institucional table,
+.encabezado-institucional td {
+    border: none !important;
+}
 
 

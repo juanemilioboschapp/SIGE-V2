@@ -1,0 +1,462 @@
+let tipoReporteActual = '';
+let filtrosBaseReportesCargados = false;
+
+async function abrirModalReporte(tipoReporte) {
+    tipoReporteActual = tipoReporte;
+    const modalEl = document.getElementById('modalReporteMaestro');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    const titulos = {
+        listado_estudiantes: 'Listado Oficial de Estudiantes',
+        estadistica_sexo: 'Estadística de Matrícula por Sexo (Hembras / Varones)',
+        estadistica_nacionalidad: 'Distribución de Estudiantes por Nacionalidad'
+    };
+
+    document.getElementById('tituloModalReporte').textContent = titulos[tipoReporte] || 'Reporte';
+    document.getElementById('areaImpresionReporte').innerHTML = '<p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>';
+
+    if (!filtrosBaseReportesCargados) {
+        const filtros = await obtenerFiltrosBaseCalificaciones();
+        const cmbAno = document.getElementById('cmbRepAno');
+        cmbAno.innerHTML = '<option value="">Seleccione año...</option>';
+        filtros.anos.forEach(a => cmbAno.innerHTML += `<option value="${a.id_ano}">${a.ano_escolar}</option>`);
+
+        const cmbSec = document.getElementById('cmbRepSeccion');
+        cmbSec.innerHTML = '<option value="">Todas las secciones</option>';
+        filtros.secciones.forEach(s => cmbSec.innerHTML += `<option value="${s.id_seccion}">${s.seccion}</option>`);
+
+        cmbAno.addEventListener('change', cargarOfertasReporte);
+        document.getElementById('btnGenerarReporte').addEventListener('click', ejecutarGeneracionReporte);
+        filtrosBaseReportesCargados = true;
+    }
+
+    modal.show();
+}
+
+async function cargarOfertasReporte() {
+    const idAno = Number(document.getElementById('cmbRepAno').value);
+    const cmb = document.getElementById('cmbRepOferta');
+    cmb.innerHTML = '<option value="">Todos los grados / ofertas</option>';
+    if (!idAno) return;
+
+    const ofertas = await obtenerOfertasConfiguradasPorAno(idAno);
+    ofertas.forEach(o => {
+        const g = o.grados_tabla?.grado || '';
+        const m = o.modalidades_tabla?.modalidad || '';
+        const t = o.titulo_tabla?.titulo || o.titulo_tabla?.nombre || '';
+        cmb.innerHTML += `<option value="${o.id_grado}|${o.id_modalidad}|${o.id_titulo}">${g} - ${m} - ${t}</option>`;
+    });
+}
+
+async function ejecutarGeneracionReporte() {
+    const id_ano = Number(document.getElementById('cmbRepAno').value);
+    if (!id_ano) return mensajeAdvertencia('Debe seleccionar un Año Escolar.');
+
+    const ofertaVal = document.getElementById('cmbRepOferta').value;
+    const [id_grado, id_modalidad, id_titulo] = ofertaVal ? ofertaVal.split('|').map(Number) : [null, null, null];
+    const id_seccion = Number(document.getElementById('cmbRepSeccion').value) || null;
+
+    const area = document.getElementById('areaImpresionReporte');
+    area.innerHTML = '<p class="text-center my-3">Cargando datos...</p>';
+
+    try {
+        const [datos, centro] = await Promise.all([
+            obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }),
+            obtenerEncabezadoCentroReporte()
+        ]);
+
+        const tituloRep = document.getElementById('tituloModalReporte').textContent;
+        const anoTxt = document.getElementById('cmbRepAno').selectedOptions[0]?.text || '';
+        const ofertaTxt = ofertaVal ? document.getElementById('cmbRepOferta').selectedOptions[0]?.text : 'Todos los grados y ofertas';
+        const secTxt = id_seccion ? document.getElementById('cmbRepSeccion').selectedOptions[0]?.text : 'Todas';
+
+        if (!datos.length) {
+            const cabeceraVacia = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, ofertaTxt, secTxt);
+            area.innerHTML = `${cabeceraVacia}<p class="text-center text-muted my-3">No se encontraron estudiantes activos con los filtros seleccionados.</p>`;
+            return;
+        }
+
+        if (tipoReporteActual === 'listado_estudiantes') {
+            area.innerHTML = renderListadoEstudiantesHtml(datos, centro, tituloRep, anoTxt);
+        } else {
+            const cabeceraHtml = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, ofertaTxt, secTxt);
+            if (tipoReporteActual === 'estadistica_sexo') area.innerHTML = cabeceraHtml + renderEstadisticaSexoHtml(datos);
+            else if (tipoReporteActual === 'estadistica_nacionalidad') area.innerHTML = cabeceraHtml + renderEstadisticaNacionalidadHtml(datos);
+        }
+    } catch (e) {
+        console.error(e);
+        mensajeError('Error al generar el reporte.');
+    }
+}
+
+
+function armarCabeceraReporteHtml(centro, titulo, ano, oferta, seccion) {
+    const logoCentro = centro?.logo_centro_url || '';
+    const logoMinerd = centro?.logo_minerd_url || '';
+
+    const nombreCentro = centro?.nombre_centro || 'POLITÉCNICO';
+    const eslogan = centro?.eslogan ? `<div style="font-size: 0.72rem; font-style: italic; color: #64748b;">"${centro.eslogan}"</div>` : '';
+    const lineaGeo = [
+        centro?.regional ? `Regional ${centro.regional}` : '',
+        centro?.distrito ? `Distrito ${centro.distrito}` : '',
+        centro?.codigo_centro ? `Código: ${centro.codigo_centro}` : ''
+    ].filter(Boolean).join(' • ');
+
+    const lugar = [centro?.municipio, centro?.provincia].filter(Boolean).join(', ');
+    const lineaContacto = [
+        centro?.direccion || '',
+        lugar,
+        centro?.telefono ? `Tel.: ${centro.telefono}` : ''
+    ].filter(Boolean).join(' | ');
+
+    return `
+        <div class="encabezado-institucional" style="border-bottom: 2px solid #0d3b66; padding-bottom: 10px; margin-bottom: 14px;">
+            <table style="width: 100%; border: none !important; border-collapse: collapse; margin-bottom: 8px;">
+                <tr style="border: none !important;">
+                    <td style="width: 95px; text-align: left; vertical-align: middle; border: none !important; padding: 0 !important;">
+                       ${logoCentro ? `<img src="${logoCentro}" alt="Logo Centro" width="75" height="70" style="width: 75px; height: 70px; object-fit: contain;">` : ''}
+                    </td>
+                    <td style="text-align: center; vertical-align: middle; border: none !important; padding: 0 8px !important;">
+                        <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; color: #475569; text-transform: uppercase;">
+                            Ministerio de Educación de la República Dominicana
+                        </div>
+                        <div style="font-size: 1.08rem; font-weight: 800; color: #0d3b66; text-transform: uppercase; line-height: 1.2; margin: 2px 0;">
+                            ${nombreCentro}
+                        </div>
+                        ${eslogan}
+                        ${lineaGeo ? `<div style="font-size: 0.78rem; font-weight: 600; color: #334155; margin-top: 2px;">${lineaGeo}</div>` : ''}
+                        ${lineaContacto ? `<div style="font-size: 0.74rem; color: #64748b;">${lineaContacto}</div>` : ''}
+                    </td>
+                    <td style="width: 95px; text-align: right; vertical-align: middle; border: none !important; padding: 0 !important;">
+                        ${logoMinerd ? `<img src="${logoMinerd}" alt="Logo MINERD" width="75" height="70" style="width: 75px; height: 70px; object-fit: contain;">` : ''}
+                    </td>
+                </tr>
+            </table>
+
+             <div style="background: #f1f5f9; border-left: 4px solid #0d3b66; border-radius: 4px; padding: 8px 12px; margin-top: 8px;">
+                <div style="font-size: 0.92rem; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px;">
+                    ${titulo}
+                </div>
+                <div style="font-size: 0.78rem; color: #334155; border-top: 1px solid #cbd5e1; padding-top: 4px;">
+                    <strong>Año Escolar:</strong> ${ano} &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <strong>Oferta:</strong> ${oferta} &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <strong>Sección:</strong> ${seccion}
+                </div>
+            </div>
+
+        </div>`;
+}
+
+
+
+function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
+    // Agrupar por Oferta (Modalidad + Título) + Grado + Sección
+    const grupos = new Map();
+    datos.forEach(item => {
+        const g = item.grados_tabla?.grado || 'Sin Grado';
+        const m = item.modalidades_tabla?.modalidad || '';
+        const t = item.titulo_tabla?.titulo || '';
+        const s = item.secciones_tabla?.seccion || 'Sin Sección';
+        const clave = `${g}|${m}|${t}|${s}`;
+
+        if (!grupos.has(clave)) {
+            grupos.set(clave, {
+                oferta: [g, m, t].filter(Boolean).join(' - '),
+                seccion: s,
+                lista: []
+            });
+        }
+        grupos.get(clave).lista.push(item);
+    });
+
+    const bloques = Array.from(grupos.values());
+
+    return bloques.map((grupo, idxGrupo) => {
+        const esUltimo = idxGrupo === bloques.length - 1;
+        const estiloSalto = esUltimo ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
+        const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
+
+        const filas = grupo.lista.map((item, idx) => {
+            const e = item.estudiantes_tabla || {};
+            const nombre = `${e.primer_apellido || ''} ${e.segundo_apellido || ''} ${e.primer_nombre || ''} ${e.segundo_nombre || ''}`.replace(/\s+/g, ' ').trim();
+            const cond = item.condicion_academica_tabla?.condicion_academica || 'Activo';
+            const obs = [item.fecha_novedad, item.motivo].filter(Boolean).join(' - ');
+            return `<tr>
+                <td class="text-center">${item.numero_orden || idx + 1}</td>
+                <td class="text-center">${e.codigo_sigerd || ''}</td>
+                <td>${nombre}</td>
+                <td class="text-center">${(e.sexo || '').toUpperCase()}</td>
+                <td class="text-center">${cond}</td>
+                <td class="small">${obs}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+            <div class="bloque-reporte-curso" style="${estiloSalto}">
+                ${cabecera}
+                <table class="table table-sm table-bordered" style="font-size: 0.82rem;">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th style="width: 45px;">No.</th>
+                            <th style="width: 125px;">Código SIGERD</th>
+                            <th>Nombre Completo</th>
+                            <th style="width: 55px;">Sexo</th>
+                            <th style="width: 115px;">Condición</th>
+                            <th>Novedad / Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>${filas}</tbody>
+                </table>
+                <div class="small text-end text-muted mt-1">Total estudiantes en esta sección: <strong>${grupo.lista.length}</strong></div>
+            </div>`;
+    }).join('');
+}
+
+
+function renderEstadisticaSexoHtml(datos) {
+    const grupos = new Map();
+    datos.forEach(item => {
+        const clave = `${item.grados_tabla?.grado || ''} | ${item.titulo_tabla?.titulo || ''} | Sec. ${item.secciones_tabla?.seccion || ''}`;
+        if (!grupos.has(clave)) grupos.set(clave, { f: 0, m: 0 });
+        const sexo = (item.estudiantes_tabla?.sexo || '').trim().toUpperCase();
+        if (sexo === 'F') grupos.get(clave).f++;
+        else if (sexo === 'M') grupos.get(clave).m++;
+    });
+
+    let totF = 0, totM = 0;
+    const filas = Array.from(grupos.entries()).map(([desc, c]) => {
+        totF += c.f; totM += c.m;
+        return `<tr><td>${desc}</td><td class="text-center">${c.f}</td><td class="text-center">${c.m}</td><td class="text-center fw-bold">${c.f + c.m}</td></tr>`;
+    }).join('');
+
+    return `<table class="table table-sm table-bordered" style="font-size: 0.85rem;">
+        <thead class="table-light text-center"><tr><th class="text-start">Grado / Título / Sección</th><th>Hembras (F)</th><th>Varones (M)</th><th>Total</th></tr></thead>
+        <tbody>${filas}</tbody>
+        <tfoot class="table-light fw-bold text-center"><tr><td class="text-end">TOTAL GENERAL</td><td>${totF}</td><td>${totM}</td><td>${totF + totM}</td></tr></tfoot>
+    </table>`;
+}
+
+function renderEstadisticaNacionalidadHtml(datos) {
+    // 1. Obtener lista única de nacionalidades presentes en los datos
+    const nacionalidades = Array.from(new Set(
+        datos.map(d => d.estudiantes_tabla?.nacionalidad_tabla?.nacionalidad || 'Sin especificar')
+    )).sort();
+
+    // 2. Agrupar por Grado / Oferta / Sección
+    const grupos = new Map();
+    datos.forEach(item => {
+        const clave = `${item.grados_tabla?.grado || ''} - ${item.titulo_tabla?.titulo || ''} (Sec. ${item.secciones_tabla?.seccion || ''})`;
+        if (!grupos.has(clave)) {
+            const base = { totalF: 0, totalM: 0, porNac: {} };
+            nacionalidades.forEach(n => base.porNac[n] = { f: 0, m: 0 });
+            grupos.set(clave, base);
+        }
+        const g = grupos.get(clave);
+        const nac = item.estudiantes_tabla?.nacionalidad_tabla?.nacionalidad || 'Sin especificar';
+        const sexo = (item.estudiantes_tabla?.sexo || '').trim().toUpperCase();
+
+        if (sexo === 'F') { g.porNac[nac].f++; g.totalF++; }
+        else if (sexo === 'M') { g.porNac[nac].m++; g.totalM++; }
+    });
+
+    // 3. Construir encabezados dinámicos por nacionalidad
+    const thNac = nacionalidades.map(n => `<th colspan="2">${n}</th>`).join('');
+    const thSub = nacionalidades.map(() => `<th>F</th><th>M</th>`).join('');
+
+    const totalesNac = {};
+    nacionalidades.forEach(n => totalesNac[n] = { f: 0, m: 0 });
+    let granTotalF = 0, granTotalM = 0;
+
+    // 4. Construir filas
+    const filas = Array.from(grupos.entries()).map(([curso, g]) => {
+        granTotalF += g.totalF;
+        granTotalM += g.totalM;
+        const celdasNac = nacionalidades.map(n => {
+            totalesNac[n].f += g.porNac[n].f;
+            totalesNac[n].m += g.porNac[n].m;
+            return `<td class="text-center">${g.porNac[n].f || 0}</td><td class="text-center">${g.porNac[n].m || 0}</td>`;
+        }).join('');
+
+        return `<tr>
+            <td class="text-nowrap">${curso}</td>
+            ${celdasNac}
+            <td class="text-center fw-bold">${g.totalF}</td>
+            <td class="text-center fw-bold">${g.totalM}</td>
+            <td class="text-center fw-bold bg-light">${g.totalF + g.totalM}</td>
+        </tr>`;
+    }).join('');
+
+    const celdasPie = nacionalidades.map(n => `<td>${totalesNac[n].f}</td><td>${totalesNac[n].m}</td>`).join('');
+
+    return `
+        <table class="table table-sm table-bordered" style="font-size: 0.80rem;">
+            <thead class="table-light text-center align-middle">
+                <tr>
+                    <th rowspan="2" class="text-start">Grado / Título / Sección</th>
+                    ${thNac}
+                    <th colspan="3">Totales</th>
+                </tr>
+                <tr>
+                    ${thSub}
+                    <th>F</th><th>M</th><th>Total</th>
+                </tr>
+            </thead>
+            <tbody>${filas}</tbody>
+            <tfoot class="table-light fw-bold text-center">
+                <tr>
+                    <td class="text-end">TOTAL GENERAL</td>
+                    ${celdasPie}
+                    <td>${granTotalF}</td>
+                    <td>${granTotalM}</td>
+                    <td>${granTotalF + granTotalM}</td>
+                </tr>
+            </tfoot>
+        </table>`;
+}
+
+
+function validarContenidoReporteListo() {
+    const area = document.getElementById('areaImpresionReporte');
+    if (!area.querySelector('table')) {
+        mensajeAdvertencia('Primero seleccione los filtros y pulse "Generar" para cargar el reporte.');
+        return false;
+    }
+    return true;
+}
+
+
+function imprimirReporteModal() {
+    if (!validarContenidoReporteListo()) return;
+
+    const contenido = document.getElementById('areaImpresionReporte').innerHTML;
+    const ventana = window.open('', '_blank', 'width=980,height=720');
+
+    ventana.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>Vista de Impresión - Politécnico</title>
+            <link href="https://jsdelivr.net" rel="stylesheet">
+            <link href="https://jsdelivr.net" rel="stylesheet">
+            <style>
+                body { background: #f4f6f9; color: #000000; font-family: 'Inter', Arial, sans-serif; margin: 0; padding: 20px; }
+                .barra-impresion {
+                    background: #ffffff; border-radius: 10px; padding: 10px 18px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border: 1px solid #e2e8f0;
+                    display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+                }
+                .btn-elegante {
+                    border: none; border-radius: 7px; padding: 7px 16px; font-size: 0.85rem;
+                    font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+                    transition: all 0.2s ease; cursor: pointer;
+                }
+                .btn-imp { background: linear-gradient(135deg, #0d6efd, #0a58ca); color: #fff; box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3); }
+                .btn-imp:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4); }
+                .btn-cer { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+                .btn-cer:hover { background: #e2e8f0; color: #1e293b; }
+                .hoja-papel { background: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+                table { width: 100% !important; border-collapse: collapse !important; }
+                th, td { border: 1px solid #333333 !important; padding: 4px 6px !important; color: #000000 !important; }
+                tr { page-break-inside: avoid; }
+                @media print {
+                    body { background: #ffffff !important; padding: 0 !important; }
+                    .no-print { display: none !important; }
+                    .hoja-papel { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+                    @page { margin: 10mm; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="no-print barra-impresion">
+                <span class="fw-semibold text-secondary small"><i class="bi bi-file-earmark-text me-1"></i> Vista previa de impresión</span>
+                <div class="d-flex gap-2">
+                    <button onclick="window.print()" class="btn-elegante btn-imp"><i class="bi bi-printer-fill"></i> Imprimir</button>
+                    <button onclick="window.close()" class="btn-elegante btn-cer"><i class="bi bi-x-lg"></i> Cerrar</button>
+                </div>
+            </div>
+            <div class="hoja-papel">${contenido}</div>
+            <script>setTimeout(function() { window.focus(); window.print(); }, 450);<\/script>
+        </body>
+        </html>
+    `);
+    ventana.document.close();
+}
+
+
+
+
+function exportarReporteExcel() {
+    if (!validarContenidoReporteListo()) return;
+
+    const clon = document.getElementById('areaImpresionReporte').cloneNode(true);
+    clon.querySelectorAll('img').forEach(img => img.remove());
+
+    const contenido = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+        <head>
+            <meta charset="utf-8">
+            <style>
+                table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 10pt; }
+                th, td { border: 1px solid #333333; padding: 4px 6px; mso-number-format: "\\@"; }
+                .encabezado-institucional table, .encabezado-institucional td { border: none !important; text-align: center; font-weight: bold; }
+            </style>
+        </head>
+        <body>${clon.innerHTML}</body>
+        </html>`;
+
+    const blob = new Blob(['\uFEFF', contenido], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    descargarArchivoBlob(blob, `${tipoReporteActual || 'reporte'}.xls`);
+}
+
+
+function exportarReporteWord() {
+    if (!validarContenidoReporteListo()) return;
+
+    const esAncho = tipoReporteActual === 'estadistica_nacionalidad';
+    const orientacion = esAncho ? '11.0in 8.5in; mso-page-orientation: landscape;' : '8.5in 11.0in;';
+
+    const contenido = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://w3.org">
+        <head>
+            <meta charset="utf-8">
+            <style>
+                @page WordSection1 {
+                    size: ${orientacion}
+                    margin: 0.45in 0.45in 0.45in 0.45in;
+                    mso-header-margin: 0.25in;
+                    mso-footer-margin: 0.25in;
+                }
+                div.WordSection1 { page: WordSection1; }
+                body { font-family: Arial, sans-serif; font-size: 10pt; margin: 0; }
+                table { border-collapse: collapse; width: 100%; }
+                th, td { border: 1px solid #333333; padding: 3px 5px; font-size: 9pt; }
+                .encabezado-institucional table, .encabezado-institucional td { border: none !important; }
+            </style>
+        </head>
+        <body>
+            <div class="WordSection1">
+                ${document.getElementById('areaImpresionReporte').innerHTML}
+            </div>
+        </body>
+        </html>`;
+
+    const blob = new Blob(['\uFEFF', contenido], { type: 'application/msword;charset=utf-8' });
+    descargarArchivoBlob(blob, `${tipoReporteActual || 'reporte'}.doc`);
+}
+
+
+
+
+function descargarArchivoBlob(blob, nombre) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+window.abrirModalReporte = abrirModalReporte;
+window.imprimirReporteModal = imprimirReporteModal;
+window.exportarReporteExcel = exportarReporteExcel;
+window.exportarReporteWord = exportarReporteWord;
