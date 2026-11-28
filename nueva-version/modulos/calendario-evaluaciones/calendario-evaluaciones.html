@@ -1,0 +1,144 @@
+<div class="modulo-catalogo-container">
+  <div class="modulo-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <div>
+      <h2 style="margin:0; font-size:1.15rem;">Calendario de Evaluaciones y Convocatorias</h2>
+      <small style="color:#64748b;">Fechas oficiales para Final, Completiva, Extraordinaria, Pendiente 1 y Pendiente 2</small>
+    </div>
+  </div>
+
+  <!-- Formulario Nuevo Registro -->
+  <form id="formCalendarioEval" style="background:#fff; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:14px;">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:10px; align-items:end;">
+      <div>
+        <label for="calEvalAno" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Año Escolar *</label>
+        <select id="calEvalAno" required style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;"></select>
+      </div>
+
+      <div>
+        <label for="calEvalForma" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Forma Evaluación *</label>
+        <select id="calEvalForma" required style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;"></select>
+      </div>
+
+      <div id="grupoSemestreCalEval" style="display:none;">
+        <label for="calEvalSemestre" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Semestre *</label>
+        <select id="calEvalSemestre" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;">
+          <option value="">-- Seleccione --</option>
+          <option value="1">1er Semestre</option>
+          <option value="2">2do Semestre</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="calEvalCampo" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Convocatoria *</label>
+        <select id="calEvalCampo" required style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;">
+          <option value="">-- Seleccione forma --</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="calEvalMes" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Mes / Año Evaluación *</label>
+        <div style="display:flex; gap:6px;">
+          <select id="calEvalMes" required style="flex:1.2; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;">
+            <option value="">Mes</option>
+            <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+            <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+            <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+          <select id="calEvalAnioNum" required style="flex:1; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem;">
+            <option value="">Año</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button type="button" id="btnCancelarCalEval" class="btn btn-secondary btn-sm">Cancelar</button>
+      <button type="submit" id="btnGuardarCalEval" class="btn btn-primary btn-sm">
+        <i class="bi bi-save"></i> Guardar
+      </button>
+    </div>
+  </form>
+
+  <!-- Barra de Filtro Rápido -->
+  <div style="display:flex; gap:10px; margin-bottom:8px; align-items:center;">
+    <select id="filtroCalEvalAno" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.82rem;"></select>
+    <select id="filtroCalEvalForma" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.82rem;"></select>
+    <span id="contadorCalEval" style="margin-left:auto; font-size:0.8rem; color:#64748b;">0 registros</span>
+  </div>
+
+  <!-- Tabla Compacta con Scroll Interno -->
+  <div class="tabla-scroll-interno" style="max-height:380px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; background:#fff;">
+    <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+      <thead style="position:sticky; top:0; background:#f8fafc; z-index:2; border-bottom:1px solid #cbd5e1;">
+        <tr>
+          <th style="padding:7px 10px; text-align:left;">Año Escolar</th>
+          <th style="padding:7px 10px; text-align:left;">Forma Evaluación</th>
+          <th style="padding:7px 10px; text-align:center;">Semestre</th>
+          <th style="padding:7px 10px; text-align:left;">Convocatoria</th>
+          <th style="padding:7px 10px; text-align:center;">Fecha Oficial</th>
+          <th style="padding:7px 10px; text-align:center;">Cierre</th>
+          <th style="padding:7px 10px; text-align:center;">Estado</th>
+          <th style="padding:7px 10px; text-align:center;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyCalendarioEval">
+        <tr><td colspan="8" style="text-align:center; padding:16px; color:#64748b;">Cargando calendario...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Editar Fecha de Evaluación -->
+<div class="modal fade" id="modalEditarCalEval" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="font-size:1rem;">Editar Fecha de Evaluación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form id="formEditarCalendarioEval">
+        <div class="modal-body" style="display:grid; gap:10px;">
+          <input type="hidden" id="editCalEvalId" />
+          <div>
+            <label for="editCalEvalAno" class="form-label" style="font-size:0.82rem; font-weight:600; margin-bottom:2px;">Año Escolar *</label>
+            <select id="editCalEvalAno" class="form-select form-select-sm" required></select>
+          </div>
+          <div>
+            <label for="editCalEvalForma" class="form-label" style="font-size:0.82rem; font-weight:600; margin-bottom:2px;">Forma Evaluación *</label>
+            <select id="editCalEvalForma" class="form-select form-select-sm" required></select>
+          </div>
+          <div id="editGrupoSemestreCalEval" style="display:none;">
+            <label for="editCalEvalSemestre" class="form-label" style="font-size:0.82rem; font-weight:600; margin-bottom:2px;">Semestre *</label>
+            <select id="editCalEvalSemestre" class="form-select form-select-sm">
+              <option value="">-- Seleccione --</option>
+              <option value="1">1er Semestre</option>
+              <option value="2">2do Semestre</option>
+            </select>
+          </div>
+          <div>
+            <label for="editCalEvalCampo" class="form-label" style="font-size:0.82rem; font-weight:600; margin-bottom:2px;">Convocatoria *</label>
+            <select id="editCalEvalCampo" class="form-select form-select-sm" required></select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size:0.82rem; font-weight:600; margin-bottom:2px;">Mes / Año Evaluación *</label>
+            <div style="display:flex; gap:8px;">
+              <select id="editCalEvalMes" class="form-select form-select-sm" required style="flex:1.2;">
+                <option value="">Mes</option>
+                <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+                <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+                <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+                <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+              </select>
+              <select id="editCalEvalAnioNum" class="form-select form-select-sm" required style="flex:1;"></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-save"></i> Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

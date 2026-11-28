@@ -425,4 +425,79 @@ input[type="number"] {
         border-radius: 2px;
     }
 
+    /* Filas e inputs compactos para todas las tablas de calificaciones */
+#contenedorTablaSemestral th,
+#contenedorTablaSemestral td,
+#contenedorTablaPeriodos th,
+#contenedorTablaPeriodos td,
+#contenedorTablaCompetencias th,
+#contenedorTablaCompetencias td,
+.tabla-calificaciones-compacta th,
+.tabla-calificaciones-compacta td {
+  padding: 2px 4px !important;
+  line-height: 1.15 !important;
+}
+
+#contenedorTablaSemestral .inp-nota,
+#contenedorTablaPeriodos .inp-nota,
+#contenedorTablaCompetencias .inp-nota,
+.tabla-calificaciones-compacta .inp-nota {
+  height: 22px !important;
+  min-height: 22px !important;
+  font-size: 0.78rem !important;
+  padding: 0 2px !important;
+}
+
+/* en registro de calificaciones Celdas editables habilitadas vs. bloqueadas (cerradas o no requeridas) */
+#contenedorTablaSemestral .inp-nota:not(:disabled),
+#contenedorTablaPeriodos .inp-nota:not(:disabled),
+#contenedorTablaCompetencias .inp-nota:not(:disabled),
+.tabla-calificaciones-compacta .inp-nota:not(:disabled) {
+  background-color: #fff3cd !important; /* Amarillo suave (editable) */
+  color: #0f172a !important;
+  cursor: text;
+}
+
+#contenedorTablaSemestral .inp-nota:disabled,
+#contenedorTablaPeriodos .inp-nota:disabled,
+#contenedorTablaCompetencias .inp-nota:disabled,
+.tabla-calificaciones-compacta .inp-nota:disabled {
+  background-color: #e2e8f0 !important; /* Gris pizarra suave (bloqueado) */
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed;
+}
+
+#contenedorTablaCompetencias th,
+#contenedorTablaCompetencias td {
+  padding: 2px 1px !important;
+  font-size: 16px !important;
+  min-width: 28px;
+}
+
+#contenedorTablaCompetencias .inp-nota {
+  width: 32px !important;
+  min-width: 15px !important;
+  font-size: 15px !important;
+  padding: 0 !important;
+}
+
+/* Línea divisoria gruesa al final de cada bloque de competencia (C1, C2, C3, C4) y Promedio */
+#contenedorTablaCompetencias thead tr:first-child th:nth-child(n+1),
+#contenedorTablaCompetencias thead tr:first-child th:nth-child(2),
+#contenedorTablaCompetencias thead tr:nth-child(2) th:nth-child(10),
+#contenedorTablaCompetencias thead tr:nth-child(2) th:nth-child(18),
+#contenedorTablaCompetencias thead tr:nth-child(2) th:nth-child(26),
+#contenedorTablaCompetencias thead tr:nth-child(2) th:nth-child(34),
+#contenedorTablaCompetencias thead tr:nth-child(2) th:nth-child(39),
+#tbodyCalifCompetencias td:nth-child(2),
+#tbodyCalifCompetencias td:nth-child(10),
+#tbodyCalifCompetencias td:nth-child(18),
+#tbodyCalifCompetencias td:nth-child(26),
+#tbodyCalifCompetencias td:nth-child(34),
+#tbodyCalifCompetencias td:nth-child(39) {
+  border-right: 2.5px solid #475569 !important;
+}
+
+
 

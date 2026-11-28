@@ -128,7 +128,9 @@ async function copiarConfigAnoAnteriorOeg() {
             id_ordenanza: p.id_ordenanza,
             activo: true
         }));
-        const { error } = await supabaseClient.from('ordenanzas_evaluacion_grado_tabla').upsert(registros, { onConflict: 'id_ano,id_modalidad,id_titulo,id_grado' });
+        const { error } = await supabaseClient.from('ordenanzas_evaluacion_grado_tabla').upsert(registros, 
+        { onConflict: 'id_ano,id_modalidad,id_titulo,id_grado,id_ordenanza,id_ordenanza_curricular' });
+
         if (error) throw error;
         mensajeExito(`Configuración copiada desde ${anoAnterior.ano_escolar}.`);
         await cargarTablaOeg();

@@ -11,13 +11,9 @@ async function cargarAnosEscolares() {
 
     console.log(anosEscolares);
 
-    anosEscolaresOriginales =
-        anosEscolares;
+    anosEscolaresOriginales = anosEscolares;
 
-    const tbody =
-        document.getElementById(
-            'tbodyAnosEscolares'
-        );
+    const tbody = document.getElementById('tbodyAnosEscolares');
 
     tbody.innerHTML = '';
 
@@ -27,54 +23,25 @@ async function cargarAnosEscolares() {
             <tr>
 
                 <td>${ano.ano_escolar}</td>
-
-                <td>
-                    ${formatearFecha(
-                        ano.fecha_inicio
-                    )}
-                </td>
-
-                <td>
-                    ${formatearFecha(
-                        ano.fecha_fin
-                    )}
-                </td>
-
-                <td>
-                    ${
-                        ano.activo
-                            ? '<span class="badge bg-success">Activo</span>'
-                            : '<span class="badge bg-danger">Inactivo</span>'
-                    }
-                </td>
+                <td>${formatearFecha(ano.fecha_inicio)}</td>
+                <td>${formatearFecha(ano.fecha_fin)}</td>
+                <td>${ano.activo? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-danger">Inactivo</span>'}</td>
 
                 <td class="btn-acciones">
 
-                    <button
-                        
-                    class="btn btn-sm btn-outline-primary btn-editar"
+                    <button                        
+                        class="btn btn-sm btn-outline-primary btn-editar"
                         data-id="${ano.id_ano}"
                         title="Editar año escolar">
-
                         <i class="bi bi-pencil-fill"></i>
-
                     </button>
 
                     <button
-                        class="btn btn-sm btn-estado ${
-                            ano.activo
-                                ? 'btn-danger'
-                                : 'btn-success'
-                        }"
+                        class="btn btn-sm btn-estado ${ano.activo? 'btn-danger' : 'btn-success'}"
                         data-id="${ano.id_ano}"
                         data-activo="${ano.activo}"
-                        title="${ano.activo
-                                        ? 'Inactivar año escolar'
-                                        : 'Activar año escolar'
-                                }">
-
+                        title="${ano.activo? 'Inactivar año escolar' : 'Activar año escolar'}">
                         <i class="bi bi-power"></i>
-
                     </button>
 
                 </td>
@@ -108,26 +75,10 @@ function formatearFecha(fecha) {
 
 function configurarBotonNuevoAnoEscolar() {
 
-    const boton =
-        document.getElementById(
-            'btnNuevoAnoEscolar'
-        );
-
+    const boton = document.getElementById('btnNuevoAnoEscolar');
     if (!boton) return;
-
-    boton.addEventListener(
-        'click',
-        abrirNuevoAnoEscolar
-    );
-
-    document
-        .getElementById(
-            'btnGuardarAnoEscolar'
-        )
-        .addEventListener(
-            'click',
-            guardarNuevoAnoEscolar
-        );
+    boton.addEventListener('click', abrirNuevoAnoEscolar);
+    document.getElementById('btnGuardarAnoEscolar').addEventListener('click', guardarNuevoAnoEscolar);
 
 }
 
@@ -135,22 +86,10 @@ function abrirNuevoAnoEscolar() {
 
     anoEscolarEditando = null;
 
-    document.getElementById(
-        'tituloModalAnoEscolar'
-    ).textContent =
-        'Nuevo Año Escolar';
-
-    document.getElementById(
-        'txtAnoEscolar'
-    ).value = '';
-
-    document.getElementById(
-        'txtFechaInicio'
-    ).value = '';
-
-    document.getElementById(
-        'txtFechaFin'
-    ).value = '';
+    document.getElementById('tituloModalAnoEscolar').textContent ='Nuevo Año Escolar';
+    document.getElementById('txtAnoEscolar').value = '';
+    document.getElementById('txtFechaInicio').value = '';
+    document.getElementById('txtFechaFin').value = '';
 
     const modal =
         new bootstrap.Modal(
@@ -173,68 +112,29 @@ async function guardarNuevoAnoEscolar() {
         return;
     }
 
-    const btnGuardar =
-        document.getElementById(
-            'btnGuardarAnoEscolar'
-        );
-
-    const anoEscolar =
-        document.getElementById(
-            'txtAnoEscolar'
-        )
-        .value
-        .trim();
-
-    const fechaInicio =
-        document.getElementById(
-            'txtFechaInicio'
-        )
-        .value;
-
-    const fechaFin =
-        document.getElementById(
-            'txtFechaFin'
-        )
-        .value;
+    const btnGuardar = document.getElementById('btnGuardarAnoEscolar');
+    const anoEscolar = document.getElementById('txtAnoEscolar').value.trim();
+    const fechaInicio = document.getElementById('txtFechaInicio').value;
+    const fechaFin = document.getElementById('txtFechaFin').value;
 
     if (!anoEscolar) {
-
-        mensajeAdvertencia(
-            'Debe indicar el año escolar.'
-        );
-
+        mensajeAdvertencia('Debe indicar el año escolar.');
         return;
-
     }
 
     if (!fechaInicio) {
-
-        mensajeAdvertencia(
-            'Debe indicar la fecha de inicio.'
-        );
-
+        mensajeAdvertencia('Debe indicar la fecha de inicio.');
         return;
-
     }
 
     if (!fechaFin) {
-
-        mensajeAdvertencia(
-            'Debe indicar la fecha final.'
-        );
-
+        mensajeAdvertencia('Debe indicar la fecha final.');
         return;
-
     }
 
     if (fechaFin < fechaInicio) {
-
-        mensajeAdvertencia(
-            'La fecha final no puede ser menor que la fecha inicial.'
-        );
-
+        mensajeAdvertencia('La fecha final no puede ser menor que la fecha inicial.');
         return;
-
     }
 
     guardandoAnoEscolar = true;
@@ -243,59 +143,28 @@ async function guardarNuevoAnoEscolar() {
 
     try {
 
-        const datos = {
-
-            ano_escolar: anoEscolar,
-
-            fecha_inicio: fechaInicio,
-
-            fecha_fin: fechaFin
-
-        };
+        const datos = {ano_escolar: anoEscolar, fecha_inicio: fechaInicio, fecha_fin: fechaFin};
 
         if (anoEscolarEditando) {
-
-            const duplicado =
-                await existeAnoEscolarDuplicado(
-                    anoEscolar,
-                    anoEscolarEditando
-                );
+            const duplicado = await existeAnoEscolarDuplicado(anoEscolar, anoEscolarEditando);
 
             if (duplicado) {
-
-                mensajeAdvertencia(
-                    'El año escolar ya existe.'
-                );
-
+                mensajeAdvertencia('El año escolar ya existe.');
                 return;
-
             }
 
-            await actualizarAnoEscolar(
-                anoEscolarEditando,
-                datos
-            );
+            await actualizarAnoEscolar(anoEscolarEditando, datos);
 
         } else {
 
-            const existe =
-                await existeAnoEscolar(
-                    anoEscolar
-                );
+            const existe = await existeAnoEscolar(anoEscolar);
 
             if (existe) {
-
-                mensajeAdvertencia(
-                    'El año escolar ya existe.'
-                );
-
+                mensajeAdvertencia('El año escolar ya existe.');
                 return;
-
             }
 
-            await guardarAnoEscolar(
-                datos
-            );
+            await guardarAnoEscolar(datos);
 
         }
 
@@ -419,25 +288,17 @@ function configurarBotonesEstadoAnoEscolar() {
 
 async function cambiarEstadoAnoEscolar() {
 
-    const id =
-        Number(
-            this.dataset.id
-        );
+    const id = Number(this.dataset.id);
 
-    const activo =
-        this.dataset.activo === 'true';
+    const activo = this.dataset.activo === 'true';
 
-    const confirmar =
-        await confirmarAccion(
-
+    const confirmar = await confirmarAccion(
             activo
                 ? 'Inactivar Año Escolar'
                 : 'Activar Año Escolar',
-
             activo
                 ? '¿Desea inactivar este año escolar?'
                 : '¿Desea activar este año escolar?'
-
         );
 
     if (!confirmar) {
@@ -447,22 +308,16 @@ async function cambiarEstadoAnoEscolar() {
     try {
 
         if (activo) {
+            await actualizarAnoEscolar(id, {activo: false});
+            mensajeExito('Año escolar inactivado correctamente.');
+
+        } else {
 
             await actualizarAnoEscolar(
                 id,
                 {
-                    activo: false
+                    activo: true
                 }
-            );
-
-            mensajeExito(
-                'Año escolar inactivado correctamente.'
-            );
-
-        } else {
-
-            await activarAnoEscolar(
-                id
             );
 
             mensajeExito(

@@ -1,7 +1,6 @@
-// modulos/calificaciones/calificaciones.js
 let ordenanzaActualCalif = null;
 let plantillaCamposCalif = [];
-let estudiantesNotasSemestral = [];
+let estudiantesNotasActual = [];
 
 function llenarComboCalif(id, lista, campoId, campoTexto) {
     const cmb = document.getElementById(id);
@@ -27,15 +26,21 @@ async function inicializarCalificaciones() {
             const ctx = obtenerContextoFiltrosCalif();
             const componentes = await obtenerComponentesGrado(ctx);
             llenarComboCalif('cmbCalifComponente', componentes, 'id_componente', c => c.componentes_curriculares_tabla.componente);
-            document.getElementById('contenedorTablaSemestral').style.display = 'none';
-            document.getElementById('btnGuardarCalificaciones').disabled = true;
+            ocultarTablasCalificaciones();
         });
 
-        document.getElementById('btnGuardarCalificaciones').addEventListener('click', guardarCalificacionesSemestral);
+        document.getElementById('btnGuardarCalificaciones').addEventListener('click', guardarCalificacionesMatriz);
     } catch (e) {
         console.error(e);
         mensajeError('Error al inicializar módulo de calificaciones.');
     }
+}
+
+function ocultarTablasCalificaciones() {
+    document.getElementById('contenedorTablaSemestral').style.display = 'none';
+    document.getElementById('contenedorTablaPeriodos').style.display = 'none';
+    document.getElementById('contenedorTablaCompetencias').style.display = 'none';
+    document.getElementById('btnGuardarCalificaciones').disabled = true;
 }
 
 async function cargarOfertasDelAnoCalif() {
@@ -62,6 +67,8 @@ async function cargarOfertasDelAnoCalif() {
 function obtenerContextoFiltrosCalif() {
     const ofertaVal = document.getElementById('cmbCalifOferta').value || '';
     const [id_grado, id_modalidad, id_titulo] = ofertaVal.split('|').map(Number);
+    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
+    const esSemestral = forma.includes('SEMEST');
 
     return {
         id_ano: Number(document.getElementById('cmbCalifAno').value) || null,
@@ -70,15 +77,15 @@ function obtenerContextoFiltrosCalif() {
         id_titulo: id_titulo || null,
         id_seccion: Number(document.getElementById('cmbCalifSeccion').value) || null,
         id_componente: Number(document.getElementById('cmbCalifComponente').value) || null,
-        numero_semestre: Number(document.getElementById('cmbCalifSemestre').value) || 1
+        numero_semestre: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : null,
+        ciclo: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : 0
     };
 }
 
 async function manejarCambioContextoCalif() {
     const ctx = obtenerContextoFiltrosCalif();
-    document.getElementById('contenedorTablaSemestral').style.display = 'none';
-    document.getElementById('barraSubfiltrosSemestral').style.display = 'none';
-    document.getElementById('btnGuardarCalificaciones').disabled = true;
+    ocultarTablasCalificaciones();
+    document.getElementById('barraSubfiltrosCalif').style.display = 'none';
     document.getElementById('cmbCalifComponente').innerHTML = '<option value="">Seleccione...</option>';
 
     if (!ctx.id_ano || !ctx.id_modalidad || !ctx.id_titulo || !ctx.id_grado) return;
@@ -101,85 +108,20 @@ async function manejarCambioContextoCalif() {
 
         document.getElementById('lblInfoOrdenanza').textContent = `Ordenanza: ${ordenanza.ordenanza} (${forma})`;
         document.getElementById('badgeMinimoAprobatorio').textContent = `Mínimo aprobatorio: ${ordenanza.minimo_aprobatorio}`;
+        document.getElementById('barraSubfiltrosCalif').style.display = 'flex';
+        document.getElementById('grupoCmbSemestre').style.display = esSemestral ? 'block' : 'none';
 
+        const ctxComp = obtenerContextoFiltrosCalif();
         if (esSemestral) {
             document.getElementById('cmbCalifSemestre').value = '1';
-            document.getElementById('barraSubfiltrosSemestral').style.display = 'flex';
-            ctx.numero_semestre = 1;
-        } else {
-            ctx.numero_semestre = null;
+            ctxComp.numero_semestre = 1;
         }
 
-        const componentes = await obtenerComponentesGrado(ctx);
+        const componentes = await obtenerComponentesGrado(ctxComp);
         llenarComboCalif('cmbCalifComponente', componentes, 'id_componente', c => c.componentes_curriculares_tabla.componente);
     } catch (e) {
         console.error(e);
         mensajeError('Error al consultar la ordenanza del grado.');
-    }
-}
-
-async function cargarMatrizCalificaciones() {
-    const ctx = obtenerContextoFiltrosCalif();
-    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
-    if (!ctx.id_seccion || !ctx.id_componente || !forma.includes('SEMEST')) return;
-
-    document.getElementById('thTituloSemestre').textContent = ctx.numero_semestre === 1 ? 'PRIMER SEMESTRE' : 'SEGUNDO SEMESTRE';
-    const cerrados = new Map(plantillaCamposCalif.map(c => [c.codigo_campo, c.cerrado]));
-
-    try {
-        estudiantesNotasSemestral = await obtenerEstudiantesYNotasVertical({ ...ctx, ciclo: ctx.numero_semestre });
-        const tbody = document.getElementById('tbodyCalifSemestral');
-        tbody.innerHTML = '';
-
-        estudiantesNotasSemestral.forEach((item, idx) => {
-            const est = item.estudiantes_tabla || {};
-            const nombre = `${est.apellidos || est.primer_apellido || ''} ${est.nombres || est.primer_nombre || ''}`.trim();
-            const v = item.registro?.valores || {};
-            const inpHtml = cod => `<td><input type="number" min="0" max="100" class="form-control form-control-sm text-center p-0 bg-warning-subtle inp-sem" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
-
-            tbody.innerHTML += `
-                <tr data-idx="${idx}">
-                    <td>${item.numero_orden || idx + 1}</td>
-                    <td class="text-start text-nowrap">${nombre}</td>
-                    ${['P1', 'P2', 'P3', 'P4'].map(inpHtml).join('')}
-                    <td class="fw-bold" data-calc="pcp"></td>
-                    <td data-calc="pct70_pcp"></td>
-                    ${inpHtml('CPFS')}
-                    <td data-calc="pct30_cpfs"></td>
-                    <td class="fw-bold" data-calc="cfs"></td>
-                    <td data-calc="pct50_pcp"></td>
-                    ${inpHtml('CPC')}
-                    <td data-calc="pct50_cpc"></td>
-                    <td class="fw-bold" data-calc="cc"></td>
-                    <td data-calc="pct30_pcp"></td>
-                    ${inpHtml('CPEX')}
-                    <td data-calc="pct70_cpex"></td>
-                    <td class="fw-bold" data-calc="cex"></td>
-                    <td class="fw-bold" data-calc="situacion_final"></td>
-                </tr>`;
-            recalcularFilaSemestral(tbody.lastElementChild);
-        });
-
-        tbody.querySelectorAll('.inp-sem').forEach(inp => {
-            inp.addEventListener('input', e => {
-                const el = e.target;
-                if (el.value !== '') {
-                    const num = Number(el.value);
-                    if (isNaN(num) || num < 0 || num > 100) {
-                        mensajeError('La calificación debe estar entre 0 y 100.');
-                        el.value = '';
-                    }
-                }
-                recalcularFilaSemestral(el.closest('tr'));
-            });
-        });
-
-
-        document.getElementById('contenedorTablaSemestral').style.display = 'block';
-        document.getElementById('btnGuardarCalificaciones').disabled = estudiantesNotasSemestral.length === 0;
-    } catch (e) {
-        console.error(e);
-        mensajeError('Error al cargar calificaciones.');
     }
 }
 
@@ -216,23 +158,240 @@ function recalcularFilaSemestral(tr) {
     set('pct30_pcp', pct30_pcp); set('pct70_cpex', pct70_cpex); set('cex', cex, cex !== null && cex < min);
     set('situacion_final', sit, sit === 'Pendiente');
 
-    tr._resumen = { calificacion_final: cfs, calificacion_completivo: cc, calificacion_extraordinario: cex, situacion_final: sit || null };
-    tr._valores = { P1: p1, P2: p2, P3: p3, P4: p4, CPFS: cpfs, CPC: reqComp ? cpc : null, CPEX: reqExt ? cpex : null };
+    tr._resumen = { situacion_final: sit || null };
+    tr._valores = { P1: p1, P2: p2, P3: p3, P4: p4, CPFS: cpfs, CFS: cfs, CPC: reqComp ? cpc : null, CC: reqComp ? cc : null, CPEX: reqExt ? cpex : null, CEX: reqExt ? cex : null };
 }
 
-async function guardarCalificacionesSemestral() {
+function recalcularFilaPeriodos(tr) {
+    const min = Number(ordenanzaActualCalif?.minimo_aprobatorio || 70);
+    const val = cod => { const el = tr.querySelector(`[data-codigo="${cod}"]`); return el.value === '' ? null : Math.min(100, Math.max(0, Number(el.value))); };
+    const set = (c, v, rojo = false) => { const el = tr.querySelector(`[data-calc="${c}"]`); el.textContent = v ?? ''; el.classList.toggle('text-danger', rojo); };
+    const toggleLock = (cod, cond) => { const el = tr.querySelector(`[data-codigo="${cod}"]`); el.disabled = el.dataset.cerrado === '1' || !cond; };
+
+    const [p1, p2, p3, p4, cpc, cpex] = ['P1', 'P2', 'P3', 'P4', 'CPC', 'CPEX'].map(val);
+    const parciales = [p1, p2, p3, p4].filter(v => v !== null);
+    const cf = parciales.length === 4 ? Math.round(parciales.reduce((a, b) => a + b, 0) / 4) : null;
+
+    const reqComp = cf !== null && cf < min;
+    toggleLock('CPC', reqComp);
+    const pct50_cf = reqComp ? Math.round(cf * 0.5) : null;
+    const pct50_cpc = (reqComp && cpc !== null) ? Math.round(cpc * 0.5) : null;
+    const cc = (pct50_cf !== null && pct50_cpc !== null) ? pct50_cf + pct50_cpc : null;
+
+    const reqExt = reqComp && cc !== null && cc < min;
+    toggleLock('CPEX', reqExt);
+    const pct30_cf = reqExt ? Math.round(cf * 0.3) : null;
+    const pct70_cpex = (reqExt && cpex !== null) ? Math.round(cpex * 0.7) : null;
+    const cex = (pct30_cf !== null && pct70_cpex !== null) ? pct30_cf + pct70_cpex : null;
+
+    let sit = '';
+    if (cf !== null) sit = cf >= min ? 'Promovido' : (cc !== null ? (cc >= min ? 'Promovido' : (cex !== null ? (cex >= min ? 'Promovido' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
+
+    set('cf', cf, cf !== null && cf < min);
+    set('pct50_cf', pct50_cf); set('pct50_cpc', pct50_cpc); set('cc', cc, cc !== null && cc < min);
+    set('pct30_cf', pct30_cf); set('pct70_cpex', pct70_cpex); set('cex', cex, cex !== null && cex < min);
+    set('situacion_final', sit, sit === 'Pendiente');
+
+    tr._resumen = { situacion_final: sit || null };
+    tr._valores = { P1: p1, P2: p2, P3: p3, P4: p4, CF: cf, CPC: reqComp ? cpc : null, CC: reqComp ? cc : null, CPEX: reqExt ? cpex : null, CEX: reqExt ? cex : null };
+}
+
+async function cargarMatrizCalificaciones() {
+
+    const ctx = obtenerContextoFiltrosCalif();
+    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
+    ocultarTablasCalificaciones();
+    if (!ctx.id_seccion || !ctx.id_componente) return;
+
+    const esSemestral = forma.includes('SEMEST');
+    const esPeriodos = forma.includes('PERIOD') || forma.includes('PERÍOD');
+    const esCompetencias = forma.includes('COMPET');
+    if (!esSemestral && !esPeriodos && !esCompetencias) return;
+
+    const cerrados = new Map(plantillaCamposCalif.map(c => [c.codigo_campo, c.cerrado]));
+
+    try {
+        estudiantesNotasActual = await obtenerEstudiantesYNotasVertical(ctx);
+        const tbodyId = esSemestral ? 'tbodyCalifSemestral' : (esPeriodos ? 'tbodyCalifPeriodos' : 'tbodyCalifCompetencias');
+        const contId = esSemestral ? 'contenedorTablaSemestral' : (esPeriodos ? 'contenedorTablaPeriodos' : 'contenedorTablaCompetencias');
+        const tbody = document.getElementById(tbodyId);
+        
+        const anchoInp = esCompetencias ? '28px' : '44px';
+        const inpHtml = cod => `<td><input type="number" min="0" max="100" style="width:${anchoInp};" class="form-control form-control-sm text-center p-0 inp-nota" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
+
+        
+        tbody.innerHTML = '';
+
+        if (esSemestral) {
+            document.getElementById('thTituloSemestre').textContent = ctx.numero_semestre === 1 ? 'PRIMER SEMESTRE' : 'SEGUNDO SEMESTRE';
+        }
+
+        estudiantesNotasActual.forEach((item, idx) => {
+            const est = item.estudiantes_tabla || {};
+            const nombre = `${est.primer_apellido || ''} ${est.segundo_apellido || ''} ${est.primer_nombre || ''} ${est.segundo_nombre || ''}`.replace(/\s+/g, ' ').trim();
+            const v = item.registro?.valores || {};
+            const inpHtml = cod => `<td><input type="number" min="0" max="100" style="width:44px;" class="form-control form-control-sm text-center p-0 inp-nota" data-codigo="${cod}" data-cerrado="${cerrados.get(cod) ? '1' : '0'}" ${cerrados.get(cod) ? 'disabled' : ''} value="${v[cod] ?? ''}"></td>`;
+
+            if (esSemestral) {
+                tbody.innerHTML += `
+                    <tr data-idx="${idx}">
+                        <td>${item.numero_orden || idx + 1}</td>
+                        <td class="text-start text-nowrap">${nombre}</td>
+                        ${['P1', 'P2', 'P3', 'P4'].map(inpHtml).join('')}
+                        <td class="fw-bold" data-calc="pcp"></td><td data-calc="pct70_pcp"></td>
+                        ${inpHtml('CPFS')}<td data-calc="pct30_cpfs"></td><td class="fw-bold" data-calc="cfs"></td>
+                        <td data-calc="pct50_pcp"></td>${inpHtml('CPC')}<td data-calc="pct50_cpc"></td><td class="fw-bold" data-calc="cc"></td>
+                        <td data-calc="pct30_pcp"></td>${inpHtml('CPEX')}<td data-calc="pct70_cpex"></td><td class="fw-bold" data-calc="cex"></td>
+                        <td class="fw-bold" data-calc="situacion_final"></td>
+                    </tr>`;
+                recalcularFilaSemestral(tbody.lastElementChild);
+            } else if (esPeriodos) {
+                tbody.innerHTML += `
+                    <tr data-idx="${idx}">
+                        <td>${item.numero_orden || idx + 1}</td>
+                        <td class="text-start text-nowrap">${nombre}</td>
+                        ${['P1', 'P2', 'P3', 'P4'].map(inpHtml).join('')}
+                        <td class="fw-bold" data-calc="cf"></td>
+                        <td data-calc="pct50_cf"></td>${inpHtml('CPC')}<td data-calc="pct50_cpc"></td><td class="fw-bold" data-calc="cc"></td>
+                        <td data-calc="pct30_cf"></td>${inpHtml('CPEX')}<td data-calc="pct70_cpex"></td><td class="fw-bold" data-calc="cex"></td>
+                        <td class="fw-bold" data-calc="situacion_final"></td>
+                    </tr>`;
+                recalcularFilaPeriodos(tbody.lastElementChild);
+            } else {
+                const bloqueComp = c => ['P1', 'RP1', 'P2', 'RP2', 'P3', 'RP3', 'P4', 'RP4'].map(p => inpHtml(`C${c}_${p}`)).join('');
+                tbody.innerHTML += `
+                    <tr data-idx="${idx}">
+                        <td>${item.numero_orden || idx + 1}</td>
+                        <td class="text-start text-nowrap">${nombre}</td>
+                        ${[1, 2, 3, 4].map(bloqueComp).join('')}
+                        <td class="fw-bold bg-light" data-calc="pc1"></td>
+                        <td class="fw-bold bg-light" data-calc="pc2"></td>
+                        <td class="fw-bold bg-light" data-calc="pc3"></td>
+                        <td class="fw-bold bg-light" data-calc="pc4"></td>
+                        <td class="fw-bold" data-calc="cf"></td>
+                        <td data-calc="pct50_cf"></td>${inpHtml('CPC')}<td data-calc="pct50_cpc"></td><td class="fw-bold" data-calc="cc"></td>
+                        <td data-calc="pct30_cf"></td>${inpHtml('CPEX')}<td data-calc="pct70_cpex"></td><td class="fw-bold" data-calc="cex"></td>
+                        <td class="fw-bold" data-calc="situacion_final"></td>
+                    </tr>`;
+                recalcularFilaCompetencias(tbody.lastElementChild);
+            }
+
+        });
+
+        tbody.querySelectorAll('.inp-nota').forEach(inp => {
+            inp.addEventListener('input', e => {
+                const el = e.target;
+                if (el.value !== '' && (isNaN(Number(el.value)) || Number(el.value) < 0 || Number(el.value) > 100)) {
+                    mensajeError('La calificación debe estar entre 0 y 100.');
+                    el.value = '';
+                }
+                const tr = el.closest('tr');
+                if (esSemestral) recalcularFilaSemestral(tr);
+                else if (esPeriodos) recalcularFilaPeriodos(tr);
+                else recalcularFilaCompetencias(tr);
+            });
+
+            if (esCompetencias) {
+                inp.addEventListener('change', e => {
+                    const el = e.target;
+                    const cod = el.dataset.codigo;
+                    if (!cod.includes('_RP') || el.value === '') return;
+                    const tr = el.closest('tr');
+                    const pVal = tr.querySelector(`[data-codigo="${cod.replace('_RP', '_P')}"]`)?.value;
+                    if (pVal !== '' && Number(el.value) < Number(pVal)) {
+                        mensajeAdvertencia(`La recuperación (${cod}) no puede ser menor que la calificación del período (${pVal}).`);
+                        el.value = '';
+                        recalcularFilaCompetencias(tr);
+                    }
+                });
+            }
+        });
+
+        document.getElementById(contId).style.display = 'block';
+        document.getElementById('btnGuardarCalificaciones').disabled = estudiantesNotasActual.length === 0;
+    } catch (e) {
+        console.error(e);
+        mensajeError('Error al cargar calificaciones.');
+    }
+}
+
+function recalcularFilaCompetencias(tr) {
+    const min = Number(ordenanzaActualCalif?.minimo_aprobatorio || 70);
+    const val = cod => { const el = tr.querySelector(`[data-codigo="${cod}"]`); return el.value === '' ? null : Math.min(100, Math.max(0, Number(el.value))); };
+    const set = (c, v, rojo = false) => { const el = tr.querySelector(`[data-calc="${c}"]`); el.textContent = v ?? ''; el.classList.toggle('text-danger', rojo); };
+    const toggleLock = (cod, cond) => { const el = tr.querySelector(`[data-codigo="${cod}"]`); el.disabled = el.dataset.cerrado === '1' || !cond; };
+
+    const valoresGuardar = {};
+    const promediosComp = [];
+
+    for (let c = 1; c <= 4; c++) {
+        const efectivos = [];
+        for (let p = 1; p <= 4; p++) {
+            const codP = `C${c}_P${p}`;
+            const codRP = `C${c}_RP${p}`;
+            const notaP = val(codP);
+            const reqRP = notaP !== null && notaP < min;
+            toggleLock(codRP, reqRP);
+
+            const notaRP = reqRP ? val(codRP) : null;
+            if (!reqRP && tr.querySelector(`[data-codigo="${codRP}"]`).value !== '') {
+                tr.querySelector(`[data-codigo="${codRP}"]`).value = '';
+            }
+
+            valoresGuardar[codP] = notaP;
+            valoresGuardar[codRP] = notaRP;
+
+            if (notaP !== null) {
+                efectivos.push(notaRP !== null && notaRP >= notaP ? notaRP : notaP);
+            }
+        }
+        const pc = efectivos.length === 4 ? Math.round(efectivos.reduce((a, b) => a + b, 0) / 4) : null;
+        set(`pc${c}`, pc, pc !== null && pc < min);
+        if (pc !== null) promediosComp.push(pc);
+    }
+
+    const cf = promediosComp.length === 4 ? Math.round(promediosComp.reduce((a, b) => a + b, 0) / 4) : null;
+    const reqComp = cf !== null && cf < min;
+    toggleLock('CPC', reqComp);
+    const cpc = reqComp ? val('CPC') : null;
+    const pct50_cf = reqComp ? Math.round(cf * 0.5) : null;
+    const pct50_cpc = (reqComp && cpc !== null) ? Math.round(cpc * 0.5) : null;
+    const cc = (pct50_cf !== null && pct50_cpc !== null) ? pct50_cf + pct50_cpc : null;
+
+    const reqExt = reqComp && cc !== null && cc < min;
+    toggleLock('CPEX', reqExt);
+    const cpex = reqExt ? val('CPEX') : null;
+    const pct30_cf = reqExt ? Math.round(cf * 0.3) : null;
+    const pct70_cpex = (reqExt && cpex !== null) ? Math.round(cpex * 0.7) : null;
+    const cex = (pct30_cf !== null && pct70_cpex !== null) ? pct30_cf + pct70_cpex : null;
+
+    let sit = '';
+    if (cf !== null) sit = cf >= min ? 'Promovido' : (cc !== null ? (cc >= min ? 'Promovido' : (cex !== null ? (cex >= min ? 'Promovido' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
+
+    set('cf', cf, cf !== null && cf < min);
+    set('pct50_cf', pct50_cf); set('pct50_cpc', pct50_cpc); set('cc', cc, cc !== null && cc < min);
+    set('pct30_cf', pct30_cf); set('pct70_cpex', pct70_cpex); set('cex', cex, cex !== null && cex < min);
+    set('situacion_final', sit, sit === 'Pendiente');
+
+    tr._resumen = { situacion_final: sit || null };
+    tr._valores = { ...valoresGuardar, CF: cf, CPC: cpc, CC: cc, CPEX: cpex, CEX: cex };
+}
+
+async function guardarCalificacionesMatriz() {
     const btn = document.getElementById('btnGuardarCalificaciones');
     const ctx = obtenerContextoFiltrosCalif();
+    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
+    const tbodyId = forma.includes('SEMEST') ? 'tbodyCalifSemestral' : (forma.includes('COMPET') ? 'tbodyCalifCompetencias' : 'tbodyCalifPeriodos');
     const mapaCampos = new Map(plantillaCamposCalif.map(c => [c.codigo_campo, c.id_campo]));
 
     try {
         btn.disabled = true;
-        const payload = Array.from(document.querySelectorAll('#tbodyCalifSemestral tr')).map(tr => ({
+        const payload = Array.from(document.querySelectorAll(`#${tbodyId} tr`)).map(tr => ({
             encabezado: {
-                id_inscripcion: estudiantesNotasSemestral[Number(tr.dataset.idx)].id_inscripcion,
+                id_inscripcion: estudiantesNotasActual[Number(tr.dataset.idx)].id_inscripcion,
                 id_componente: ctx.id_componente,
                 id_ordenanza: ordenanzaActualCalif.id_ordenanza,
-                ciclo: ctx.numero_semestre,
+                ciclo: ctx.ciclo,
                 ...tr._resumen,
                 fecha_actualizacion: new Date().toISOString()
             },
@@ -250,5 +409,6 @@ async function guardarCalificacionesSemestral() {
         btn.disabled = false;
     }
 }
+
 
 window.inicializarCalificaciones = inicializarCalificaciones;

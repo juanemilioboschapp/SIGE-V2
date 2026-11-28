@@ -852,6 +852,35 @@ async function cargarModulo(nombreModulo) {
         }
     }
 
+    if (nombreModulo === 'calendario-evaluaciones') {
+        if (!window.calendarioEvaluacionesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/calendario-evaluaciones/calendario-evaluaciones.js';
+            document.body.appendChild(script);
+            window.calendarioEvaluacionesCargado = true;
+            script.onload = () => {
+                inicializarCalendarioEvaluaciones();
+            };
+        } else {
+            inicializarCalendarioEvaluaciones();
+    }
+}
+
+if (nombreModulo === 'calificaciones-pendientes') {
+    if (!window.calificacionesPendientesCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/calificaciones-pendientes/calificaciones-pendientes.js';
+        document.body.appendChild(script);
+        window.calificacionesPendientesCargado = true;
+        script.onload = () => {
+            inicializarCalificacionesPendientes();
+        };
+    } else {
+        inicializarCalificacionesPendientes();
+    }
+}
+
+
 
 
 

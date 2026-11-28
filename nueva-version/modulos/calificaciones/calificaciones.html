@@ -33,24 +33,26 @@
         </div>
 
 
-        <div class="row g-2 mt-2 align-items-center" id="barraSubfiltrosSemestral" style="display:none;">
-            <div class="col-md-3">
+        <div class="row g-2 mt-2 align-items-center" id="barraSubfiltrosCalif" style="display:none;">
+            <div class="col-md-3" id="grupoCmbSemestre">
                 <label class="form-label form-label-sm mb-1 fw-bold">Semestre</label>
                 <select id="cmbCalifSemestre" class="form-select form-select-sm">
                     <option value="1">PRIMER SEMESTRE</option>
                     <option value="2">SEGUNDO SEMESTRE</option>
                 </select>
             </div>
-            <div class="col-md-9 text-end">
+            <div class="col text-end">
                 <span class="badge bg-info text-dark" id="badgeMinimoAprobatorio">Mínimo aprobatorio: 70</span>
             </div>
         </div>
+
+    
     </div>
 </div>
 
 <div class="card" id="contenedorTablaSemestral" style="display:none;">
     <div class="card-body p-0">
-        <div class="table-responsive" style="max-height: 62vh; overflow: auto;">
+        <div class="table-responsive" style="max-height: 350px; overflow: auto;">
             <table class="table table-bordered table-sm text-center align-middle mb-0" style="font-size: 0.78rem; min-width: 1250px;">
                 <thead class="table-light sticky-top">
                     <tr>
@@ -88,3 +90,79 @@
         </div>
     </div>
 </div>
+
+<div class="card" id="contenedorTablaPeriodos" style="display:none;">
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 350px; overflow: auto;">
+            <table class="table table-bordered table-sm text-center align-middle mb-0" style="font-size: 0.78rem; min-width: 1050px;">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th colspan="2" class="bg-white"></th>
+                        <th colspan="5" class="bg-light fw-bold">EVALUACIÓN POR PERÍODOS</th>
+                        <th colspan="4" class="bg-light fw-bold">COMPLETIVO</th>
+                        <th colspan="4" class="bg-light fw-bold">EXTRAORDINARIO</th>
+                        <th class="bg-light"></th>
+                    </tr>
+                    <tr>
+                        <th style="width:45px;">No.</th>
+                        <th class="text-start" style="min-width:170px;">Apellido / Nombre</th>
+                        <th style="width:55px;">P1</th>
+                        <th style="width:55px;">P2</th>
+                        <th style="width:55px;">P3</th>
+                        <th style="width:55px;">P4</th>
+                        <th style="width:60px;">C.F.</th>
+                        <th style="width:65px;">50% C.F.</th>
+                        <th style="width:60px;">C.P.C.</th>
+                        <th style="width:65px;">50% C.P.C.</th>
+                        <th style="width:55px;">C.C.</th>
+                        <th style="width:65px;">30% C.F.</th>
+                        <th style="width:60px;">C.P.EX.</th>
+                        <th style="width:68px;">70% C.P.EX.</th>
+                        <th style="width:55px;">C.EX.</th>
+                        <th style="min-width:95px;">Situación</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCalifPeriodos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="contenedorTablaCompetencias" style="display:none;">
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 350px; overflow: auto;">
+            <table class="table table-bordered table-sm text-center align-middle mb-0" style="font-size: 0.72rem">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th colspan="2" class="bg-white"></th>
+                        <th colspan="8" class="bg-light fw-bold">* Comunicativa</th>
+                        <th colspan="8" class="bg-light fw-bold">* Pensamiento Lógico, Creativo y Crítico<br>* Resolución de Problemas</th>
+                        <th colspan="8" class="bg-light fw-bold">* Ética y Ciudadana<br>* Desarrollo Personal y Espiritual</th>
+                        <th colspan="8" class="bg-light fw-bold">* Científica y Tecnológica<br>* Ambiental y de la Salud</th>
+                        <th colspan="5" class="bg-light fw-bold">Promedio Competencias</th>
+                        <th colspan="4" class="bg-light fw-bold">COMPLETIVO</th>
+                        <th colspan="4" class="bg-light fw-bold">EXTRAORDINARIO</th>
+                        <th class="bg-light"></th>
+                    </tr>
+                    <tr>
+                        <th style="width:40px;">No.</th>
+                        <th class="text-start text-center" style="min-width:170px;">Apellido / Nombre</th>
+                        <th>P1<br>C1</th><th>RP1<br>C1</th><th>P2<br>C1</th><th>RP2<br>C1</th><th>P3<br>C1</th><th>RP3<br>C1</th><th>P4<br>C1</th><th>RP4<br>C1</th>
+                        <th>P1<br>C2</th><th>RP1<br>C2</th><th>P2<br>C2</th><th>RP2<br>C2</th><th>P3<br>C2</th><th>RP3<br>C2</th><th>P4<br>C2</th><th>RP4<br>C2</th>
+                        <th>P1<br>C3</th><th>RP1<br>C3</th><th>P2<br>C3</th><th>RP2<br>C3</th><th>P3<br>C3</th><th>RP3<br>C3</th><th>P4<br>C3</th><th>RP4<br>C3</th>
+                        <th>P1<br>C4</th><th>RP1<br>C4</th><th>P2<br>C4</th><th>RP2<br>C4</th><th>P3<br>C4</th><th>RP3<br>C4</th><th>P4<br>C4</th><th>RP4<br>C4</th>
+                        <th class="fw-bold">PC1</th><th class="fw-bold">PC2</th><th class="fw-bold">PC3</th><th class="fw-bold">PC4</th><th class="fw-bold">C. F.</th>
+                        <th>50% CF</th><th>CPC</th><th>50% CPC</th><th class="fw-bold">C.C.</th>
+                        <th>30% CF</th><th>CPEX</th><th>70% CPEX</th><th class="fw-bold">C.EX.</th>
+                        <th style="min-width:95px;">Situación</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCalifCompetencias"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+

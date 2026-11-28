@@ -23,6 +23,40 @@ async function obtenerFiltrosBaseCalificaciones() {
     };
 }
 
+async function obtenerComponentesGrado({ id_ano, id_modalidad, id_titulo, id_grado, numero_semestre = null }) {
+    const { data: configs, error: errCfg } = await supabaseClient
+        .from('ordenanzas_evaluacion_grado_tabla')
+        .select('id_ordenanza_curricular')
+        .match({ id_ano, id_modalidad, id_titulo, id_grado, activo: true });
+
+    if (errCfg) throw errCfg;
+    const idsCurr = [...new Set((configs || []).map(c => c.id_ordenanza_curricular).filter(Boolean))];
+    if (!idsCurr.length) return [];
+
+    let query = supabaseClient
+        .from('detalle_ordenanza_curricular_tabla')
+        .select(`
+            id_componente, id_ordenanza, orden_presentacion, semestre_aplicacion,
+            componentes_curriculares_tabla ( id_componente, codigo, componente, tipo_componente )
+        `)
+        .in('id_ordenanza', idsCurr)
+        .match({ id_modalidad, id_titulo, id_grado, activo: true });
+
+    if (numero_semestre) {
+        query = query.or(`semestre_aplicacion.is.null,semestre_aplicacion.eq.${numero_semestre}`);
+    }
+
+    const { data, error } = await query.order('orden_presentacion', { ascending: true });
+    if (error) throw error;
+
+    // Evitar duplicados si una misma asignatura aparece en ambas ordenanzas curriculares
+    const unicos = new Map();
+    (data || []).forEach(item => {
+        if (!unicos.has(item.id_componente)) unicos.set(item.id_componente, item);
+    });
+    return Array.from(unicos.values());
+}
+
 async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo, id_grado }) {
     const { data, error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
@@ -31,47 +65,19 @@ async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo
             ordenanzas_tabla!fk_oeg_ordenanza (
                 id_ordenanza, ordenanza, descripcion, id_forma_evaluacion, minimo_aprobatorio,
                 formas_evaluacion_tabla ( id_forma_evaluacion, forma_evaluacion )
-            )
+            ),
+            ord_curr:ordenanzas_tabla!fk_oeg_ordenanza_curricular ( ordenanza )
         `)
-        .match({ id_ano, id_modalidad, id_titulo, id_grado, activo: true })
-        .maybeSingle();
+        .match({ id_ano, id_modalidad, id_titulo, id_grado, activo: true });
 
     if (error) throw error;
-    return data?.ordenanzas_tabla || null;
+    if (!data?.length) return null;
+
+    const base = data[0].ordenanzas_tabla;
+    const curriculares = [...new Set(data.map(d => d.ord_curr?.ordenanza).filter(Boolean))];
+    return { ...base, ordenanzas_curriculares_texto: curriculares.join(' / ') };
 }
 
-async function obtenerComponentesGrado({ id_ano, id_modalidad, id_titulo, id_grado, numero_semestre = null }) {
-    const { data: config, error: errCfg } = await supabaseClient
-        .from('ordenanzas_evaluacion_grado_tabla')
-        .select('id_ordenanza_curricular')
-        .match({ id_ano, id_modalidad, id_titulo, id_grado, activo: true })
-        .maybeSingle();
-
-    if (errCfg) throw errCfg;
-    if (!config?.id_ordenanza_curricular) return [];
-
-    let query = supabaseClient
-        .from('detalle_ordenanza_curricular_tabla')
-        .select(`
-            id_componente, orden_presentacion, semestre_aplicacion,
-            componentes_curriculares_tabla ( id_componente, codigo, componente, tipo_componente )
-        `)
-        .match({
-            id_ordenanza: config.id_ordenanza_curricular,
-            id_modalidad,
-            id_titulo,
-            id_grado,
-            activo: true
-        });
-
-    if (numero_semestre) {
-        query = query.or(`semestre_aplicacion.is.null,semestre_aplicacion.eq.${numero_semestre}`);
-    }
-
-    const { data, error } = await query.order('orden_presentacion', { ascending: true });
-    if (error) throw error;
-    return data || [];
-}
 
 async function obtenerPlantillaYControlCalif({ id_ano, id_forma_evaluacion }) {
     const [resCampos, resControl] = await Promise.all([
@@ -115,9 +121,8 @@ async function obtenerEstudiantesYNotasVertical({ id_ano, id_modalidad, id_titul
     const { data: encabezados, error: errEnc } = await supabaseClient
         .from('calificaciones_encabezado_tabla')
         .select(`
-            id_calificacion, id_inscripcion, calificacion_final, calificacion_completivo,
-            calificacion_extraordinario, calificacion_especial_pendiente, situacion_final,
-            calificaciones_valores_tabla ( id_campo, valor, plantilla_evaluacion_campos_tabla ( codigo_campo ) )
+            id_calificacion, id_inscripcion, situacion_final,
+            calificaciones_valores_tabla ( id_campo, valor, id_calendario_eval, plantilla_evaluacion_campos_tabla ( codigo_campo ) )
         `)
         .eq('id_componente', id_componente)
         .eq('ciclo', ciclo)
@@ -128,10 +133,12 @@ async function obtenerEstudiantesYNotasVertical({ id_ano, id_modalidad, id_titul
     const mapa = new Map();
     (encabezados || []).forEach(enc => {
         const valores = {};
-        (enc.calificaciones_valores_tabla || []).forEach(v => {
-            const cod = v.plantilla_evaluacion_campos_tabla?.codigo_campo;
-            if (cod) valores[cod] = v.valor;
-        });
+        (enc.calificaciones_valores_tabla || [])
+            .filter(v => v.id_calendario_eval === null)
+            .forEach(v => {
+                const cod = v.plantilla_evaluacion_campos_tabla?.codigo_campo;
+                if (cod) valores[cod] = v.valor;
+            });
         mapa.set(enc.id_inscripcion, { ...enc, valores });
     });
 
@@ -149,28 +156,61 @@ async function guardarNotasVerticalBD(listaEstudiantes) {
     if (errEnc) throw errEnc;
 
     const mapaIdCalif = new Map((encGuardados || []).map(g => [g.id_inscripcion, g.id_calificacion]));
+    const idsCalificacion = Array.from(mapaIdCalif.values());
+    if (!idsCalificacion.length) return;
 
-    // 2. Armar filas verticales para calificaciones_valores_tabla
-    const valoresPayload = [];
+    // 2. Consultar valores regulares existentes (id_calendario_eval IS NULL)
+    const { data: existentes, error: errExist } = await supabaseClient
+        .from('calificaciones_valores_tabla')
+        .select('id_valor, id_calificacion, id_campo')
+        .in('id_calificacion', idsCalificacion)
+        .is('id_calendario_eval', null);
+
+    if (errExist) throw errExist;
+
+    const mapaExistentes = new Map(
+        (existentes || []).map(x => [`${x.id_calificacion}_${x.id_campo}`, x.id_valor])
+    );
+
+    const aInsertar = [];
+    const aActualizar = [];
+
     listaEstudiantes.forEach(e => {
         const id_calificacion = mapaIdCalif.get(e.encabezado.id_inscripcion);
         if (!id_calificacion) return;
+
         e.valores.forEach(v => {
-            valoresPayload.push({
-                id_calificacion,
-                id_campo: v.id_campo,
-                valor: v.valor
-            });
+            const idValorExistente = mapaExistentes.get(`${id_calificacion}_${v.id_campo}`);
+            if (idValorExistente) {
+                aActualizar.push({ id_valor: idValorExistente, valor: v.valor });
+            } else {
+                aInsertar.push({
+                    id_calificacion,
+                    id_campo: v.id_campo,
+                    valor: v.valor,
+                    id_calendario_eval: null
+                });
+            }
         });
     });
 
-    if (valoresPayload.length > 0) {
-        const { error: errVal } = await supabaseClient
+    // 3. Insertar nuevos y actualizar existentes sin tocar pendientes
+    if (aInsertar.length > 0) {
+        const { error: errIns } = await supabaseClient
             .from('calificaciones_valores_tabla')
-            .upsert(valoresPayload, { onConflict: 'id_calificacion,id_campo' });
-        if (errVal) throw errVal;
+            .insert(aInsertar);
+        if (errIns) throw errIns;
+    }
+
+    for (const item of aActualizar) {
+        const { error: errUpd } = await supabaseClient
+            .from('calificaciones_valores_tabla')
+            .update({ valor: item.valor })
+            .eq('id_valor', item.id_valor);
+        if (errUpd) throw errUpd;
     }
 }
+
 
 
 async function obtenerOrdenanzasPorTipo(palabraClave) {
@@ -215,12 +255,13 @@ async function obtenerAsignacionesOrdenanzaEval(id_ano) {
 async function guardarAsignacionOrdenanzaEvalBD(datos) {
     const { data, error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
-        .upsert([datos], { onConflict: 'id_ano,id_modalidad,id_titulo,id_grado' })
+        .upsert([datos], { onConflict: 'id_ano,id_modalidad,id_titulo,id_grado,id_ordenanza,id_ordenanza_curricular' })
         .select();
 
     if (error) throw error;
     return data;
 }
+
 
 async function eliminarAsignacionOrdenanzaEvalBD(id) {
     const { error } = await supabaseClient
@@ -244,8 +285,18 @@ async function obtenerOfertasConfiguradasPorAno(id_ano) {
         .order('id_grado', { ascending: true });
 
     if (error) throw error;
-    return data || [];
+
+    const ofertasUnicas = new Map();
+    (data || []).forEach(o => {
+        const clave = `${o.id_grado}|${o.id_modalidad}|${o.id_titulo}`;
+        if (!ofertasUnicas.has(clave)) {
+            ofertasUnicas.set(clave, o);
+        }
+    });
+
+    return Array.from(ofertasUnicas.values());
 }
+
 
 // =====================================================
 // CONFIGURACIÓN: PLANTILLAS Y CONTROL DE PERÍODOS
