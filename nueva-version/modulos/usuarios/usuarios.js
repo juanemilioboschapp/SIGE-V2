@@ -102,6 +102,7 @@ function editarUsuario(idUsuario) {
     document.getElementById('usrActivo').checked = u.activo;
 
     // Al editar, la contraseña es opcional para cambio directo
+    document.getElementById('grupoPasswordUsuario').style.display = 'block';
     document.getElementById('usrPassword').value = '';
     document.getElementById('lblPasswordUsuario').textContent = 'Nueva Contraseña (opcional)';
     document.getElementById('usrPassword').placeholder = 'Dejar vacío para mantener la actual';
