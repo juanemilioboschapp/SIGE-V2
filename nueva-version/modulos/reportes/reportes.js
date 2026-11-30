@@ -30,8 +30,14 @@ async function abrirModalReporte(tipoReporte) {
         filtrosBaseReportesCargados = true;
     }
 
+    // Reiniciar todos los filtros cada vez que se abre el modal
+    document.getElementById('cmbRepAno').value = '';
+    document.getElementById('cmbRepOferta').innerHTML = '<option value="">Todos los grados / ofertas</option>';
+    document.getElementById('cmbRepSeccion').value = '';
+
     modal.show();
 }
+
 
 async function cargarOfertasReporte() {
     const idAno = Number(document.getElementById('cmbRepAno').value);
@@ -147,8 +153,6 @@ function armarCabeceraReporteHtml(centro, titulo, ano, oferta, seccion) {
         </div>`;
 }
 
-
-
 function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
     // Agrupar por Oferta (Modalidad + Título) + Grado + Sección
     const grupos = new Map();
@@ -178,7 +182,9 @@ function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
 
         const filas = grupo.lista.map((item, idx) => {
             const e = item.estudiantes_tabla || {};
-            const nombre = `${e.primer_apellido || ''} ${e.segundo_apellido || ''} ${e.primer_nombre || ''} ${e.segundo_nombre || ''}`.replace(/\s+/g, ' ').trim();
+            const apellidos = [e.primer_apellido, e.segundo_apellido].filter(Boolean).join(' ');
+            const nombres = [e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
+            const nombre = [apellidos, nombres].filter(Boolean).join(', ');
             const cond = item.condicion_academica_tabla?.condicion_academica || 'Activo';
             const obs = [item.fecha_novedad, item.motivo].filter(Boolean).join(' - ');
             return `<tr>
@@ -314,7 +320,6 @@ function renderEstadisticaNacionalidadHtml(datos) {
         </table>`;
 }
 
-
 function validarContenidoReporteListo() {
     const area = document.getElementById('areaImpresionReporte');
     if (!area.querySelector('table')) {
@@ -444,9 +449,6 @@ function exportarReporteWord() {
     const blob = new Blob(['\uFEFF', contenido], { type: 'application/msword;charset=utf-8' });
     descargarArchivoBlob(blob, `${tipoReporteActual || 'reporte'}.doc`);
 }
-
-
-
 
 function descargarArchivoBlob(blob, nombre) {
     const a = document.createElement('a');

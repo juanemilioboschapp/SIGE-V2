@@ -228,7 +228,10 @@ async function cargarMatrizCalificaciones() {
 
         estudiantesNotasActual.forEach((item, idx) => {
             const est = item.estudiantes_tabla || {};
-            const nombre = `${est.primer_apellido || ''} ${est.segundo_apellido || ''} ${est.primer_nombre || ''} ${est.segundo_nombre || ''}`.replace(/\s+/g, ' ').trim();
+            const apellidos = [est.primer_apellido, est.segundo_apellido].filter(Boolean).join(' ');
+            const nombres = [est.primer_nombre, est.segundo_nombre].filter(Boolean).join(' ');
+            const nombre = [apellidos, nombres].filter(Boolean).join(', ');
+
             const condTexto = (item.condicion_academica_tabla?.condicion_academica || '').toUpperCase();
             const esTrasladado = condTexto.includes('TRANSFER') || condTexto.includes('TRASLAD');
             const esAbandono = condTexto.includes('ABANDON') || condTexto.includes('RETIR');
@@ -323,8 +326,6 @@ async function cargarMatrizCalificaciones() {
         mensajeError('Error al cargar calificaciones.');
     }
 }
-
-
 
 function recalcularFilaCompetencias(tr) {
     const min = Number(ordenanzaActualCalif?.minimo_aprobatorio || 70);

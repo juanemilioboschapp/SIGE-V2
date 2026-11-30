@@ -2,566 +2,250 @@
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>SIGE V2</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/bootstrap-icons.css">
     <link rel="stylesheet" href="css/estilos.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <script src="js/supabase-lib.min.js"></script>
 </head>
+
+
 
 <body>
 
     <div class="app-layout">
 
-        <aside class="sidebar">
+        <!-- MENÚ SUPERIOR CON SUBMENÚS -->
+        <nav class="navbar navbar-expand-xl navbar-dark top-navbar sticky-top">
+            <div class="container-fluid px-3">
 
-            <div class="logo">
-                <img
-                    id="logoSidebar"
-                    src="img/logo-default.png"
-                    alt="Logo Centro"
-                    class="logo-sidebar"
-                >
+                <!-- Logo y Nombre del Centro -->
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#" data-modulo="dashboard">
+                    <img id="logoSidebar" src="img/logo-default.png" alt="Logo Centro" class="logo-navbar">
+                    <span id="nombreCentroSidebar" class="fw-bold">SIGE V2</span>
+                </a>
 
-                <h4 id="nombreCentroSidebar">
-                    SIGE V2
-                </h4>
+                <!-- Botón hamburguesa para pantallas pequeñas -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipalNavbar" aria-controls="menuPrincipalNavbar" aria-expanded="false" aria-label="Menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Enlaces y Submenús -->
+                <div class="collapse navbar-collapse" id="menuPrincipalNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+
+                        <!-- Dashboard -->
+                        <li class="nav-item">
+                            <a class="nav-link activo" href="#" data-modulo="dashboard">
+                                <i class="bi bi-grid-fill me-1"></i> Dashboard
+                            </a>
+                        </li>
+
+                        <!-- Submenú: Centro y Seguridad -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-building-gear me-1"></i> Centro y Seguridad
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><h6 class="dropdown-header">Datos</h6></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="datos-centro"><i class="bi bi-building-fill me-2"></i>Datos del Centro</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">Seguridad</h6></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="usuarios"><i class="bi bi-people-fill me-2"></i>Usuarios</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="roles"><i class="bi bi-shield-lock-fill me-2"></i>Roles</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="permisos"><i class="bi bi-key-fill me-2"></i>Permisos</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Submenú: Registro -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-vcard-fill me-1"></i> Registro
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-modulo="inscripcion"><i class="bi bi-person-plus-fill me-2"></i>Inscripción</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="reinscripcion"><i class="bi bi-person-check-fill me-2"></i>Reinscripción</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="modificar-inscripcion"><i class="bi bi-pencil-square me-2"></i>Modificar Inscripción</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="traslados" data-title="Traslados y Control de Matrícula"><i class="bi bi-arrow-left-right me-2"></i>Traslados y Bajas</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="orden-listado"><i class="bi bi-sort-numeric-down me-2"></i>Orden de Listados</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="condicion-final"><i class="bi bi-check2-circle me-2"></i>Condición Final</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="actualizar-estudiante"><i class="bi bi-person-lines-fill me-2"></i>Actualizar Estudiante</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Submenú: Académico -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-mortarboard-fill me-1"></i> Académico
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-modulo="anos-escolares"><i class="bi bi-calendar3 me-2"></i>Años Escolares</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="modalidades"><i class="bi bi-book-fill me-2"></i>Modalidades</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="titulos"><i class="bi bi-award-fill me-2"></i>Títulos</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="grados"><i class="bi bi-mortarboard-fill me-2"></i>Grados</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="secciones"><i class="bi bi-building me-2"></i>Secciones</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="componentes-curriculares"><i class="bi bi-journal-bookmark-fill me-2"></i>Asignaturas</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="tipos-ordenanza"><i class="bi bi-diagram-2-fill me-2"></i>Tipos de Ordenanza</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="ordenanzas"><i class="bi bi-journal-text me-2"></i>Ordenanzas</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="detalle-ordenanza-curricular"><i class="bi bi-diagram-3-fill me-2"></i>Detalle Ordenanza Curricular</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="estructura-curricular"><i class="bi bi-journal-bookmark-fill me-2"></i>Estructura Curricular</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="asignacion-docentes"><i class="bi bi-person-check-fill me-2"></i>Asignación Docente</a></li>
+                            </ul>
+                        </li>
+
+                                                <!-- Submenú: Catálogos -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-folder-fill me-1"></i> Catálogos
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#calendario-evaluaciones" data-modulo="calendario-evaluaciones"><i class="bi bi-calendar-check-fill me-2"></i>Calendario de Evaluaciones</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-centros-educativos"><i class="bi bi-building me-2"></i>Centros Educativos</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-oficialias"><i class="bi bi-building-check me-2"></i>Oficialías</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-ubicacion"><i class="bi bi-geo-alt-fill me-2"></i>Ubicación Geográfica</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-laboral"><i class="bi bi-briefcase-fill me-2"></i>Estructura Laboral</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-academico-salud"><i class="bi bi-mortarboard-fill me-2"></i>Formación y Salud</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="cat-regionales"><i class="bi bi-diagram-3-fill me-2"></i>Regionales y Distritos</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Submenú: Calificaciones -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-journal-check me-1"></i> Calificaciones
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-modulo="ordenanzas-evaluacion"><i class="bi bi-sliders me-2"></i>Ordenanzas de Evaluación</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="config-evaluacion"><i class="bi bi-calendar2-check me-2"></i>Plantillas y Períodos</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="calificaciones"><i class="bi bi-journal-check me-2"></i>Registro de Calificaciones</a></li>
+                                <li><a class="dropdown-item" href="#calificaciones-pendientes" data-modulo="calificaciones-pendientes"><i class="bi bi-journal-check me-2"></i>Materias Pendientes</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Personal -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-modulo="personal">
+                                <i class="bi bi-person-badge-fill me-1"></i> Personal
+                            </a>
+                        </li>
+
+                        <!-- Submenú: Reportes -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-file-earmark-bar-graph-fill me-1"></i> Reportes
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-modulo="rep-listado_estudiantes"><i class="bi bi-list-ul me-2"></i>Listado de Estudiantes</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="rep-estadistica_sexo"><i class="bi bi-gender-ambiguous me-2"></i>Estadística por Sexo (H/V)</a></li>
+                                <li><a class="dropdown-item" href="#" data-modulo="rep-estadistica_nacionalidad"><i class="bi bi-globe-americas me-2"></i>Estadística por Nacionalidad</a></li>
+                            </ul>
+                        </li>
+
+                    </ul>
+
+                    <!-- Área de Usuario y Cerrar Sesión -->
+                    <div class="usuario-area d-flex align-items-center gap-3 mt-2 mt-xl-0">
+                        <span id="usuario" class="text-white small fw-semibold"></span>
+                        <button id="btnCerrarSesion" class="btn btn-sm btn-danger text-nowrap">
+                            <i class="bi bi-box-arrow-right me-1"></i> Salir
+                        </button>
+                    </div>
+                </div>
+
             </div>
+        </nav>
 
-            <nav>
-
-                <ul>
-
-                    <li class="titulo-menu text-center">
-                        Datos
-                    </li>
-                    
-                    <li>
-                        <a href="#"
-                        data-modulo="datos-centro">
-
-                            <i class="bi bi-building-fill"></i>
-                            Datos del Centro
-
-                        </a>
-                    </li>
-
-                    
-                    <li class="titulo-menu text-center">
-                        General
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        class="activo"
-                        data-modulo="dashboard">
-
-                            <i class="bi bi-grid-fill"></i>
-                            Dashboard
-
-                        </a>
-                    </li>
-
-                    <li class="titulo-menu text-center">
-                        Seguridad
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="usuarios">
-
-                            <i class="bi bi-people-fill"></i>
-                            Usuarios
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="roles">
-
-                            <i class="bi bi-shield-lock-fill"></i>
-                            Roles
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="permisos">
-
-                            <i class="bi bi-key-fill"></i>
-                            Permisos
-
-                        </a>
-                    </li>
-
-                     <li class="titulo-menu text-center">
-                        Registro
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="inscripcion">
-
-                            <i class="bi bi-person-plus-fill"></i>
-                            Inscripción
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="reinscripcion">
-
-                            <i class="bi bi-person-check-fill"></i>
-                            Reinscripción
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="modificar-inscripcion">
-
-                            <i class="bi bi-pencil-square"></i>
-                            Modificar Inscripción
-
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-modulo="traslados" data-title="Traslados y Control de Matrícula">
-                            <i class="bi bi-arrow-left-right me-2"></i>Traslados y Bajas
-                        </a>
-                    </li>
-
-
-                    <li>
-                        <a href="#"
-                        data-modulo="orden-listado">
-
-                            <i class="bi bi-sort-numeric-down"></i>
-                            Orden de Listados
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="condicion-final">
-
-                            <i class="bi bi-check2-circle"></i>
-                            Condición Final
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="actualizar-estudiante">
-
-                            <i class="bi bi-person-lines-fill"></i>
-                            Actualizar Estudiante
-
-                        </a>
-                    </li>
-                    
-                    <li class="titulo-menu" text-align="center">
-                        Académico
-                    </li>
-
-                   <li>
-                        <a href="#"
-                        data-modulo="grados">
-
-                            <i class="bi bi-mortarboard-fill"></i>
-                            Grados
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="secciones">
-
-                            <i class="bi bi-building"></i>
-                            Secciones
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="modalidades">
-
-                            <i class="bi bi-book-fill"></i>
-                            Modalidades
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="anos-escolares">
-
-                            <i class="bi bi-calendar3"></i>
-                            Años Escolares
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="componentes-curriculares">
-
-                            <i class="bi bi-journal-bookmark-fill"></i>
-                            Asignaturas
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="titulos">
-
-                            <i class="bi bi-award-fill"></i>
-                            Títulos
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="tipos-ordenanza">
-
-                            <i class="bi bi-diagram-2-fill"></i>
-                            Tipos de Ordenanza
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="ordenanzas">
-
-                            <i class="bi bi-journal-text"></i>
-                            Ordenanzas
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="detalle-ordenanza-curricular">
-
-                            <i class="bi bi-diagram-3-fill"></i>
-                            Detalle Ordenanza Curricular
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#"
-                        data-modulo="estructura-curricular">
-
-                            <i class="bi bi-journal-bookmark-fill"></i>
-                            Estructura Curricular
-
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="asignacion-docentes">
-                            <i class="bi bi-person-check-fill"></i>
-                            Asignación Docente
-                        </a>
-                    </li>
-
-
-                    <li class="titulo-menu" text-align="center">
-                        Catalogos
-                    </li>
-
-                    <li class="menu-item" data-modulo="calendario-evaluaciones">
-                        <a href="#calendario-evaluaciones">
-                            <i class="bi bi-calendar-check-fill"></i>
-                            <span>Calendario de Evaluaciones</span>
-                        </a>
-                    </li>
-
-
-
-                   <li>
-                        <a href="#" data-modulo="cat-centros-educativos">
-                            <i class="bi bi-building"></i> Centros Educativos
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="cat-oficialias">
-                            <i class="bi bi-building-check"></i>
-                            Oficialías
-                        </a>
-                    </li>
-                   
-                    <li>
-                        <a href="#" data-modulo="cat-ubicacion">
-                            <i class="bi bi-geo-alt-fill"></i>
-                            Ubicación Geográfica
-                        </a>
-                    </li>
-
-                    
-                    <li>
-                        <a href="#" data-modulo="cat-laboral">
-                            <i class="bi bi-briefcase-fill"></i>
-                            Estructura Laboral
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="cat-academico-salud">
-                            <i class="bi bi-mortarboard-fill"></i>
-                            Formación y Salud
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="cat-regionales">
-                            <i class="bi bi-diagram-3-fill"></i>
-                            Regionales y Distritos
-                        </a>
-                    </li>
-
-                    <li class="titulo-menu" text-align="center">
-                        Calificaciones
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="ordenanzas-evaluacion">
-                            <i class="bi bi-sliders"></i>
-                            Ordenanzas de Evaluación
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="config-evaluacion">
-                            <i class="bi bi-calendar2-check"></i>
-                            Plantillas y Períodos
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="calificaciones">
-                            <i class="bi bi-journal-check"></i>
-                            Registro de Calificaciones
-                        </a>
-                    </li>
-
-                    <li class="menu-item" data-modulo="calificaciones-pendientes">
-                        <a href="#calificaciones-pendientes">
-                            <i class="bi bi-journal-check"></i>
-                            <span>Materias Pendientes</span>
-                        </a>
-                    </li>
-
-
-
-                    <li class="titulo-menu" text-align="center">
-                        Personal
-                    </li>
-
-                    <li>
-                        <a href="#" data-modulo="personal">
-                            <i class="bi bi-person-badge-fill"></i>
-                            Gestión de Personal
-                        </a>
-                    </li>
-
-                    <li class="titulo-menu" text-align="center">
-                        Reportes
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-modulo="rep-listado_estudiantes">Listado de Estudiantes</a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-modulo="rep-estadistica_sexo">Estadística por Sexo (H/V)</a>
-                    </li>
-
-                    <li class="nav-item"><a class="nav-link" href="#" data-modulo="rep-estadistica_nacionalidad">Estadística por Nacionalidad</a>
-                    </li>
-
-
-                </ul>
-
-            </nav>
-
-        </aside>
-
+        <!-- CONTENIDO PRINCIPAL -->
         <main class="main-content">
-
-            <header class="topbar">
-
-                <div>
-
-                    <h5 class="mb-0">
-                        Sistema Integrado de Gestión Educativa
-                    </h5>
-
-                </div>
-
-                <div class="usuario-area">
-
-                    <span id="usuario"></span>
-
-                    <button id="btnCerrarSesion"
-                            class="btn btn-sm btn-danger">
-
-                        Cerrar Sesión
-
-                    </button>
-
-                </div>
-
-            </header>
-
             <section id="contenidoPrincipal">
-
-                
-
             </section>
-
-            <script 
-                src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
-            </script>
-            
-            <script 
-                src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js">
-            </script>
-            
-            <script src="js/supabase.js"></script>
-
-            <script src="services/modalidades.service.js"></script>
-
-            <script src="services/secciones.service.js"></script>
-
-            <script src="services/grados.service.js"></script>
-
-            <script src="services/anos-escolares.service.js"></script>
-
-            <script src="services/componentes-curriculares.service.js"></script>
-
-            <script src="services/titulos.service.js"></script>
-
-            <script src="services/tipos-ordenanza.service.js"></script>
-
-            <script src="services/formas-evaluacion.service.js"></script>
-
-            <script src="services/ordenanzas.service.js"></script>
-
-            <script src="services/detalle-ordenanza-curricular.service.js"></script>
-
-            <script src="services/estructura-curricular.service.js"></script>
-
-            <script src="services/datos-centro.service.js"></script>
-
-            <script src="services/inscripcion.service.js"></script>
-
-            <script src="services/reinscripcion.service.js"></script>
-
-            <script src="services/orden-listado.service.js"></script>
-
-            <script src="services/condicion-final.service.js"></script>
-
-            <script src="services/actualizar-estudiante.service.js"></script>
-
-            <script src="services/ubicacion.service.js"></script>
-
-            <script src="services/oficialias.service.js"></script>
-
-            <script src="services/laboral.service.js"></script>
-
-            <script src="services/academico-salud.service.js"></script>
-
-            <script src="services/centros.Service.js"></script>
-
-            <script src="services/personal.service.js"></script>
-
-            <script src="services/regionales.Service.js"></script>
-
-            <script src="services/asignacion-docentes.service.js"></script>
-
-            <script src="services/calificaciones.service.js"></script>
-
-            <script src="services/traslados.Service.js"></script>
-
-            <script src="services/reportes.Service.js"></script>
-
-            <script src="js/utilidades.js"></script>
-            
-            <script src="js/app.js"></script>
-
         </main>
 
     </div>
 
-</body>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
+    <script src="js/supabase.js"></script>
 
-<div class="modal fade" id="modalReporteMaestro" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header py-2 bg-light">
-                <h6 class="modal-title fw-bold" id="tituloModalReporte">Reporte</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body py-2">
-                <div class="row g-2 align-items-end mb-2 border-bottom pb-2">
-                    <div class="col-md-2">
-                        <label class="form-label form-label-sm mb-1">Año Escolar</label>
-                        <select id="cmbRepAno" class="form-select form-select-sm"></select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label form-label-sm mb-1">Grado / Modalidad / Título</label>
-                        <select id="cmbRepOferta" class="form-select form-select-sm"></select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label form-label-sm mb-1">Sección</label>
-                        <select id="cmbRepSeccion" class="form-select form-select-sm"></select>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <button type="button" id="btnGenerarReporte" class="btn btn-sm btn-primary">Generar</button>
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="imprimirReporteModal()">Imprimir</button>
-                        <button type="button" class="btn btn-sm btn-success" onclick="exportarReporteExcel()">Excel</button>
-                        <button type="button" class="btn btn-sm btn-info text-dark" onclick="exportarReporteWord()">Word</button>
-                    </div>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/sweetalert2.all.min.js"></script>
+
+
+    <script src="services/modalidades.service.js"></script>
+    <script src="services/secciones.service.js"></script>
+    <script src="services/grados.service.js"></script>
+    <script src="services/anos-escolares.service.js"></script>
+    <script src="services/componentes-curriculares.service.js"></script>
+    <script src="services/titulos.service.js"></script>
+    <script src="services/tipos-ordenanza.service.js"></script>
+    <script src="services/formas-evaluacion.service.js"></script>
+    <script src="services/ordenanzas.service.js"></script>
+    <script src="services/detalle-ordenanza-curricular.service.js"></script>
+    <script src="services/estructura-curricular.service.js"></script>
+    <script src="services/datos-centro.service.js"></script>
+    <script src="services/inscripcion.service.js"></script>
+    <script src="services/reinscripcion.service.js"></script>
+    <script src="services/orden-listado.service.js"></script>
+    <script src="services/condicion-final.service.js"></script>
+    <script src="services/actualizar-estudiante.service.js"></script>
+    <script src="services/ubicacion.service.js"></script>
+    <script src="services/oficialias.service.js"></script>
+    <script src="services/laboral.service.js"></script>
+    <script src="services/academico-salud.service.js"></script>
+    <script src="services/centros.Service.js"></script>
+    <script src="services/personal.service.js"></script>
+    <script src="services/regionales.Service.js"></script>
+    <script src="services/asignacion-docentes.service.js"></script>
+    <script src="services/calificaciones.service.js"></script>
+    <script src="services/traslados.Service.js"></script>
+    <script src="services/reportes.Service.js"></script>
+
+    <script src="js/utilidades.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- MODAL DE REPORTES -->
+    <div class="modal fade" id="modalReporteMaestro" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header py-2 bg-light">
+                    <h6 class="modal-title fw-bold" id="tituloModalReporte">Reporte</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div id="areaImpresionReporte" class="p-2 bg-white">
-                    <p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>
+                <div class="modal-body py-2">
+                    <div class="row g-2 align-items-end mb-2 border-bottom pb-2">
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Año Escolar</label>
+                            <select id="cmbRepAno" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm mb-1">Grado / Modalidad / Título</label>
+                            <select id="cmbRepOferta" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label form-label-sm mb-1">Sección</label>
+                            <select id="cmbRepSeccion" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button type="button" id="btnGenerarReporte" class="btn btn-sm btn-primary">Generar</button>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="imprimirReporteModal()">Imprimir</button>
+                            <button type="button" class="btn btn-sm btn-success" onclick="exportarReporteExcel()">Excel</button>
+                            <button type="button" class="btn btn-sm btn-info text-dark" onclick="exportarReporteWord()">Word</button>
+                        </div>
+                    </div>
+                    <div id="areaImpresionReporte" class="p-2 bg-white">
+                        <p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
+</body>
 
 </html>
