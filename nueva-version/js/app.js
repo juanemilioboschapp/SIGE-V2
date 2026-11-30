@@ -944,6 +944,21 @@ if (nombreModulo.startsWith('rep-')) {
     return; // Importante: no reemplaza la pantalla principal activa
 }
 
+if (nombreModulo === 'usuarios') {
+    if (!window.usuariosCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/usuarios/usuarios.js';
+        document.body.appendChild(script);
+        window.usuariosCargado = true;
+        script.onload = () => {
+            inicializarUsuarios();
+        };
+    } else {
+        inicializarUsuarios();
+    }
+}
+
+
 
 
 

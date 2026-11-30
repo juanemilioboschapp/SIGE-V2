@@ -1,0 +1,104 @@
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-primary">
+            <i class="bi bi-people-fill me-2"></i>Gestión de Usuarios
+        </h6>
+        <div class="d-flex gap-2 align-items-center">
+            <input type="text" id="txtBuscarUsuario" class="form-control form-control-sm" placeholder="Buscar usuario o correo..." style="width: 230px;">
+            <button type="button" class="btn btn-sm btn-primary text-nowrap" id="btnNuevoUsuario">
+                <i class="bi bi-plus-circle me-1"></i> Nuevo Usuario
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body p-2">
+        <div class="table-responsive tabla-scroll-catalogo-simple">
+            <table class="table table-sm table-hover table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 50px;" class="text-center">#</th>
+                        <th>Apellidos, Nombres</th>
+                        <th>Correo Electrónico</th>
+                        <th style="width: 170px;">Rol</th>
+                        <th style="width: 100px;" class="text-center">Estado</th>
+                        <th style="width: 90px;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyUsuarios">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3">Cargando usuarios...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR USUARIO -->
+<div class="modal fade" id="modalUsuario" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h6 class="modal-title fw-bold" id="tituloModalUsuario">Nuevo Usuario</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="frmUsuario">
+                <div class="modal-body">
+                    <input type="hidden" id="idUsuario">
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Primer Nombre *</label>
+                            <input type="text" id="usrPrimerNombre" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Segundo Nombre</label>
+                            <input type="text" id="usrSegundoNombre" class="form-control form-control-sm">
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Primer Apellido *</label>
+                            <input type="text" id="usrPrimerApellido" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Segundo Apellido</label>
+                            <input type="text" id="usrSegundoApellido" class="form-control form-control-sm">
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-7">
+                            <label class="form-label">Correo Electrónico *</label>
+                            <input type="email" id="usrEmail" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Rol *</label>
+                            <select id="usrIdRol" class="form-select form-select-sm" required></select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-7" id="grupoPasswordUsuario">
+                            <label class="form-label">Contraseña Inicial * (mín. 6 caracteres)</label>
+                            <input type="password" id="usrPassword" class="form-control form-control-sm" minlength="6">
+                        </div>
+                        <div class="col-md-5 pt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="usrActivo" checked>
+                                <label class="form-check-label small fw-semibold" for="usrActivo">Usuario Activo</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-save me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
