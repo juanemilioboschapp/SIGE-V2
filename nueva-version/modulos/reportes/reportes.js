@@ -15,11 +15,18 @@ async function abrirModalReporte(tipoReporte) {
     document.getElementById('tituloModalReporte').textContent = titulos[tipoReporte] || 'Reporte';
     document.getElementById('areaImpresionReporte').innerHTML = '<p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>';
 
-    if (!filtrosBaseReportesCargados) {
-        const filtros = await obtenerFiltrosBaseCalificaciones();
+        if (!filtrosBaseReportesCargados) {
+        const [filtros, todosAnos] = await Promise.all([
+            obtenerFiltrosBaseCalificaciones(),
+            obtenerTodosAnosEscolaresReporte()
+        ]);
+
         const cmbAno = document.getElementById('cmbRepAno');
         cmbAno.innerHTML = '<option value="">Seleccione año...</option>';
-        filtros.anos.forEach(a => cmbAno.innerHTML += `<option value="${a.id_ano}">${a.ano_escolar}</option>`);
+        todosAnos.forEach(a => {
+            const etiqueta = a.activo ? a.ano_escolar : `${a.ano_escolar} (Inactivo)`;
+            cmbAno.innerHTML += `<option value="${a.id_ano}">${etiqueta}</option>`;
+        });
 
         const cmbSec = document.getElementById('cmbRepSeccion');
         cmbSec.innerHTML = '<option value="">Todas las secciones</option>';
@@ -29,6 +36,7 @@ async function abrirModalReporte(tipoReporte) {
         document.getElementById('btnGenerarReporte').addEventListener('click', ejecutarGeneracionReporte);
         filtrosBaseReportesCargados = true;
     }
+
 
     // Reiniciar todos los filtros cada vez que se abre el modal
     document.getElementById('cmbRepAno').value = '';

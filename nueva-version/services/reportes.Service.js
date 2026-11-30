@@ -45,3 +45,18 @@ async function obtenerEncabezadoCentroReporte() {
     return data;
 }
 
+async function obtenerTodosAnosEscolaresReporte() {
+    const { data, error } = await supabaseClient
+        .from('ano_escolar_tabla')
+        .select('id_ano, ano_escolar, activo')
+        .order('ano_escolar', { ascending: false });
+
+    if (error) {
+        console.error('Error al cargar años escolares para reportes:', error);
+        return [];
+    }
+    return data || [];
+}
+
+window.obtenerTodosAnosEscolaresReporte = obtenerTodosAnosEscolaresReporte;
+

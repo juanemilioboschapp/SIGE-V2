@@ -1,3 +1,44 @@
+// Control directo y seguro para los submenús desplegables del menú superior
+document.addEventListener('click', function (e) {
+    const toggle = e.target.closest('.top-navbar .dropdown-toggle');
+
+    if (toggle) {
+        e.preventDefault();
+        e.stopImmediatePropagation(); // Evita doble clic si Bootstrap también lo escucha
+
+        const menu = toggle.nextElementSibling;
+        if (!menu) return;
+
+        const estabaAbierto = menu.classList.contains('show');
+
+        // Cerrar cualquier otro submenú abierto
+        document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+
+        // Abrir el actual si estaba cerrado
+        if (!estabaAbierto) {
+            menu.classList.add('show');
+            toggle.classList.add('show');
+            toggle.setAttribute('aria-expanded', 'true');
+        }
+        return;
+    }
+
+    // Si se hace clic fuera del menú, cerrar los desplegables
+    if (!e.target.closest('.top-navbar .dropdown')) {
+        document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+    }
+}, true); // Fase de captura para interceptar antes que cualquier otro script
+
+
+
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
@@ -32,45 +73,6 @@ async function iniciarAplicacion() {
 
 }
 
-// Colapsa el menu lateral
-function inicializarAcordeonMenu() {
-    const titulos = document.querySelectorAll('.titulo-menu');
-    const grupos = [];
-
-    // 1. Agrupar los <li> de opciones que siguen a cada .titulo-menu
-    titulos.forEach(titulo => {
-        const items = [];
-        let siguiente = titulo.nextElementSibling;
-        while (siguiente && !siguiente.classList.contains('titulo-menu')) {
-            items.push(siguiente);
-            siguiente.classList.add('menu-item-oculto'); // Iniciar colapsado
-            siguiente = siguiente.nextElementSibling;
-        }
-        grupos.push({ titulo, items });
-
-        // 2. Evento clic para expandir/contraer tipo acordeón
-        titulo.addEventListener('click', () => {
-            const estabaAbierto = titulo.classList.contains('abierto');
-
-            // Contraer todos los grupos primero
-            grupos.forEach(g => {
-                g.titulo.classList.remove('abierto');
-                g.items.forEach(li => li.classList.add('menu-item-oculto'));
-            });
-
-            // Si estaba cerrado, expandirlo
-            if (!estabaAbierto) {
-                titulo.classList.add('abierto');
-                items.forEach(li => li.classList.remove('menu-item-oculto'));
-            }
-        });
-    });
-}
-
-// Ejecutar al cargar el DOM
-document.addEventListener('DOMContentLoaded', inicializarAcordeonMenu);
-
-
 // Posicionar el cursor automáticamente en el primer campo visible al abrir cualquier modal
 document.addEventListener('shown.bs.modal', (e) => {
     const primerCampo = e.target.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
@@ -79,44 +81,64 @@ document.addEventListener('shown.bs.modal', (e) => {
     }
 });
 
-
 function configurarMenus() {
+    // 1. Inicializar explícitamente todos los dropdowns del menú superior
+    document.querySelectorAll('.top-navbar .dropdown-toggle').forEach(toggle => {
+        if (window.bootstrap && bootstrap.Dropdown) {
+            bootstrap.Dropdown.getOrCreateInstance(toggle);
+        } else {
+            // Respaldo manual por si bootstrap.bundle.min.js no cargó
+            toggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const menu = this.nextElementSibling;
+                const abierto = menu.classList.contains('show');
+                document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => m.classList.remove('show'));
+                if (!abierto) menu.classList.add('show');
+            });
+        }
+    });
 
-    document
-        .querySelectorAll('[data-modulo]')
-        .forEach(menu => {
+    // Cerrar submenús si se hace clic fuera (para el respaldo manual)
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.top-navbar .dropdown')) {
+            document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => m.classList.remove('show'));
+        }
+    });
 
-            menu.addEventListener(
-                'click',
-                function(e) {
+    // 2. Configurar clics en los módulos
+    document.querySelectorAll('[data-modulo]').forEach(menu => {
+        menu.addEventListener('click', function (e) {
+            e.preventDefault();
 
-                    e.preventDefault();
+            // Limpiar estado activo anterior
+            document.querySelectorAll('[data-modulo], .top-navbar .nav-link').forEach(item => {
+                item.classList.remove('activo');
+            });
 
-                    document
-                        .querySelectorAll('[data-modulo]')
-                        .forEach(item =>
-                            item.classList.remove('activo')
-                        );
+            // Marcar el enlace actual como activo
+            this.classList.add('activo');
 
-                    this.classList.add('activo');
+            // Si está dentro de un dropdown, marcar también el menú padre
+            const dropdownPadre = this.closest('.dropdown');
+            if (dropdownPadre) {
+                const togglePadre = dropdownPadre.querySelector('.dropdown-toggle');
+                if (togglePadre) togglePadre.classList.add('activo');
+            }
 
-                    cargarModulo(
-                        this.dataset.modulo
-                    );
+            // Cerrar el menú colapsable en pantallas móviles/tablets
+            const navbarCollapse = document.getElementById('menuPrincipalNavbar');
+            if (navbarCollapse && navbarCollapse.classList.contains('show') && window.bootstrap) {
+                bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
+            }
 
-                }
-            );
-
+            cargarModulo(this.dataset.modulo);
         });
+    });
 
-    document
-        .getElementById('btnCerrarSesion')
-        .addEventListener(
-            'click',
-            cerrarSesion
-        );
-
+    document.getElementById('btnCerrarSesion').addEventListener('click', cerrarSesion);
 }
+
 
 async function cargarModulo(nombreModulo) {
 
