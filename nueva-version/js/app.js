@@ -149,59 +149,35 @@ document.addEventListener('shown.bs.modal', (e) => {
 });
 
 function configurarMenus() {
-    // 1. Inicializar explícitamente todos los dropdowns del menú superior
-    document.querySelectorAll('.top-navbar .dropdown-toggle').forEach(toggle => {
-        if (window.bootstrap && bootstrap.Dropdown) {
-            bootstrap.Dropdown.getOrCreateInstance(toggle);
-        } else {
-            // Respaldo manual por si bootstrap.bundle.min.js no cargó
-            toggle.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (this.classList.contains('disabled')) return;
-
-                const menu = this.nextElementSibling;
-                const abierto = menu.classList.contains('show');
-                document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => m.classList.remove('show'));
-                if (!abierto) menu.classList.add('show');
-            });
-        }
-    });
-
-    // Cerrar submenús si se hace clic fuera (para el respaldo manual)
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.top-navbar .dropdown')) {
-            document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => m.classList.remove('show'));
-        }
-    });
-
-    // 2. Configurar clics en los módulos
+    // Configurar clics en los módulos
     document.querySelectorAll('[data-modulo]').forEach(menu => {
         menu.addEventListener('click', function (e) {
             e.preventDefault();
 
-            // Bloquear si el menú está desactivado o no tiene permiso
             const moduloSeleccionado = this.dataset.modulo;
             if (this.classList.contains('disabled') || !modulosPermitidosUsuario.includes(moduloSeleccionado)) {
                 return;
             }
 
-            // Limpiar estado activo anterior
             document.querySelectorAll('[data-modulo], .top-navbar .nav-link').forEach(item => {
                 item.classList.remove('activo');
             });
 
-            // Marcar el enlace actual como activo
             this.classList.add('activo');
 
-            // Si está dentro de un dropdown, marcar también el menú padre
             const dropdownPadre = this.closest('.dropdown');
             if (dropdownPadre) {
                 const togglePadre = dropdownPadre.querySelector('.dropdown-toggle');
                 if (togglePadre) togglePadre.classList.add('activo');
             }
 
-            // Cerrar el menú colapsable en pantallas móviles/tablets
+            // Cerrar cualquier submenú abierto al seleccionar una opción
+            document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
+                m.classList.remove('show');
+                m.previousElementSibling?.classList.remove('show');
+                m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+            });
+
             const navbarCollapse = document.getElementById('menuPrincipalNavbar');
             if (navbarCollapse && navbarCollapse.classList.contains('show') && window.bootstrap) {
                 bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
@@ -213,6 +189,7 @@ function configurarMenus() {
 
     document.getElementById('btnCerrarSesion').addEventListener('click', cerrarSesion);
 }
+
 
 async function cargarModulo(nombreModulo) {
 
