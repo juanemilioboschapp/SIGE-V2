@@ -958,6 +958,21 @@ if (nombreModulo === 'usuarios') {
     }
 }
 
+if (nombreModulo === 'roles') {
+    if (!window.rolesCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/roles/roles.js';
+        document.body.appendChild(script);
+        window.rolesCargado = true;
+        script.onload = () => {
+            inicializarRoles();
+        };
+    } else {
+        inicializarRoles();
+    }
+}
+
+
 
 
 
