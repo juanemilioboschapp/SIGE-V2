@@ -60,6 +60,25 @@ async function actualizarUsuarioSistema(idUsuario, datosUsuario) {
     return { data, error };
 }
 
+async function enviarCorreoRestablecimientoClave(email) {
+    const urlRedireccion = `${window.location.origin}/SIGE-V2/nueva-version/restablecer-clave.html`;
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: urlRedireccion
+    });
+    return { error };
+}
+
+async function cambiarClaveDirectaAdmin(email, nuevaPassword) {
+    const { data, error } = await supabaseClient.functions.invoke('cambiar-clave-usuario', {
+        body: { email, nuevaPassword }
+    });
+    return { data, error };
+}
+
+window.enviarCorreoRestablecimientoClave = enviarCorreoRestablecimientoClave;
+window.cambiarClaveDirectaAdmin = cambiarClaveDirectaAdmin;
+
+
 window.obtenerUsuarios = obtenerUsuarios;
 window.obtenerRolesActivos = obtenerRolesActivos;
 window.crearUsuarioSistema = crearUsuarioSistema;

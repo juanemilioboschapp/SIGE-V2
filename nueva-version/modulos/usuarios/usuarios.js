@@ -9,8 +9,10 @@ async function inicializarUsuarios() {
     document.getElementById('frmUsuario').addEventListener('submit', guardarUsuarioForm);
     document.getElementById('txtBuscarUsuario').addEventListener('input', filtrarTablaUsuarios);
 
-    await cargarSelectRolesUsuario();
-    await cargarTablaUsuarios();
+    await Promise.all([
+        cargarTablaUsuarios(),
+        cargarSelectRolesUsuario()
+    ]);
 }
 
 async function cargarSelectRolesUsuario() {
@@ -50,9 +52,12 @@ function renderizarTablaUsuarios(lista) {
                 <td>${u.email}</td>
                 <td>${rolNombre}</td>
                 <td class="text-center">${badgeEstado}</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarUsuario(${u.id_usuario})" title="Editar">
+                <td class="text-center text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editarUsuario(${u.id_usuario})" title="Editar usuario / clave">
                         <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" onclick="solicitarCorreoClave('${u.email}')" title="Enviar enlace de clave por correo">
+                        <i class="bi bi-envelope-paper"></i>
                     </button>
                 </td>
             </tr>
@@ -74,7 +79,8 @@ function abrirModalNuevoUsuario() {
     document.getElementById('idUsuario').value = '';
     document.getElementById('tituloModalUsuario').textContent = 'Nuevo Usuario';
     document.getElementById('usrEmail').disabled = false;
-    document.getElementById('grupoPasswordUsuario').style.display = 'block';
+    document.getElementById('lblPasswordUsuario').textContent = 'Contraseña Inicial * (mín. 6 caracteres)';
+    document.getElementById('usrPassword').placeholder = '';
     document.getElementById('usrPassword').required = true;
     document.getElementById('usrActivo').checked = true;
     modalUsuarioInstancia.show();
@@ -91,12 +97,14 @@ function editarUsuario(idUsuario) {
     document.getElementById('usrPrimerApellido').value = u.primer_apellido;
     document.getElementById('usrSegundoApellido').value = u.segundo_apellido || '';
     document.getElementById('usrEmail').value = u.email;
-    document.getElementById('usrEmail').disabled = true; // El correo de acceso no se cambia aquí
+    document.getElementById('usrEmail').disabled = true;
     document.getElementById('usrIdRol').value = u.id_rol;
     document.getElementById('usrActivo').checked = u.activo;
 
-    // Al editar no pedimos contraseña inicial
-    document.getElementById('grupoPasswordUsuario').style.display = 'none';
+    // Al editar, la contraseña es opcional para cambio directo
+    document.getElementById('usrPassword').value = '';
+    document.getElementById('lblPasswordUsuario').textContent = 'Nueva Contraseña (opcional)';
+    document.getElementById('usrPassword').placeholder = 'Dejar vacío para mantener la actual';
     document.getElementById('usrPassword').required = false;
 
     modalUsuarioInstancia.show();
@@ -106,6 +114,9 @@ async function guardarUsuarioForm(e) {
     e.preventDefault();
 
     const idUsuario = document.getElementById('idUsuario').value;
+    const email = document.getElementById('usrEmail').value.trim().toLowerCase();
+    const password = document.getElementById('usrPassword').value;
+
     const datos = {
         primer_nombre: document.getElementById('usrPrimerNombre').value.trim(),
         segundo_nombre: document.getElementById('usrSegundoNombre').value.trim() || null,
@@ -115,24 +126,55 @@ async function guardarUsuarioForm(e) {
         activo: document.getElementById('usrActivo').checked
     };
 
-    let resultado;
     if (idUsuario) {
-        resultado = await actualizarUsuarioSistema(idUsuario, datos);
+        const resUpdate = await actualizarUsuarioSistema(idUsuario, datos);
+        if (resUpdate.error) {
+            Swal.fire('Error', resUpdate.error.message || 'No se pudo actualizar el usuario.', 'error');
+            return;
+        }
+        // Si el administrador escribió una nueva clave, llamar a la Edge Function
+        if (password && password.length >= 6) {
+            const resClave = await cambiarClaveDirectaAdmin(email, password);
+            if (resClave.error) {
+                Swal.fire('Aviso', 'Datos actualizados, pero no se pudo cambiar la clave directa (verifica la Edge Function en Supabase).', 'warning');
+                modalUsuarioInstancia.hide();
+                await cargarTablaUsuarios();
+                return;
+            }
+        }
     } else {
-        datos.email = document.getElementById('usrEmail').value.trim().toLowerCase();
-        const password = document.getElementById('usrPassword').value;
-        resultado = await crearUsuarioSistema(datos, password);
-    }
-
-    if (resultado.error) {
-        Swal.fire('Error', resultado.error.message || 'No se pudo guardar el usuario.', 'error');
-        return;
+        datos.email = email;
+        const resCrear = await crearUsuarioSistema(datos, password);
+        if (resCrear.error) {
+            Swal.fire('Error', resCrear.error.message || 'No se pudo crear el usuario.', 'error');
+            return;
+        }
     }
 
     modalUsuarioInstancia.hide();
-    Swal.fire('Guardado', 'Usuario guardado correctamente.', 'success');
+    Swal.fire('Guardado', 'Operación realizada correctamente.', 'success');
     await cargarTablaUsuarios();
+}
+
+async function solicitarCorreoClave(email) {
+    const conf = await Swal.fire({
+        title: '¿Enviar enlace de clave?',
+        text: `Se enviará un correo a ${email} para restablecer su contraseña.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, enviar',
+        cancelButtonText: 'Cancelar'
+    });
+    if (!conf.isConfirmed) return;
+
+    const { error } = await enviarCorreoRestablecimientoClave(email);
+    if (error) {
+        Swal.fire('Error', error.message, 'error');
+        return;
+    }
+    Swal.fire('Enviado', `Se envió el enlace de recuperación a ${email}.`, 'success');
 }
 
 window.inicializarUsuarios = inicializarUsuarios;
 window.editarUsuario = editarUsuario;
+window.solicitarCorreoClave = solicitarCorreoClave;

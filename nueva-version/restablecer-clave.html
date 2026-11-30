@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGE V2 - Nueva Contraseña</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/supabase-lib.min.js"></script>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3 fw-bold text-primary">Restablecer Contraseña</h5>
+                        <form id="frmNuevaClave">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Nueva Contraseña (mín. 6 caracteres)</label>
+                                <input type="password" id="nuevaClave" class="form-control form-control-sm" minlength="6" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Confirmar Contraseña</label>
+                                <input type="password" id="confirmarClave" class="form-control form-control-sm" minlength="6" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Guardar Nueva Contraseña</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/sweetalert2.all.min.js"></script>
+    <script src="js/supabase.js"></script>
+    <script>
+        document.getElementById('frmNuevaClave').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const p1 = document.getElementById('nuevaClave').value;
+            const p2 = document.getElementById('confirmarClave').value;
+            if (p1 !== p2) {
+                Swal.fire('Atención', 'Las contraseñas no coinciden.', 'warning');
+                return;
+            }
+            const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+            if (error) {
+                Swal.fire('Error', error.message, 'error');
+                return;
+            }
+            await Swal.fire('Listo', 'Contraseña actualizada. Ya puedes iniciar sesión.', 'success');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>
