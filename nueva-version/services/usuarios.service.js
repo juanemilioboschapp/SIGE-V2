@@ -1,7 +1,7 @@
 async function obtenerUsuarios() {
     const { data, error } = await supabaseClient
         .from('usuarios_tabla')
-        .select('id_usuario, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, id_rol, activo, email, fecha_creacion, roles_tabla(nombre_rol)')
+        .select('id_usuario, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, id_rol, activo, email, roles_tabla(nombre_rol)')
         .order('primer_apellido', { ascending: true });
 
     if (error) {
@@ -10,6 +10,7 @@ async function obtenerUsuarios() {
     }
     return data || [];
 }
+
 
 async function obtenerRolesActivos() {
     const { data, error } = await supabaseClient
