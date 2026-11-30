@@ -1,3 +1,6 @@
+let modulosPermitidosUsuario = [];
+
+
 // Control directo y seguro para los submenús desplegables del menú superior
 document.addEventListener('click', function (e) {
     const toggle = e.target.closest('.top-navbar .dropdown-toggle');
@@ -42,36 +45,100 @@ document.addEventListener('click', function (e) {
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
-
-    const { data } =
-        await supabaseClient.auth.getSession();
-
-    const sesion =
-        data.session;
+    const { data } = await supabaseClient.auth.getSession();
+    const sesion = data.session;
 
     if (!sesion) {
-
-        window.location.href =
-            'login.html';
-
+        window.location.href = 'login.html';
         return;
-
     }
 
-    document.getElementById(
-        'usuario'
-    ).textContent =
-        sesion.user.email;
+    document.getElementById('usuario').textContent = sesion.user.email;
+
+    // 1. Cargar y aplicar permisos del menú según el rol del usuario
+    await aplicarPermisosMenu(sesion.user.email);
 
     configurarMenus();
 
     await cargarCentroSidebar();
 
-    cargarModulo(
-        'dashboard'
-    );
-
+    // 2. Cargar dashboard si tiene permiso, o el primer módulo que sí tenga permitido
+    if (modulosPermitidosUsuario.includes('dashboard')) {
+        cargarModulo('dashboard');
+    } else if (modulosPermitidosUsuario.length > 0) {
+        cargarModulo(modulosPermitidosUsuario[0]);
+    }
 }
+
+async function aplicarPermisosMenu(emailUsuario) {
+    const { data, error } = await supabaseClient
+        .from('usuarios_tabla')
+        .select(`
+            activo,
+            roles_tabla (
+                activo,
+                rol_permisos_tabla (
+                    activo,
+                    permisos_tabla (
+                        modulo,
+                        accion,
+                        activo
+                    )
+                )
+            )
+        `)
+        .eq('email', emailUsuario)
+        .single();
+
+    if (error || !data?.activo || !data?.roles_tabla?.activo) {
+        console.warn('Usuario sin rol activo o sin permisos configurados', error);
+        modulosPermitidosUsuario = [];
+    } else {
+        modulosPermitidosUsuario = data.roles_tabla.rol_permisos_tabla
+            .filter(rp => rp.activo && rp.permisos_tabla?.activo && rp.permisos_tabla?.accion === 'ver')
+            .map(rp => rp.permisos_tabla.modulo);
+    }
+
+    // Desactivar visualmente los enlaces [data-modulo] sin permiso (pero dejarlos visibles)
+    document.querySelectorAll('#menuPrincipalNavbar [data-modulo]').forEach(enlace => {
+        const modulo = enlace.getAttribute('data-modulo');
+
+        if (!modulosPermitidosUsuario.includes(modulo)) {
+            enlace.classList.add('disabled', 'text-muted');
+            enlace.setAttribute('aria-disabled', 'true');
+            enlace.setAttribute('tabindex', '-1');
+            enlace.style.pointerEvents = 'none';
+            enlace.style.opacity = '0.5';
+        } else {
+            enlace.classList.remove('disabled', 'text-muted');
+            enlace.removeAttribute('aria-disabled');
+            enlace.removeAttribute('tabindex');
+            enlace.style.pointerEvents = '';
+            enlace.style.opacity = '';
+        }
+    });
+
+    // Desactivar el menú desplegable padre si TODOS sus hijos quedaron desactivados
+    document.querySelectorAll('#menuPrincipalNavbar .nav-item.dropdown').forEach(dropdown => {
+        const toggle = dropdown.querySelector('.dropdown-toggle');
+        const hijosActivos = Array.from(dropdown.querySelectorAll('.dropdown-item[data-modulo]'))
+            .filter(el => !el.classList.contains('disabled'));
+
+        if (hijosActivos.length === 0 && toggle) {
+            toggle.classList.add('disabled', 'text-muted');
+            toggle.setAttribute('aria-disabled', 'true');
+            toggle.style.pointerEvents = 'none';
+            toggle.style.opacity = '0.5';
+        } else if (toggle) {
+            toggle.classList.remove('disabled', 'text-muted');
+            toggle.removeAttribute('aria-disabled');
+            toggle.style.pointerEvents = '';
+            toggle.style.opacity = '';
+        }
+    });
+}
+
+
 
 // Posicionar el cursor automáticamente en el primer campo visible al abrir cualquier modal
 document.addEventListener('shown.bs.modal', (e) => {
@@ -91,6 +158,8 @@ function configurarMenus() {
             toggle.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+                if (this.classList.contains('disabled')) return;
+
                 const menu = this.nextElementSibling;
                 const abierto = menu.classList.contains('show');
                 document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => m.classList.remove('show'));
@@ -110,6 +179,12 @@ function configurarMenus() {
     document.querySelectorAll('[data-modulo]').forEach(menu => {
         menu.addEventListener('click', function (e) {
             e.preventDefault();
+
+            // Bloquear si el menú está desactivado o no tiene permiso
+            const moduloSeleccionado = this.dataset.modulo;
+            if (this.classList.contains('disabled') || !modulosPermitidosUsuario.includes(moduloSeleccionado)) {
+                return;
+            }
 
             // Limpiar estado activo anterior
             document.querySelectorAll('[data-modulo], .top-navbar .nav-link').forEach(item => {
@@ -132,15 +207,20 @@ function configurarMenus() {
                 bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
             }
 
-            cargarModulo(this.dataset.modulo);
+            cargarModulo(moduloSeleccionado);
         });
     });
 
     document.getElementById('btnCerrarSesion').addEventListener('click', cerrarSesion);
 }
 
-
 async function cargarModulo(nombreModulo) {
+
+    // Seguridad: impedir cargar el módulo si el rol no tiene permiso
+    if (!modulosPermitidosUsuario.includes(nombreModulo)) {
+        Swal.fire('Acceso denegado', 'No tienes permiso para acceder a este módulo.', 'warning');
+        return;
+    }
 
     if (nombreModulo.startsWith('rep-')) {
         const tipoRep = nombreModulo.replace('rep-', '');
