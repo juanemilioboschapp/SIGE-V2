@@ -563,32 +563,17 @@ async function cargarModulo(nombreModulo) {
     }
 
     if (nombreModulo === 'inscripcion') {
-
-        if (!window.inscripcionCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/inscripcion/inscripcion.js';
-
-            document.body.appendChild(script);
-
-            window.inscripcionCargado = true;
-
-            script.onload = () => {
-
-                inicializarInscripcion();
-
-            };
-
-        } else {
-
-            inicializarInscripcion();
-
-        }
-
+    if (!window.inscripcionCargado) {
+        const script = document.createElement('script');
+        script.src = 'modulos/inscripcion/inscripcion.js';
+        script.onload = () => inicializarInscripcion();
+        document.body.appendChild(script);
+        window.inscripcionCargado = true;
+    } else if (typeof inicializarInscripcion === 'function') {
+        inicializarInscripcion();
     }
+}
+
 
 
     if (nombreModulo === 'reinscripcion') {
