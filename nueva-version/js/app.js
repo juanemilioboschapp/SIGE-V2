@@ -1,13 +1,14 @@
 let modulosPermitidosUsuario = [];
 
-
 // Control directo y seguro para los submenús desplegables del menú superior
 document.addEventListener('click', function (e) {
-    const toggle = e.target.closest('.top-navbar .dropdown-toggle');
+    const toggle = e.target.closest('#menuPrincipalNavbar .dropdown-toggle');
 
     if (toggle) {
         e.preventDefault();
-        e.stopImmediatePropagation(); // Evita doble clic si Bootstrap también lo escucha
+        e.stopPropagation();
+
+        if (toggle.classList.contains('disabled')) return;
 
         const menu = toggle.nextElementSibling;
         if (!menu) return;
@@ -15,7 +16,7 @@ document.addEventListener('click', function (e) {
         const estabaAbierto = menu.classList.contains('show');
 
         // Cerrar cualquier otro submenú abierto
-        document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
             m.classList.remove('show');
             m.previousElementSibling?.classList.remove('show');
             m.previousElementSibling?.setAttribute('aria-expanded', 'false');
@@ -31,16 +32,14 @@ document.addEventListener('click', function (e) {
     }
 
     // Si se hace clic fuera del menú, cerrar los desplegables
-    if (!e.target.closest('.top-navbar .dropdown')) {
-        document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
+    if (!e.target.closest('#menuPrincipalNavbar .dropdown')) {
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
             m.classList.remove('show');
             m.previousElementSibling?.classList.remove('show');
             m.previousElementSibling?.setAttribute('aria-expanded', 'false');
         });
     }
-}, true); // Fase de captura para interceptar antes que cualquier otro script
-
-
+});
 
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
