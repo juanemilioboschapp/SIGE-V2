@@ -1,12 +1,21 @@
 let modulosPermitidosUsuario = [];
 
-// Control directo para abrir/cerrar submenús del navbar
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Desactivar el auto-toggle de Bootstrap en el navbar para evitar que choque con nuestro control
+    document.querySelectorAll('#menuPrincipalNavbar [data-bs-toggle="dropdown"]').forEach(el => {
+        el.removeAttribute('data-bs-toggle');
+    });
+
+    iniciarAplicacion();
+});
+
+// 2. Control único para abrir/cerrar submenús del navbar
 document.addEventListener('click', function (e) {
     const toggle = e.target.closest('#menuPrincipalNavbar .dropdown-toggle');
 
     if (toggle) {
         e.preventDefault();
-        e.stopImmediatePropagation();
+        e.stopPropagation();
 
         if (toggle.classList.contains('disabled')) return;
 
@@ -36,7 +45,8 @@ document.addEventListener('click', function (e) {
             m.previousElementSibling?.setAttribute('aria-expanded', 'false');
         });
     }
-}, true);
+});
+
 
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
