@@ -211,10 +211,12 @@ async function cargarModulo(nombreModulo) {
         if (!window.reportesModalCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/reportes/reportes.js';
+            script.onload = () => {
+                if (typeof abrirModalReporte === 'function') abrirModalReporte(tipoRep);
+            };
             document.body.appendChild(script);
             window.reportesModalCargado = true;
-            script.onload = () => abrirModalReporte(tipoRep);
-        } else {
+        } else if (typeof abrirModalReporte === 'function') {
             abrirModalReporte(tipoRep);
         }
         return;
@@ -224,631 +226,329 @@ async function cargarModulo(nombreModulo) {
         ? `modulos/catalogos/${nombreModulo}.html`
         : `modulos/${nombreModulo}/${nombreModulo}.html`;
 
-    const respuesta =
-        await fetch(rutaHtml);
+    const respuesta = await fetch(rutaHtml);
+    const html = await respuesta.text();
 
-    const html =
-        await respuesta.text();
-
-    document.getElementById(
-        'contenidoPrincipal'
-    ).innerHTML = html;
-
+    document.getElementById('contenidoPrincipal').innerHTML = html;
 
     if (nombreModulo === 'modalidades') {
-
         if (!window.modalidadesCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/modalidades/modalidades.js';
-
-            document.body.appendChild(script);
-
-            window.modalidadesCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/modalidades/modalidades.js';
             script.onload = () => {
-
-                cargarModalidades();
-
+                if (typeof cargarModalidades === 'function') cargarModalidades();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.modalidadesCargado = true;
+        } else if (typeof cargarModalidades === 'function') {
             cargarModalidades();
         }
-
     }
 
     if (nombreModulo === 'secciones') {
-
         if (!window.seccionesCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/secciones/secciones.js';
-
-            document.body.appendChild(script);
-
-            window.seccionesCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/secciones/secciones.js';
             script.onload = () => {
-
-                cargarSecciones();
-
+                if (typeof cargarSecciones === 'function') cargarSecciones();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.seccionesCargado = true;
+        } else if (typeof cargarSecciones === 'function') {
             cargarSecciones();
-
         }
-
     }
 
     if (nombreModulo === 'grados') {
-
         if (!window.gradosCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/grados/grados.js';
-
-            document.body.appendChild(script);
-
-            window.gradosCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/grados/grados.js';
             script.onload = () => {
-
-                cargarGrados();
-
+                if (typeof cargarGrados === 'function') cargarGrados();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.gradosCargado = true;
+        } else if (typeof cargarGrados === 'function') {
             cargarGrados();
-
         }
-
     }
 
-    if (nombreModulo === 'anos-escolares') {
-
+        if (nombreModulo === 'anos-escolares') {
         if (!window.anosEscolaresCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/anos-escolares/anos-escolares.js';
-
-            document.body.appendChild(script);
-
-            window.anosEscolaresCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/anos-escolares/anos-escolares.js';
             script.onload = () => {
-
-                cargarAnosEscolares();
-
+                if (typeof cargarAnosEscolares === 'function') cargarAnosEscolares();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.anosEscolaresCargado = true;
+        } else if (typeof cargarAnosEscolares === 'function') {
             cargarAnosEscolares();
-
         }
-
     }
 
     if (nombreModulo === 'componentes-curriculares') {
-
         if (!window.componentesCurricularesCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/componentes-curriculares/componentes-curriculares.js';
-
-            document.body.appendChild(script);
-
-            window.componentesCurricularesCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/componentes-curriculares/componentes-curriculares.js';
             script.onload = () => {
-
-                inicializarComponentesCurriculares();
-
+                if (typeof inicializarComponentesCurriculares === 'function') inicializarComponentesCurriculares();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.componentesCurricularesCargado = true;
+        } else if (typeof inicializarComponentesCurriculares === 'function') {
             inicializarComponentesCurriculares();
-
         }
-
     }
 
     if (nombreModulo === 'titulos') {
-
         if (!window.titulosCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/titulos/titulos.js';
-
-            document.body.appendChild(script);
-
-            window.titulosCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/titulos/titulos.js';
             script.onload = () => {
-
-                inicializarTitulos();
-
+                if (typeof inicializarTitulos === 'function') inicializarTitulos();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.titulosCargado = true;
+        } else if (typeof inicializarTitulos === 'function') {
             inicializarTitulos();
-
         }
-
     }
 
     if (nombreModulo === 'tipos-ordenanza') {
-
         if (!window.tiposOrdenanzaCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/tipos-ordenanza/tipos-ordenanza.js';
-
-            document.body.appendChild(script);
-
-            window.tiposOrdenanzaCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/tipos-ordenanza/tipos-ordenanza.js';
             script.onload = () => {
-
-                inicializarTiposOrdenanza();
-
+                if (typeof inicializarTiposOrdenanza === 'function') inicializarTiposOrdenanza();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.tiposOrdenanzaCargado = true;
+        } else if (typeof inicializarTiposOrdenanza === 'function') {
             inicializarTiposOrdenanza();
-
         }
-
     }
 
-    if (nombreModulo === 'ordenanzas') {
-
+        if (nombreModulo === 'ordenanzas') {
         if (!window.ordenanzasCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/ordenanzas/ordenanzas.js';
-
-            document.body.appendChild(script);
-
-            window.ordenanzasCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/ordenanzas/ordenanzas.js';
             script.onload = () => {
-
-                inicializarOrdenanzas();
-
+                if (typeof inicializarOrdenanzas === 'function') inicializarOrdenanzas();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.ordenanzasCargado = true;
+        } else if (typeof inicializarOrdenanzas === 'function') {
             inicializarOrdenanzas();
-
         }
-
     }
 
     if (nombreModulo === 'detalle-ordenanza-curricular') {
-
-        if (
-            !window.detalleOrdenanzaCurricularCargado
-        ) {
-
-            const script =
-                document.createElement(
-                    'script'
-                );
-
-            script.src =
-                'modulos/detalle-ordenanza-curricular/detalle-ordenanza-curricular.js';
-
-            document.body.appendChild(
-                script
-            );
-
-            window.detalleOrdenanzaCurricularCargado =
-                true;
-
+        if (!window.detalleOrdenanzaCurricularCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/detalle-ordenanza-curricular/detalle-ordenanza-curricular.js';
             script.onload = () => {
-
-                inicializarDetalleOrdenanzaCurricular();
-
+                if (typeof inicializarDetalleOrdenanzaCurricular === 'function') inicializarDetalleOrdenanzaCurricular();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.detalleOrdenanzaCurricularCargado = true;
+        } else if (typeof inicializarDetalleOrdenanzaCurricular === 'function') {
             inicializarDetalleOrdenanzaCurricular();
-
         }
-
     }
 
     if (nombreModulo === 'estructura-curricular') {
-
-        if (
-            !window.estructuraCurricularCargado
-        ) {
-
-            const script =
-                document.createElement(
-                    'script'
-                );
-
-            script.src =
-                'modulos/estructura-curricular/estructura-curricular.js';
-
-            document.body.appendChild(
-                script
-            );
-
-            window.estructuraCurricularCargado =
-                true;
-
+        if (!window.estructuraCurricularCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/estructura-curricular/estructura-curricular.js';
             script.onload = () => {
-
-                inicializarEstructuraCurricular();
-
+                if (typeof inicializarEstructuraCurricular === 'function') inicializarEstructuraCurricular();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.estructuraCurricularCargado = true;
+        } else if (typeof inicializarEstructuraCurricular === 'function') {
             inicializarEstructuraCurricular();
-
         }
-
     }
 
-    if (
-    nombreModulo === 'datos-centro') {
-
+    if (nombreModulo === 'datos-centro') {
         if (!window.datosCentroCargado) {
-
-            const script =
-                document.createElement(
-                    'script'
-                );
-
-            script.src =
-                'modulos/datos-centro/datos-centro.js';
-
-            document.body.appendChild(
-                script
-            );
-
-            window.datosCentroCargado =
-                true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/datos-centro/datos-centro.js';
             script.onload = () => {
-
-                inicializarDatosCentro();
-
+                if (typeof inicializarDatosCentro === 'function') inicializarDatosCentro();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.datosCentroCargado = true;
+        } else if (typeof inicializarDatosCentro === 'function') {
             inicializarDatosCentro();
-
         }
-
     }
 
-    if (nombreModulo === 'inscripcion') {
-    if (!window.inscripcionCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/inscripcion/inscripcion.js';
-        script.onload = () => inicializarInscripcion();
-        document.body.appendChild(script);
-        window.inscripcionCargado = true;
-    } else if (typeof inicializarInscripcion === 'function') {
-        inicializarInscripcion();
+        if (nombreModulo === 'inscripcion') {
+        if (!window.inscripcionCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/inscripcion/inscripcion.js';
+            script.onload = () => {
+                if (typeof inicializarInscripcion === 'function') inicializarInscripcion();
+            };
+            document.body.appendChild(script);
+            window.inscripcionCargado = true;
+        } else if (typeof inicializarInscripcion === 'function') {
+            inicializarInscripcion();
+        }
     }
-}
-
-
 
     if (nombreModulo === 'reinscripcion') {
         if (!window.reinscripcionCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/reinscripcion/reinscripcion.js';
+            script.onload = () => {
+                if (typeof inicializarReinscripcion === 'function') inicializarReinscripcion();
+            };
             document.body.appendChild(script);
             window.reinscripcionCargado = true;
-            script.onload = () => {
-                inicializarReinscripcion();
-            };
-        } else {
+        } else if (typeof inicializarReinscripcion === 'function') {
             inicializarReinscripcion();
         }
     }
 
     if (nombreModulo === 'modificar-inscripcion') {
-
         if (!window.modificarInscripcionCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/modificar-inscripcion/modificar-inscripcion.js';
-
-            document.body.appendChild(script);
-
-            window.modificarInscripcionCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/modificar-inscripcion/modificar-inscripcion.js';
             script.onload = () => {
-
-                inicializarModificarInscripcion();
-
+                if (typeof inicializarModificarInscripcion === 'function') inicializarModificarInscripcion();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.modificarInscripcionCargado = true;
+        } else if (typeof inicializarModificarInscripcion === 'function') {
             inicializarModificarInscripcion();
-
         }
-
     }
 
     if (nombreModulo === 'orden-listado') {
-
         if (!window.ordenListadoCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/orden-listado/orden-listado.js';
-
-            document.body.appendChild(script);
-
-            window.ordenListadoCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/orden-listado/orden-listado.js';
             script.onload = () => {
-
-                inicializarOrdenListado();
-
+                if (typeof inicializarOrdenListado === 'function') inicializarOrdenListado();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.ordenListadoCargado = true;
+        } else if (typeof inicializarOrdenListado === 'function') {
             inicializarOrdenListado();
-
         }
-
     }
 
     if (nombreModulo === 'condicion-final') {
-
-    if (!window.condicionFinalCargado) {
-
-        const script =
-            document.createElement('script');
-
-        script.src =
-            'modulos/condicion-final/condicion-final.js';
-
-        document.body.appendChild(script);
-
-        window.condicionFinalCargado = true;
-
-        script.onload = () => {
-
+        if (!window.condicionFinalCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/condicion-final/condicion-final.js';
+            script.onload = () => {
+                if (typeof inicializarCondicionFinal === 'function') inicializarCondicionFinal();
+            };
+            document.body.appendChild(script);
+            window.condicionFinalCargado = true;
+        } else if (typeof inicializarCondicionFinal === 'function') {
             inicializarCondicionFinal();
-
-        };
-
-    } else {
-
-        inicializarCondicionFinal();
-
-    }
-
+        }
     }
 
     if (nombreModulo === 'actualizar-estudiante') {
-
         if (!window.actualizarEstudianteCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/actualizar-estudiante/actualizar-estudiante.js';
-
-            document.body.appendChild(script);
-
-            window.actualizarEstudianteCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/actualizar-estudiante/actualizar-estudiante.js';
             script.onload = () => {
-
-                inicializarActualizarEstudiante();
-
+                if (typeof inicializarActualizarEstudiante === 'function') inicializarActualizarEstudiante();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.actualizarEstudianteCargado = true;
+        } else if (typeof inicializarActualizarEstudiante === 'function') {
             inicializarActualizarEstudiante();
-
         }
-
     }
 
-    if (nombreModulo === 'cat-ubicacion') {
-
+        if (nombreModulo === 'cat-ubicacion') {
         if (!window.catUbicacionCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/catalogos/cat-ubicacion.js';
-
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-ubicacion.js';
             script.onload = () => {
-                inicializarCatUbicacion();
+                if (typeof inicializarCatUbicacion === 'function') inicializarCatUbicacion();
             };
-
             document.body.appendChild(script);
             window.catUbicacionCargado = true;
-
-        } else {
-
+        } else if (typeof inicializarCatUbicacion === 'function') {
             inicializarCatUbicacion();
-
         }
-
     }
 
     if (nombreModulo === 'cat-oficialias') {
-
         if (!window.catOficialiasCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/catalogos/cat-oficialias.js';
-
-            document.body.appendChild(script);
-
-            window.catOficialiasCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-oficialias.js';
             script.onload = () => {
-
-                inicializarCatOficialias();
-
+                if (typeof inicializarCatOficialias === 'function') inicializarCatOficialias();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.catOficialiasCargado = true;
+        } else if (typeof inicializarCatOficialias === 'function') {
             inicializarCatOficialias();
-
         }
-
     }
 
     if (nombreModulo === 'cat-laboral') {
-
         if (!window.catLaboralCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/catalogos/cat-laboral.js';
-
-            document.body.appendChild(script);
-
-            window.catLaboralCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-laboral.js';
             script.onload = () => {
-
-                inicializarCatLaboral();
-
+                if (typeof inicializarCatLaboral === 'function') inicializarCatLaboral();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.catLaboralCargado = true;
+        } else if (typeof inicializarCatLaboral === 'function') {
             inicializarCatLaboral();
-
         }
-
     }
 
     if (nombreModulo === 'cat-academico-salud') {
-
         if (!window.catAcademicoSaludCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/catalogos/cat-academico-salud.js';
-
-            document.body.appendChild(script);
-
-            window.catAcademicoSaludCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-academico-salud.js';
             script.onload = () => {
-
-                inicializarCatAcademicoSalud();
-
+                if (typeof inicializarCatAcademicoSalud === 'function') inicializarCatAcademicoSalud();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.catAcademicoSaludCargado = true;
+        } else if (typeof inicializarCatAcademicoSalud === 'function') {
             inicializarCatAcademicoSalud();
-
         }
-
     }
 
     if (nombreModulo === 'personal') {
-
         if (!window.personalCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/personal/personal.js';
-
-            document.body.appendChild(script);
-
-            window.personalCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/personal/personal.js';
             script.onload = () => {
-
-                inicializarPersonal();
-
+                if (typeof inicializarPersonal === 'function') inicializarPersonal();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.personalCargado = true;
+        } else if (typeof inicializarPersonal === 'function') {
             inicializarPersonal();
-
         }
-
     }
 
-    if (nombreModulo === 'cat-centros-educativos') {
+        if (nombreModulo === 'cat-centros-educativos') {
         if (!window.centrosEducativosCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/catalogos/cat-centros-educativos.js';
+            script.onload = () => {
+                if (typeof inicializarCentrosEducativos === 'function') inicializarCentrosEducativos();
+            };
             document.body.appendChild(script);
             window.centrosEducativosCargado = true;
-            script.onload = () => {
-                inicializarCentrosEducativos();
-            };
-        } else {
+        } else if (typeof inicializarCentrosEducativos === 'function') {
             inicializarCentrosEducativos();
         }
     }
@@ -857,68 +557,54 @@ async function cargarModulo(nombreModulo) {
         if (!window.catRegionalesCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/catalogos/cat-regionales.js';
+            script.onload = () => {
+                if (typeof inicializarCatRegionales === 'function') inicializarCatRegionales();
+            };
             document.body.appendChild(script);
             window.catRegionalesCargado = true;
-            script.onload = () => {
-                inicializarCatRegionales();
-            };
-        } else {
+        } else if (typeof inicializarCatRegionales === 'function') {
             inicializarCatRegionales();
         }
     }
 
     if (nombreModulo === 'asignacion-docentes') {
-
         if (!window.asignacionDocentesCargado) {
-
-            const script =
-                document.createElement('script');
-
-            script.src =
-                'modulos/asignacion-docentes/asignacion-docentes.js';
-
-            document.body.appendChild(script);
-
-            window.asignacionDocentesCargado = true;
-
+            const script = document.createElement('script');
+            script.src = 'modulos/asignacion-docentes/asignacion-docentes.js';
             script.onload = () => {
-
-                inicializarAsignacionDocentes();
-
+                if (typeof inicializarAsignacionDocentes === 'function') inicializarAsignacionDocentes();
             };
-
-        } else {
-
+            document.body.appendChild(script);
+            window.asignacionDocentesCargado = true;
+        } else if (typeof inicializarAsignacionDocentes === 'function') {
             inicializarAsignacionDocentes();
-
         }
-
     }
 
     if (nombreModulo === 'calificaciones') {
-    if (!window.calificacionesCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/calificaciones/calificaciones.js';
-        document.body.appendChild(script);
-        window.calificacionesCargado = true;
-        script.onload = () => {
+        if (!window.calificacionesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/calificaciones/calificaciones.js';
+            script.onload = () => {
+                if (typeof inicializarCalificaciones === 'function') inicializarCalificaciones();
+            };
+            document.body.appendChild(script);
+            window.calificacionesCargado = true;
+        } else if (typeof inicializarCalificaciones === 'function') {
             inicializarCalificaciones();
-        };
-    } else {
-        inicializarCalificaciones();
-    }
+        }
     }
 
     if (nombreModulo === 'ordenanzas-evaluacion') {
         if (!window.ordenanzasEvaluacionCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/ordenanzas-evaluacion/ordenanzas-evaluacion.js';
+            script.onload = () => {
+                if (typeof inicializarOrdenanzasEvaluacion === 'function') inicializarOrdenanzasEvaluacion();
+            };
             document.body.appendChild(script);
             window.ordenanzasEvaluacionCargado = true;
-            script.onload = () => {
-                inicializarOrdenanzasEvaluacion();
-            };
-        } else {
+        } else if (typeof inicializarOrdenanzasEvaluacion === 'function') {
             inicializarOrdenanzasEvaluacion();
         }
     }
@@ -927,12 +613,12 @@ async function cargarModulo(nombreModulo) {
         if (!window.configEvaluacionCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/config-evaluacion/config-evaluacion.js';
+            script.onload = () => {
+                if (typeof inicializarConfigEvaluacion === 'function') inicializarConfigEvaluacion();
+            };
             document.body.appendChild(script);
             window.configEvaluacionCargado = true;
-            script.onload = () => {
-                inicializarConfigEvaluacion();
-            };
-        } else {
+        } else if (typeof inicializarConfigEvaluacion === 'function') {
             inicializarConfigEvaluacion();
         }
     }
@@ -941,95 +627,71 @@ async function cargarModulo(nombreModulo) {
         if (!window.calendarioEvaluacionesCargado) {
             const script = document.createElement('script');
             script.src = 'modulos/calendario-evaluaciones/calendario-evaluaciones.js';
+            script.onload = () => {
+                if (typeof inicializarCalendarioEvaluaciones === 'function') inicializarCalendarioEvaluaciones();
+            };
             document.body.appendChild(script);
             window.calendarioEvaluacionesCargado = true;
-            script.onload = () => {
-                inicializarCalendarioEvaluaciones();
-            };
-        } else {
+        } else if (typeof inicializarCalendarioEvaluaciones === 'function') {
             inicializarCalendarioEvaluaciones();
+        }
     }
-}
 
-if (nombreModulo === 'calificaciones-pendientes') {
-    if (!window.calificacionesPendientesCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/calificaciones-pendientes/calificaciones-pendientes.js';
-        document.body.appendChild(script);
-        window.calificacionesPendientesCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'calificaciones-pendientes') {
+        if (!window.calificacionesPendientesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/calificaciones-pendientes/calificaciones-pendientes.js';
+            script.onload = () => {
+                if (typeof inicializarCalificacionesPendientes === 'function') inicializarCalificacionesPendientes();
+            };
+            document.body.appendChild(script);
+            window.calificacionesPendientesCargado = true;
+        } else if (typeof inicializarCalificacionesPendientes === 'function') {
             inicializarCalificacionesPendientes();
-        };
-    } else {
-        inicializarCalificacionesPendientes();
+        }
     }
-}
 
-if (nombreModulo === 'traslados') {
-    if (!window.trasladosCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/traslados/traslados.js';
-        document.body.appendChild(script);
-        window.trasladosCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'traslados') {
+        if (!window.trasladosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/traslados/traslados.js';
+            script.onload = () => {
+                if (typeof inicializarTraslados === 'function') inicializarTraslados();
+            };
+            document.body.appendChild(script);
+            window.trasladosCargado = true;
+        } else if (typeof inicializarTraslados === 'function') {
             inicializarTraslados();
-        };
-    } else {
-        inicializarTraslados();
+        }
     }
-}
 
-if (nombreModulo.startsWith('rep-')) {
-    const tipoRep = nombreModulo.replace('rep-', '');
-    if (!window.reportesModalCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/reportes/reportes.js';
-        document.body.appendChild(script);
-        window.reportesModalCargado = true;
-        script.onload = () => abrirModalReporte(tipoRep);
-    } else {
-        abrirModalReporte(tipoRep);
-    }
-    return; // Importante: no reemplaza la pantalla principal activa
-}
-
-if (nombreModulo === 'usuarios') {
-    if (!window.usuariosCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/usuarios/usuarios.js';
-        document.body.appendChild(script);
-        window.usuariosCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'usuarios') {
+        if (!window.usuariosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/usuarios/usuarios.js';
+            script.onload = () => {
+                if (typeof inicializarUsuarios === 'function') inicializarUsuarios();
+            };
+            document.body.appendChild(script);
+            window.usuariosCargado = true;
+        } else if (typeof inicializarUsuarios === 'function') {
             inicializarUsuarios();
-        };
-    } else {
-        inicializarUsuarios();
+        }
     }
-}
 
-if (nombreModulo === 'roles') {
-    if (!window.rolesCargado) {
-        const script = document.createElement('script');
-        script.src = 'modulos/roles/roles.js';
-        document.body.appendChild(script);
-        window.rolesCargado = true;
-        script.onload = () => {
+    if (nombreModulo === 'roles') {
+        if (!window.rolesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/roles/roles.js';
+            script.onload = () => {
+                if (typeof inicializarRoles === 'function') inicializarRoles();
+            };
+            document.body.appendChild(script);
+            window.rolesCargado = true;
+        } else if (typeof inicializarRoles === 'function') {
             inicializarRoles();
-        };
-    } else {
-        inicializarRoles();
+        }
     }
-}
-
-
-
-
-
-
-
-
-
-
 }
 
 async function cerrarSesion() {
