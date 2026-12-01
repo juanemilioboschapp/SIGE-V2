@@ -43,6 +43,31 @@ document.addEventListener('click', function (e) {
 
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
+async function iniciarAplicacion() {
+    const { data } = await supabaseClient.auth.getSession();
+    const sesion = data.session;
+
+    if (!sesion) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    document.getElementById('usuario').textContent = sesion.user.email;
+
+    // 1. Cargar y aplicar permisos del menú según el rol del usuario
+    await aplicarPermisosMenu(sesion.user.email);
+
+    configurarMenus();
+
+    await cargarCentroSidebar();
+
+    // 2. Cargar dashboard si tiene permiso, o el primer módulo que sí tenga permitido
+    if (modulosPermitidosUsuario.includes('dashboard')) {
+        cargarModulo('dashboard');
+    } else if (modulosPermitidosUsuario.length > 0) {
+        cargarModulo(modulosPermitidosUsuario[0]);
+    }
+}
 
 async function aplicarPermisosMenu(emailUsuario) {
     const { data, error } = await supabaseClient
