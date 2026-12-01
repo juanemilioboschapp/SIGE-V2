@@ -1,5 +1,43 @@
 let modulosPermitidosUsuario = [];
 
+// Control directo para abrir/cerrar submenús del navbar
+document.addEventListener('click', function (e) {
+    const toggle = e.target.closest('#menuPrincipalNavbar .dropdown-toggle');
+
+    if (toggle) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (toggle.classList.contains('disabled')) return;
+
+        const menu = toggle.nextElementSibling;
+        if (!menu) return;
+
+        const estabaAbierto = menu.classList.contains('show');
+
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+
+        if (!estabaAbierto) {
+            menu.classList.add('show');
+            toggle.classList.add('show');
+            toggle.setAttribute('aria-expanded', 'true');
+        }
+        return;
+    }
+
+    if (!e.target.closest('#menuPrincipalNavbar .dropdown')) {
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+    }
+}, true);
+
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
