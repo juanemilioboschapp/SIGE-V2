@@ -692,6 +692,22 @@ async function cargarModulo(nombreModulo) {
             inicializarRoles();
         }
     }
+
+    if (nombreModulo === 'permisos') {
+        if (!window.permisosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/permisos/permisos.js';
+            script.onload = () => {
+                if (typeof inicializarPermisos === 'function') inicializarPermisos();
+            };
+            document.body.appendChild(script);
+            window.permisosCargado = true;
+        } else if (typeof inicializarPermisos === 'function') {
+            inicializarPermisos();
+        }
+    }
+
+
 }
 
 async function cerrarSesion() {
