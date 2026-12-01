@@ -155,7 +155,7 @@ function recalcularFilaSemestral(tr) {
     const cex = (pct30_pcp !== null && pct70_cpex !== null) ? pct30_pcp + pct70_cpex : null;
 
     let sit = '';
-    if (cfs !== null) sit = cfs >= min ? 'Promovido' : (cc !== null ? (cc >= min ? 'Promovido' : (cex !== null ? (cex >= min ? 'Promovido' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
+    if (cfs !== null) sit = cfs >= min ? 'Aprobada' : (cc !== null ? (cc >= min ? 'Aprobada' : (cex !== null ? (cex >= min ? 'Aprobada' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
 
     set('pcp', pcp); set('pct70_pcp', pct70_pcp); set('pct30_cpfs', pct30_cpfs); set('cfs', cfs, cfs !== null && cfs < min);
     set('pct50_pcp', pct50_pcp); set('pct50_cpc', pct50_cpc); set('cc', cc, cc !== null && cc < min);
@@ -189,7 +189,7 @@ function recalcularFilaPeriodos(tr) {
     const cex = (pct30_cf !== null && pct70_cpex !== null) ? pct30_cf + pct70_cpex : null;
 
     let sit = '';
-    if (cf !== null) sit = cf >= min ? 'Promovido' : (cc !== null ? (cc >= min ? 'Promovido' : (cex !== null ? (cex >= min ? 'Promovido' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
+    if (cf !== null) sit = cf >= min ? 'Aprobada' : (cc !== null ? (cc >= min ? 'Aprobada' : (cex !== null ? (cex >= min ? 'Aprobada' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
 
     set('cf', cf, cf !== null && cf < min);
     set('pct50_cf', pct50_cf); set('pct50_cpc', pct50_cpc); set('cc', cc, cc !== null && cc < min);
@@ -284,10 +284,12 @@ async function cargarMatrizCalificaciones() {
                         <td class="fw-bold" data-calc="cf"></td>
                         <td data-calc="pct50_cf"></td>${inpHtml('CPC')}<td data-calc="pct50_cpc"></td><td class="fw-bold" data-calc="cc"></td>
                         <td data-calc="pct30_cf"></td>${inpHtml('CPEX')}<td data-calc="pct70_cpex"></td><td class="fw-bold" data-calc="cex"></td>
+                        ${inpHtml('CPES')}<td class="fw-bold" data-calc="ces"></td>
                         <td class="fw-bold" data-calc="situacion_final"></td>
                     </tr>`;
                 recalcularFilaCompetencias(tbody.lastElementChild);
             }
+
         });
 
         tbody.querySelectorAll('.inp-nota').forEach(inp => {
@@ -366,6 +368,9 @@ function recalcularFilaCompetencias(tr) {
     const reqComp = cf !== null && cf < min;
     toggleLock('CPC', reqComp);
     const cpc = reqComp ? val('CPC') : null;
+    if (!reqComp && tr.querySelector('[data-codigo="CPC"]')?.value !== '') {
+        tr.querySelector('[data-codigo="CPC"]').value = '';
+    }
     const pct50_cf = reqComp ? Math.round(cf * 0.5) : null;
     const pct50_cpc = (reqComp && cpc !== null) ? Math.round(cpc * 0.5) : null;
     const cc = (pct50_cf !== null && pct50_cpc !== null) ? pct50_cf + pct50_cpc : null;
@@ -373,21 +378,68 @@ function recalcularFilaCompetencias(tr) {
     const reqExt = reqComp && cc !== null && cc < min;
     toggleLock('CPEX', reqExt);
     const cpex = reqExt ? val('CPEX') : null;
+    if (!reqExt && tr.querySelector('[data-codigo="CPEX"]')?.value !== '') {
+        tr.querySelector('[data-codigo="CPEX"]').value = '';
+    }
     const pct30_cf = reqExt ? Math.round(cf * 0.3) : null;
     const pct70_cpex = (reqExt && cpex !== null) ? Math.round(cpex * 0.7) : null;
     const cex = (pct30_cf !== null && pct70_cpex !== null) ? pct30_cf + pct70_cpex : null;
+    // Evaluación Especial: examen vale (100 - CF) y CES = CF + CPES
+    const reqEsp = reqExt && cex !== null && cex < min;
+    const inpCpes = tr.querySelector('[data-codigo="CPES"]');
+    toggleLock('CPES', reqEsp);
+
+    let cpes = null;
+    let ces = null;
+
+    if (reqEsp && cf !== null) {
+        const maxCpes = Math.max(0, 100 - cf);
+        if (inpCpes) {
+            inpCpes.max = maxCpes;
+            inpCpes.title = `Valor máximo de la prueba especial: ${maxCpes} pts (100 - ${cf})`;
+        }
+
+        if (inpCpes && inpCpes.value !== '') {
+            const vCpes = Number(inpCpes.value);
+            if (isNaN(vCpes) || vCpes < 0 || vCpes > maxCpes) {
+                mensajeAdvertencia(`Para una CF de ${cf}, la prueba especial (CPES) no puede ser mayor a ${maxCpes} puntos.`);
+                inpCpes.value = '';
+                cpes = null;
+                ces = null;
+            } else {
+                cpes = vCpes;
+                ces = cf + cpes;
+            }
+        }
+    } else if (inpCpes) {
+        inpCpes.removeAttribute('max');
+        inpCpes.title = '';
+        if (inpCpes.value !== '') inpCpes.value = '';
+    }
 
     let sit = '';
-    if (cf !== null) sit = cf >= min ? 'Promovido' : (cc !== null ? (cc >= min ? 'Promovido' : (cex !== null ? (cex >= min ? 'Promovido' : 'Pendiente') : 'Extraordinario')) : 'Completivo');
+    if (cf !== null) {
+        if (cf >= min) sit = 'Aprobada';
+        else if (cc === null) sit = 'Completivo';
+        else if (cc >= min) sit = 'Aprobada';
+        else if (cex === null) sit = 'Extraordinario';
+        else if (cex >= min) sit = 'Aprobada';
+        else if (ces === null) sit = 'Especial';
+        else sit = ces >= min ? 'Aprobada' : 'Reprobada';
+    }
 
     set('cf', cf, cf !== null && cf < min);
     set('pct50_cf', pct50_cf); set('pct50_cpc', pct50_cpc); set('cc', cc, cc !== null && cc < min);
     set('pct30_cf', pct30_cf); set('pct70_cpex', pct70_cpex); set('cex', cex, cex !== null && cex < min);
-    set('situacion_final', sit, sit === 'Pendiente');
+    set('ces', ces, ces !== null && ces < min);
+    set('situacion_final', sit, sit === 'Reprobada');
 
     tr._resumen = { situacion_final: sit || null };
-    tr._valores = { ...valoresGuardar, CF: cf, CPC: cpc, CC: cc, CPEX: cpex, CEX: cex };
+    tr._valores = { ...valoresGuardar, CF: cf, CPC: cpc, CC: cc, CPEX: cpex, CEX: cex, CPES: cpes, CES: ces };
 }
+
+
+
 
 async function guardarCalificacionesMatriz() {
     const btn = document.getElementById('btnGuardarCalificaciones');

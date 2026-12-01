@@ -142,7 +142,7 @@ function armarCabeceraReporteHtml(centro, titulo, ano, oferta, seccion) {
                         ${lineaContacto ? `<div style="font-size: 0.74rem; color: #64748b;">${lineaContacto}</div>` : ''}
                     </td>
                     <td style="width: 95px; text-align: right; vertical-align: middle; border: none !important; padding: 0 !important;">
-                        ${logoMinerd ? `<img src="${logoMinerd}" alt="Logo MINERD" width="75" height="70" style="width: 75px; height: 70px; object-fit: contain;">` : ''}
+                        ${logoMinerd ? `<img src="${logoMinerd}" alt="Logo MINERD" width="105" height="70" style="width: 105px; height: 70px; object-fit: contain;">` : ''}
                     </td>
                 </tr>
             </table>
@@ -250,79 +250,100 @@ function renderEstadisticaSexoHtml(datos) {
     </table>`;
 }
 
-function renderEstadisticaNacionalidadHtml(datos) {
-    // 1. Obtener lista única de nacionalidades presentes en los datos
-    const nacionalidades = Array.from(new Set(
-        datos.map(d => d.estudiantes_tabla?.nacionalidad_tabla?.nacionalidad || 'Sin especificar')
-    )).sort();
 
-    // 2. Agrupar por Grado / Oferta / Sección
-    const grupos = new Map();
+
+
+function validarContenidoReporteListo() {
+    const area = document.getElementById('areaImpresionReporte');
+    if (!area.querySelector('table')) {
+        mensajeAdvertencia('Primero seleccione los filtros y pulse "Generar" para cargar el reporte.');
+        return false;
+    }
+    return true;
+}
+
+function renderEstadisticaNacionalidadHtml(datos) {
+    // 1. Agrupar por Grado / Título / Sección
+    const cursos = new Map();
+
     datos.forEach(item => {
-        const clave = `${item.grados_tabla?.grado || ''} - ${item.titulo_tabla?.titulo || ''} (Sec. ${item.secciones_tabla?.seccion || ''})`;
-        if (!grupos.has(clave)) {
-            const base = { totalF: 0, totalM: 0, porNac: {} };
-            nacionalidades.forEach(n => base.porNac[n] = { f: 0, m: 0 });
-            grupos.set(clave, base);
+        const grado = item.grados_tabla?.grado || '';
+        const titulo = item.titulo_tabla?.titulo || item.modalidades_tabla?.modalidad || '';
+        const seccion = item.secciones_tabla?.seccion || '';
+        const claveCurso = `${grado} - ${titulo} - Sección ${seccion}`;
+
+        if (!cursos.has(claveCurso)) {
+            cursos.set(claveCurso, {
+                nacionalidades: new Map(),
+                subTotalF: 0,
+                subTotalM: 0
+            });
         }
-        const g = grupos.get(clave);
+
+        const cursoObj = cursos.get(claveCurso);
         const nac = item.estudiantes_tabla?.nacionalidad_tabla?.nacionalidad || 'Sin especificar';
         const sexo = (item.estudiantes_tabla?.sexo || '').trim().toUpperCase();
 
-        if (sexo === 'F') { g.porNac[nac].f++; g.totalF++; }
-        else if (sexo === 'M') { g.porNac[nac].m++; g.totalM++; }
+        if (!cursoObj.nacionalidades.has(nac)) {
+            cursoObj.nacionalidades.set(nac, { f: 0, m: 0 });
+        }
+
+        const conteoNac = cursoObj.nacionalidades.get(nac);
+        if (sexo === 'F') {
+            conteoNac.f++;
+            cursoObj.subTotalF++;
+        } else if (sexo === 'M') {
+            conteoNac.m++;
+            cursoObj.subTotalM++;
+        }
     });
 
-    // 3. Construir encabezados dinámicos por nacionalidad
-    const thNac = nacionalidades.map(n => `<th colspan="2">${n}</th>`).join('');
-    const thSub = nacionalidades.map(() => `<th>F</th><th>M</th>`).join('');
+    let granTotalF = 0;
+    let granTotalM = 0;
+    let cuerpoHtml = '';
 
-    const totalesNac = {};
-    nacionalidades.forEach(n => totalesNac[n] = { f: 0, m: 0 });
-    let granTotalF = 0, granTotalM = 0;
+    // 2. Construir filas: Fila resumen del Grado/Sección (con sus totales) -> Filas de Nacionalidad
+    cursos.forEach((cursoObj, nombreCurso) => {
+        granTotalF += cursoObj.subTotalF;
+        granTotalM += cursoObj.subTotalM;
 
-    // 4. Construir filas
-    const filas = Array.from(grupos.entries()).map(([curso, g]) => {
-        granTotalF += g.totalF;
-        granTotalM += g.totalM;
-        const celdasNac = nacionalidades.map(n => {
-            totalesNac[n].f += g.porNac[n].f;
-            totalesNac[n].m += g.porNac[n].m;
-            return `<td class="text-center">${g.porNac[n].f || 0}</td><td class="text-center">${g.porNac[n].m || 0}</td>`;
-        }).join('');
+        cuerpoHtml += `
+            <tr class="fila-total-curso fw-bold" style="background-color: #e2e8f0;">
+                <td style="background-color: #e2e8f0;">${nombreCurso}</td>
+                <td class="text-center" style="background-color: #e2e8f0;">${cursoObj.subTotalF}</td>
+                <td class="text-center" style="background-color: #e2e8f0;">${cursoObj.subTotalM}</td>
+                <td class="text-center" style="background-color: #e2e8f0;">${cursoObj.subTotalF + cursoObj.subTotalM}</td>
+            </tr>`;
 
-        return `<tr>
-            <td class="text-nowrap">${curso}</td>
-            ${celdasNac}
-            <td class="text-center fw-bold">${g.totalF}</td>
-            <td class="text-center fw-bold">${g.totalM}</td>
-            <td class="text-center fw-bold bg-light">${g.totalF + g.totalM}</td>
-        </tr>`;
-    }).join('');
-
-    const celdasPie = nacionalidades.map(n => `<td>${totalesNac[n].f}</td><td>${totalesNac[n].m}</td>`).join('');
+        const nacsOrdenadas = Array.from(cursoObj.nacionalidades.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        nacsOrdenadas.forEach(([nac, conteo]) => {
+            cuerpoHtml += `
+                <tr>
+                    <td style="padding-left: 24px;">${nac}</td>
+                    <td class="text-center">${conteo.f}</td>
+                    <td class="text-center">${conteo.m}</td>
+                    <td class="text-center">${conteo.f + conteo.m}</td>
+                </tr>`;
+        });
+    });
 
     return `
-        <table class="table table-sm table-bordered" style="font-size: 0.80rem;">
-            <thead class="table-light text-center align-middle">
+        <table class="table table-sm table-bordered" style="font-size: 0.85rem;">
+            <thead class="table-light text-center">
                 <tr>
-                    <th rowspan="2" class="text-start">Grado / Título / Sección</th>
-                    ${thNac}
-                    <th colspan="3">Totales</th>
-                </tr>
-                <tr>
-                    ${thSub}
-                    <th>F</th><th>M</th><th>Total</th>
+                    <th class="text-start" style="background-color: #f1f5f9;">Grado / Sección / Nacionalidad</th>
+                    <th style="width: 120px; background-color: #f1f5f9;">Femenino</th>
+                    <th style="width: 120px; background-color: #f1f5f9;">Masculino</th>
+                    <th style="width: 120px; background-color: #f1f5f9;">Total</th>
                 </tr>
             </thead>
-            <tbody>${filas}</tbody>
+            <tbody>${cuerpoHtml}</tbody>
             <tfoot class="table-light fw-bold text-center">
                 <tr>
-                    <td class="text-end">TOTAL GENERAL</td>
-                    ${celdasPie}
-                    <td>${granTotalF}</td>
-                    <td>${granTotalM}</td>
-                    <td>${granTotalF + granTotalM}</td>
+                    <td class="text-end" style="background-color: #f1f5f9;">TOTAL GENERAL</td>
+                    <td style="background-color: #f1f5f9;">${granTotalF}</td>
+                    <td style="background-color: #f1f5f9;">${granTotalM}</td>
+                    <td style="background-color: #f1f5f9;">${granTotalF + granTotalM}</td>
                 </tr>
             </tfoot>
         </table>`;
@@ -337,7 +358,6 @@ function validarContenidoReporteListo() {
     return true;
 }
 
-
 function imprimirReporteModal() {
     if (!validarContenidoReporteListo()) return;
 
@@ -350,8 +370,9 @@ function imprimirReporteModal() {
         <head>
             <meta charset="UTF-8">
             <title>Vista de Impresión - Politécnico</title>
-            <link href="https://jsdelivr.net" rel="stylesheet">
-            <link href="https://jsdelivr.net" rel="stylesheet">
+            <link rel="stylesheet" href="css/bootstrap.min.css">
+            <link rel="stylesheet" href="css/bootstrap-icons.css">
+           
             <style>
                 body { background: #f4f6f9; color: #000000; font-family: 'Inter', Arial, sans-serif; margin: 0; padding: 20px; }
                 .barra-impresion {
@@ -372,12 +393,40 @@ function imprimirReporteModal() {
                 table { width: 100% !important; border-collapse: collapse !important; }
                 th, td { border: 1px solid #333333 !important; padding: 4px 6px !important; color: #000000 !important; }
                 tr { page-break-inside: avoid; }
+               
                 @media print {
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
                     body { background: #ffffff !important; padding: 0 !important; }
                     .no-print { display: none !important; }
                     .hoja-papel { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
-                    @page { margin: 10mm; }
+
+                    @page {
+                        size: letter portrait;
+                        margin: 6mm 8mm;
+                    }
+
+                    /* Compactación calibrada para 41+ filas en hoja Carta (11 pulgadas) */
+                    .encabezado-institucional {
+                        padding-bottom: 4px !important;
+                        margin-bottom: 5px !important;
+                    }
+                    .encabezado-institucional img {
+                        height: 46px !important;
+                        width: auto !important;
+                    }
+                    table {
+                        font-size: 0.68rem !important;
+                        line-height: 1.05 !important;
+                    }
+                    th, td {
+                        padding: 1px 4px !important;
+                    }
                 }
+
+
             </style>
         </head>
         <body>
@@ -395,8 +444,6 @@ function imprimirReporteModal() {
     `);
     ventana.document.close();
 }
-
-
 
 
 function exportarReporteExcel() {
