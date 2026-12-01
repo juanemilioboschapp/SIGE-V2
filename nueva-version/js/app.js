@@ -1,46 +1,5 @@
 let modulosPermitidosUsuario = [];
 
-// Control directo y seguro para los submenús desplegables del menú superior
-document.addEventListener('click', function (e) {
-    const toggle = e.target.closest('#menuPrincipalNavbar .dropdown-toggle');
-
-    if (toggle) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (toggle.classList.contains('disabled')) return;
-
-        const menu = toggle.nextElementSibling;
-        if (!menu) return;
-
-        const estabaAbierto = menu.classList.contains('show');
-
-        // Cerrar cualquier otro submenú abierto
-        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
-            m.classList.remove('show');
-            m.previousElementSibling?.classList.remove('show');
-            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
-        });
-
-        // Abrir el actual si estaba cerrado
-        if (!estabaAbierto) {
-            menu.classList.add('show');
-            toggle.classList.add('show');
-            toggle.setAttribute('aria-expanded', 'true');
-        }
-        return;
-    }
-
-    // Si se hace clic fuera del menú, cerrar los desplegables
-    if (!e.target.closest('#menuPrincipalNavbar .dropdown')) {
-        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
-            m.classList.remove('show');
-            m.previousElementSibling?.classList.remove('show');
-            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
-        });
-    }
-});
-
 document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
@@ -68,6 +27,7 @@ async function iniciarAplicacion() {
         cargarModulo(modulosPermitidosUsuario[0]);
     }
 }
+
 
 async function aplicarPermisosMenu(emailUsuario) {
     const { data, error } = await supabaseClient
