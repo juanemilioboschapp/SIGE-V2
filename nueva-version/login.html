@@ -2,6 +2,9 @@
 <html lang="es">
 
 <head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b57d0">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIGE V2 - Login</title>
@@ -55,6 +58,10 @@
     <script src="js/utilidades.js"></script>
     <script src="js/supabase.js"></script>
     <script src="js/auth.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {navigator.serviceWorker.register('./sw.js');}
+    </script>
+
 
 </body>
 
