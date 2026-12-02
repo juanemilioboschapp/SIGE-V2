@@ -58,5 +58,30 @@ async function obtenerTodosAnosEscolaresReporte() {
     return data || [];
 }
 
+async function obtenerDatosReporteEdades({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
+    let query = supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_inscripcion, id_grado, id_modalidad, id_titulo, id_seccion,
+            grados_tabla ( id_grado, grado ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo ),
+            secciones_tabla ( id_seccion, seccion ),
+            estudiantes_tabla!inner ( sexo, fecha_nacimiento )
+        `)
+        .eq('id_ano', id_ano)
+        .eq('activo', true);
+
+    if (id_grado) query = query.eq('id_grado', id_grado);
+    if (id_modalidad) query = query.eq('id_modalidad', id_modalidad);
+    if (id_titulo) query = query.eq('id_titulo', id_titulo);
+    if (id_seccion) query = query.eq('id_seccion', id_seccion);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+}
+
+
 window.obtenerTodosAnosEscolaresReporte = obtenerTodosAnosEscolaresReporte;
 

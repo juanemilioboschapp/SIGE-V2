@@ -32,9 +32,18 @@ async function abrirModalReporte(tipoReporte) {
         cmbSec.innerHTML = '<option value="">Todas las secciones</option>';
         filtros.secciones.forEach(s => cmbSec.innerHTML += `<option value="${s.id_seccion}">${s.seccion}</option>`);
 
+        const titulos = {
+            listado_general: 'Listado General de Estudiantes',
+            estadistica_nacionalidad: 'Estadística por Nacionalidad y Sexo',
+            estadistica_edades: 'Edades de Estudiantes por Grado y Sección' // <-- Agregar esta línea
+        };
+
+
         cmbAno.addEventListener('change', cargarOfertasReporte);
         document.getElementById('btnGenerarReporte').addEventListener('click', ejecutarGeneracionReporte);
         filtrosBaseReportesCargados = true;
+
+
     }
 
 
@@ -92,6 +101,8 @@ async function ejecutarGeneracionReporte() {
 
         if (tipoReporteActual === 'listado_estudiantes') {
             area.innerHTML = renderListadoEstudiantesHtml(datos, centro, tituloRep, anoTxt);
+        } else if (tipoReporteActual === 'estadistica_edades') {
+            area.innerHTML = renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt);
         } else {
             const cabeceraHtml = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, ofertaTxt, secTxt);
             if (tipoReporteActual === 'estadistica_sexo') area.innerHTML = cabeceraHtml + renderEstadisticaSexoHtml(datos);
@@ -512,6 +523,107 @@ function descargarArchivoBlob(blob, nombre) {
     a.click();
     URL.revokeObjectURL(a.href);
 }
+
+/Reporte de edades/
+
+function calcularEdadAnios(fechaNacStr) {
+    if (!fechaNacStr) return null;
+    const hoy = new Date();
+    const nac = new Date(fechaNacStr + 'T00:00:00');
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const mes = hoy.getMonth() - nac.getMonth();
+    if (mes < 0 || (mes === 0 && hoy.getDate() < nac.getDate())) edad--;
+    return edad;
+}
+
+function agruparDatosEdades(datos) {
+    const grupos = new Map();
+
+    datos.forEach(reg => {
+        const est = reg.estudiantes_tabla;
+        const edad = calcularEdadAnios(est?.fecha_nacimiento);
+        if (edad === null || edad < 0) return;
+
+        const sexo = (est?.sexo || '').toUpperCase().startsWith('F') ? 'F' : 'M';
+        const idMod = reg.modalidades_tabla?.id_modalidad || 0;
+        const idTit = reg.titulo_tabla?.id_titulo || 0;
+        const idGrado = reg.grados_tabla?.id_grado || 0;
+
+        const mod = reg.modalidades_tabla?.modalidad || '';
+        const tit = reg.titulo_tabla?.titulo || '';
+        const grado = reg.grados_tabla?.grado || '';
+        const sec = reg.secciones_tabla?.seccion || 'S/S';
+
+        const claveGrupo = `${idMod}_${idTit}_${idGrado}`;
+        if (!grupos.has(claveGrupo)) {
+            grupos.set(claveGrupo, {
+                modalidad: mod, titulo: tit, grado: grado,
+                edadesSet: new Set(), secciones: new Map(),
+                totalesGrado: { M: {}, F: {}, totalM: 0, totalF: 0 }
+            });
+        }
+
+        const g = grupos.get(claveGrupo);
+        g.edadesSet.add(edad);
+
+        if (!g.secciones.has(sec)) {
+            g.secciones.set(sec, { M: {}, F: {}, totalM: 0, totalF: 0 });
+        }
+        const s = g.secciones.get(sec);
+
+        s[sexo][edad] = (s[sexo][edad] || 0) + 1;
+        g.totalesGrado[sexo][edad] = (g.totalesGrado[sexo][edad] || 0) + 1;
+        if (sexo === 'M') { s.totalM++; g.totalesGrado.totalM++; }
+        else { s.totalF++; g.totalesGrado.totalF++; }
+    });
+
+    return Array.from(grupos.values());
+}
+
+function renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt) {
+    const grupos = agruparDatosEdades(datos);
+    if (!grupos.length) return '<p class="text-center text-muted my-3">Sin fechas de nacimiento válidas.</p>';
+
+    return grupos.map((g, idx) => {
+        const edades = Array.from(g.edadesSet).sort((a, b) => a - b);
+        const areaTxt = g.titulo && g.titulo !== g.modalidad ? `${g.modalidad} - ${g.titulo}` : g.modalidad;
+        const cabecera = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, `${g.grado} | ${areaTxt}`, 'Todas / Filtrada');
+        const salto = idx > 0 ? 'style="page-break-before: always; margin-top: 24px;"' : '';
+
+        const filasSecciones = Array.from(g.secciones.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([sec, s]) => {
+                const celM = edades.map(e => `<td>${s.M[e] || ''}</td>`).join('');
+                const celF = edades.map(e => `<td>${s.F[e] || ''}</td>`).join('');
+                const celTot = edades.map(e => `<td class="fw-bold">${(s.M[e] || 0) + (s.F[e] || 0) || ''}</td>`).join('');
+                return `
+                    <tr><td rowspan="2" class="align-middle fw-bold">${sec}</td><td>M</td>${celM}<td class="fw-bold">${s.totalM}</td></tr>
+                    <tr><td>F</td>${celF}<td class="fw-bold">${s.totalF}</td></tr>
+                    <tr class="table-secondary fw-bold"><td colspan="2">Total Sección ${sec}</td>${celTot}<td>${s.totalM + s.totalF}</td></tr>`;
+            }).join('');
+
+        const celGrado = edades.map(e => `<td>${(g.totalesGrado.M[e] || 0) + (g.totalesGrado.F[e] || 0)}</td>`).join('');
+        const totalGeneral = g.totalesGrado.totalM + g.totalesGrado.totalF;
+
+        return `
+            <div class="bloque-reporte-edades" ${salto}>
+                ${cabecera}
+                <table class="table table-bordered table-sm text-center align-middle" style="font-size: 0.78rem;">
+                    <thead class="table-dark">
+                        <tr><th>Sección</th><th>Sexo</th>${edades.map(e => `<th>${e}</th>`).join('')}<th>Total</th></tr>
+                    </thead>
+                    <tbody>${filasSecciones}</tbody>
+                    <tfoot>
+                        <tr class="table-primary fw-bold">
+                            <td colspan="2">Total Grado (${g.grado})</td>${celGrado}<td>${totalGeneral}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>`;
+    }).join('');
+}
+
+
 
 window.abrirModalReporte = abrirModalReporte;
 window.imprimirReporteModal = imprimirReporteModal;
