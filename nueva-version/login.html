@@ -12,16 +12,17 @@
     <script src="js/supabase-lib.min.js"></script>
 </head>
 
-<body>
+<body class="bg-light">
 
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-4">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h3 class="text-center mb-4">
-                            SIGE V2
-                        </h3>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-3">
+                            <img src="./img/logo-login.png" alt="SIGE V2 - Sistema Integrado de Gestión Escolar"
+                                 class="img-fluid" style="max-height: 165px; object-fit: contain;">
+                        </div>
 
                         <form id="frmLogin">
                             <div class="mb-3">
@@ -44,7 +45,7 @@
 
                             <button
                                 type="submit"
-                                class="btn btn-primary w-100">
+                                class="btn btn-primary w-100 fw-semibold">
                                 Entrar
                             </button>
                         </form>
@@ -59,10 +60,10 @@
     <script src="js/supabase.js"></script>
     <script src="js/auth.js"></script>
     <script>
-        if ('serviceWorker' in navigator) {navigator.serviceWorker.register('./sw.js');}
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
     </script>
-
 
 </body>
 
 </html>
+
