@@ -1,22 +1,14 @@
 
 let gradosOriginales = [];
-
 let guardandoGrado = false;
-
 let gradoEditando = null;
 
 async function cargarGrados() {
 
-    const grados =
-        await obtenerGrados();
-    
+    const grados = await obtenerGrados();    
         gradosOriginales = grados;
-
     
-    const tbody =
-        document.getElementById(
-            'tbodyGrados'
-        );
+    const tbody = document.getElementById('tbodyGrados');
 
     tbody.innerHTML = '';
 
@@ -41,9 +33,7 @@ async function cargarGrados() {
                             class="btn btn-sm btn-outline-primary btn-editar"
                             data-id="${grado.id_grado}"
                             title="Editar grado">
-
                             <i class="bi bi-pencil-fill"></i>
-
                         </button>
 
                         <button
@@ -52,17 +42,13 @@ async function cargarGrados() {
                                     ? 'btn-danger'
                                     : 'btn-success'
                             }"
-
                             data-id="${grado.id_grado}"
-
                             data-activo="${grado.activo}"
                             title="${grado.activo
                                         ? 'Inactivar grado'
                                         : 'Activar grado'
                                 }">
-
                             <i class="bi bi-power"></i>
-
                         </button>
 
                     </td>
@@ -85,17 +71,11 @@ async function cargarGrados() {
 
 function configurarBusquedaGrados() {
 
-    const txtBuscar =
-        document.getElementById(
-            'txtBuscarGrado'
-        );
+    const txtBuscar = document.getElementById('txtBuscarGrado');
 
     if (!txtBuscar) return;
 
-    txtBuscar.addEventListener(
-        'input',
-        filtrarGrados
-    );
+    txtBuscar.addEventListener('input', filtrarGrados);
 
 }
 

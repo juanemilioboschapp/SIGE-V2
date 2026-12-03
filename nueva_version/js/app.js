@@ -707,6 +707,21 @@ async function cargarModulo(nombreModulo) {
         }
     }
 
+    if (nombreModulo === 'cat-salud-estudiantes') {
+        if (!window.catSaludEstudiantesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-salud-estudiantes.js';
+            script.onload = () => {
+                if (typeof inicializarCatSaludEstudiantes === 'function') inicializarCatSaludEstudiantes();
+            };
+            document.body.appendChild(script);
+            window.catSaludEstudiantesCargado = true;
+        } else if (typeof inicializarCatSaludEstudiantes === 'function') {
+            inicializarCatSaludEstudiantes();
+        }
+    }
+
+
 
 }
 

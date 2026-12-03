@@ -398,4 +398,44 @@ tr.fila-abandono > td {
     z-index: 9999 !important;
 }
 
+/* Permitir que el menú flote fuera del contenedor cuando el módulo es corto */
+html, body, .app-layout {
+    overflow: visible !important;
+    min-height: 100vh;
+}
 
+.top-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1050 !important;
+    overflow: visible !important;
+}
+
+.top-navbar .container-fluid,
+.top-navbar .navbar-collapse {
+    overflow: visible !important;
+}
+
+/* Forzar altura máxima y barra de scroll visible en submenús largos */
+.top-navbar .dropdown-menu {
+    z-index: 1060 !important;
+    max-height: 65vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+.top-navbar .dropdown-menu .dropdown-item {
+    padding-top: 0.28rem !important;
+    padding-bottom: 0.28rem !important;
+    font-size: 0.88rem !important;
+}
+
+/* Hacer la barra de scroll interna clara y delgada */
+.top-navbar .dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.top-navbar .dropdown-menu::-webkit-scrollbar-thumb {
+    background-color: #adb5bd;
+    border-radius: 4px;
+}
