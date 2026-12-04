@@ -1,6 +1,8 @@
 let resultadosBusquedaAct = [];
 let tutoresFichaAct = [];
 let catalogoDocumentosAct = [];
+let catalogoVacunasAct = [];
+let catalogoEnfermedadesAct = []
 
 async function inicializarActualizarEstudiante() {
     resultadosBusquedaAct = [];
@@ -12,7 +14,8 @@ async function inicializarActualizarEstudiante() {
         await Promise.all([
             cargarCatalogosPersonalesAct(),
             cargarCatalogosTutoresAct(),
-            cargarCatalogoDocumentosAct()
+            cargarCatalogoDocumentosAct(),
+            cargarCatalogosSaludAct()
         ]);
     } catch (error) {
         console.error('Error cargando catálogos:', error);
@@ -98,6 +101,16 @@ async function cargarCatalogoDocumentosAct() {
     if (error) throw error;
     catalogoDocumentosAct = data || [];
 }
+
+async function cargarCatalogosSaludAct() {
+    const [vacunas, enfermedades] = await Promise.all([
+        obtenerVacunas(),
+        obtenerEnfermedades()
+    ]);
+    catalogoVacunasAct = (vacunas || []).filter(v => v.activo);
+    catalogoEnfermedadesAct = (enfermedades || []).filter(e => e.activo);
+}
+
 
 
 async function cargarMunicipiosAct(idProv, idMun, valorSeleccionar = '') {
@@ -202,6 +215,7 @@ async function seleccionarEstudianteAct(idEstudiante) {
 
         // Renderizar documentos
         renderizarTablaDocumentosAct(ficha.documentos || []);
+        renderizarTablasSaludAct(ficha.vacunas || [], ficha.enfermedades || []);
         cambiarPestanaActEst('tab-est-act-btn');
     } catch (err) {
         console.error(err);
@@ -392,6 +406,31 @@ function renderizarTablaDocumentosAct(docsDepositados) {
     }).join('');
 }
 
+function renderizarTablasSaludAct(vacunasEst, enfermedadesEst) {
+    const tbodyVac = document.getElementById('tbodyVacunasAct');
+    if (tbodyVac) {
+        tbodyVac.innerHTML = catalogoVacunasAct.map(vac => {
+            const previa = vacunasEst.find(v => String(v.id_vacuna) === String(vac.id_vacuna));
+            return `<tr data-id-vac="${vac.id_vacuna}">
+                <td class="text-center"><input type="checkbox" class="form-check-input chk-vac-act" ${previa ? 'checked' : ''}></td>
+                <td>${vac.vacuna}</td>
+                <td><input type="text" class="form-control form-control-sm txt-obs-vac-act" value="${previa?.observacion || ''}"></td>
+            </tr>`;
+        }).join('');
+    }
+
+    const tbodyEnf = document.getElementById('tbodyEnfermedadesAct');
+    if (tbodyEnf) {
+        tbodyEnf.innerHTML = catalogoEnfermedadesAct.map(enf => {
+            const previa = enfermedadesEst.find(e => String(e.id_enfermedad) === String(enf.id_enfermedad));
+            return `<tr data-id-enf="${enf.id_enfermedad}">
+                <td class="text-center"><input type="checkbox" class="form-check-input chk-enf-act" ${previa ? 'checked' : ''}></td>
+                <td>${enf.enfermedad}</td>
+                <td><input type="text" class="form-control form-control-sm txt-obs-enf-act" value="${previa?.observacion || ''}"></td>
+            </tr>`;
+        }).join('');
+    }
+}
 
 async function guardarCambiosFichaAct() {
     const idEstudiante = document.getElementById('hdnIdEstudianteAct').value;
@@ -434,12 +473,35 @@ async function guardarCambiosFichaAct() {
         }
     });
 
+        const vacunasSeleccionadas = [];
+    document.querySelectorAll('#tbodyVacunasAct tr[data-id-vac]').forEach(tr => {
+        if (tr.querySelector('.chk-vac-act').checked) {
+            vacunasSeleccionadas.push({
+                id_vacuna: Number(tr.dataset.idVac),
+                observacion: tr.querySelector('.txt-obs-vac-act').value.trim() || null
+            });
+        }
+    });
+
+    const enfermedadesSeleccionadas = [];
+    document.querySelectorAll('#tbodyEnfermedadesAct tr[data-id-enf]').forEach(tr => {
+        if (tr.querySelector('.chk-enf-act').checked) {
+            enfermedadesSeleccionadas.push({
+                id_enfermedad: Number(tr.dataset.idEnf),
+                observacion: tr.querySelector('.txt-obs-enf-act').value.trim() || null
+            });
+        }
+    });
+
+
     try {
         await guardarActualizacionEstudianteBD({
             idEstudiante,
             datosEstudiante,
             listaTutores: tutoresFichaAct,
-            documentosSeleccionados
+            documentosSeleccionados,
+            vacunasSeleccionadas,
+            enfermedadesSeleccionadas
         });
         Swal.fire('Actualizado', 'La ficha del estudiante, sus tutores y documentos se actualizaron correctamente.', 'success');
     } catch (err) {

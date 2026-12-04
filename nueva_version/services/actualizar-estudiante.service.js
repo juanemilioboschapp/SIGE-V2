@@ -16,7 +16,7 @@ async function buscarEstudiantesGeneralAct(termino) {
 }
 
 async function obtenerFichaCompletaEstudianteAct(idEstudiante) {
-    const [resEst, resTutores, resDocs] = await Promise.all([
+    const [resEst, resTutores, resDocs, resVacunas, resEnfermedades] = await Promise.all([
         supabaseClient
             .from('estudiantes_tabla')
             .select('*')
@@ -30,19 +30,34 @@ async function obtenerFichaCompletaEstudianteAct(idEstudiante) {
         supabaseClient
             .from('documentos_depositados_tabla')
             .select('*')
+            .eq('id_estudiante', idEstudiante),
+        supabaseClient
+            .from('estudiantes_vacunas_tabla')
+            .select('*')
             .eq('id_estudiante', idEstudiante)
+            .eq('activo', true),
+        supabaseClient
+            .from('estudiantes_enfermedades_tabla')
+            .select('*')
+            .eq('id_estudiante', idEstudiante)
+            .eq('activo', true)
     ]);
 
     if (resEst.error) throw resEst.error;
     if (resTutores.error) throw resTutores.error;
     if (resDocs.error) throw resDocs.error;
+    if (resVacunas.error) throw resVacunas.error;
+    if (resEnfermedades.error) throw resEnfermedades.error;
 
     return {
         estudiante: resEst.data,
         tutores: resTutores.data || [],
-        documentos: resDocs.data || []
+        documentos: resDocs.data || [],
+        vacunas: resVacunas.data || [],
+        enfermedades: resEnfermedades.data || []
     };
 }
+
 
 async function buscarTutoresExistentesAct(termino) {
     const q = termino.trim();
@@ -62,7 +77,9 @@ async function guardarActualizacionEstudianteBD({
     idEstudiante,
     datosEstudiante,
     listaTutores,
-    documentosSeleccionados
+    documentosSeleccionados,
+    vacunasSeleccionadas,
+    enfermedadesSeleccionadas
     }) {
     const idUsuario = await obtenerIdUsuarioActual();
     const ahora = new Date().toISOString();
@@ -167,5 +184,56 @@ async function guardarActualizacionEstudianteBD({
         if (errInsDocs) throw errInsDocs;
     }
 
+    // 5. Sincronizar vacunas del estudiante
+    const { error: errDelVac } = await supabaseClient
+        .from('estudiantes_vacunas_tabla')
+        .delete()
+        .eq('id_estudiante', idEstudiante);
+
+    if (errDelVac) throw errDelVac;
+
+    if (vacunasSeleccionadas && vacunasSeleccionadas.length > 0) {
+        const filasVac = vacunasSeleccionadas.map(v => ({
+            id_estudiante: idEstudiante,
+            id_vacuna: v.id_vacuna,
+            observacion: v.observacion || null,
+            activo: true,
+            fecha_creacion: ahora,
+            id_usuario_creacion: idUsuario
+        }));
+
+        const { error: errInsVac } = await supabaseClient
+            .from('estudiantes_vacunas_tabla')
+            .insert(filasVac);
+
+        if (errInsVac) throw errInsVac;
+    }
+
+    // 6. Sincronizar enfermedades del estudiante
+    const { error: errDelEnf } = await supabaseClient
+        .from('estudiantes_enfermedades_tabla')
+        .delete()
+        .eq('id_estudiante', idEstudiante);
+
+    if (errDelEnf) throw errDelEnf;
+
+    if (enfermedadesSeleccionadas && enfermedadesSeleccionadas.length > 0) {
+        const filasEnf = enfermedadesSeleccionadas.map(e => ({
+            id_estudiante: idEstudiante,
+            id_enfermedad: e.id_enfermedad,
+            observacion: e.observacion || null,
+            activo: true,
+            fecha_creacion: ahora,
+            id_usuario_creacion: idUsuario
+        }));
+
+        const { error: errInsEnf } = await supabaseClient
+            .from('estudiantes_enfermedades_tabla')
+            .insert(filasEnf);
+
+        if (errInsEnf) throw errInsEnf;
+    }
+
     return true;
+
 }
