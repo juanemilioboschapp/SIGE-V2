@@ -356,13 +356,14 @@
                 </div>
             </div>
 
-                    <!-- PESTAÑA 4: SALUD (VACUNAS Y ENFERMEDADES) -->
+        <!-- PESTAÑA 4: SALUD (VACUNAS Y ENFERMEDADES) -->
             <div class="tab-pane fade" id="pane-salud" role="tabpanel">
                 <div class="row g-3">
+                    
                     <!-- COLUMNA IZQUIERDA: VACUNAS -->
                     <div class="col-md-6">
                         <h6 class="fw-bold text-primary mb-2"><i class="bi bi-shield-plus me-1"></i> Vacunas Aplicadas</h6>
-                        <div class="table-responsive border rounded" style="max-height: 350px; overflow-y: auto;">
+                        <div class="table-responsive border rounded" style="max-height: 300px; overflow-y: auto;">
                             <table class="table table-sm table-striped align-middle mb-0">
                                 <thead class="table-light sticky-top">
                                     <tr>
@@ -374,12 +375,17 @@
                                 <tbody id="tbodyVacunasInscripcion"></tbody>
                             </table>
                         </div>
+
+                        <div class="mt-2">
+                            <label for="txtOtrasVacunasIns" class="form-label form-label-sm mb-1 fw-semibold">Otras vacunas (no listadas)</label>
+                            <input type="text" id="txtOtrasVacunasIns" class="form-control form-control-sm" placeholder="Especifique otras vacunas aplicadas...">
+                        </div>
                     </div>
 
                     <!-- COLUMNA DERECHA: ENFERMEDADES -->
                     <div class="col-md-6">
                         <h6 class="fw-bold text-danger mb-2"><i class="bi bi-clipboard2-pulse me-1"></i> Enfermedades / Condiciones</h6>
-                        <div class="table-responsive border rounded" style="max-height: 350px; overflow-y: auto;">
+                        <div class="table-responsive border rounded" style="max-height: 300px; overflow-y: auto;">
                             <table class="table table-sm table-striped align-middle mb-0">
                                 <thead class="table-light sticky-top">
                                     <tr>
@@ -391,7 +397,13 @@
                                 <tbody id="tbodyEnfermedadesInscripcion"></tbody>
                             </table>
                         </div>
+
+                        <div class="mt-2">
+                            <label for="txtOtrasEnfermedadesIns" class="form-label form-label-sm mb-1 fw-semibold">Otras enfermedades / alergias</label>
+                            <input type="text" id="txtOtrasEnfermedadesIns" class="form-control form-control-sm" placeholder="Especifique otras condiciones o alergias...">
+                        </div>
                     </div>
+
                 </div>
 
                 <div class="d-flex justify-content-between mt-3 pt-2 border-top">

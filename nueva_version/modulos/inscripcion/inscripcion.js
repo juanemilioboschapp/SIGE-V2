@@ -497,7 +497,10 @@ async function guardarInscripcionCompleta() {
             cedula: leerValorCampo('txtCedulaEst') || null,
             pasaporte: leerValorCampo('txtPasaporteEst') || null,
             id_situacion_familiar: leerValorCampo('cmbSituacionFamiliarEst') || null,
-            observacion_familiar: leerValorCampo('txtObservacionFamiliarEst') || null
+            observacion_familiar: leerValorCampo('txtObservacionFamiliarEst') || null,
+            otras_vacunas: leerValorCampo('txtOtrasVacunasIns') || null,
+            otras_enfermedades: leerValorCampo('txtOtrasEnfermedadesIns') || null
+
         };
 
         const datosMatricula = {

@@ -197,6 +197,9 @@ async function seleccionarEstudianteAct(idEstudiante) {
         document.getElementById('txtAnoActaAct').value = e.ano_acta || '';
         document.getElementById('cmbSituacionFamiliarEstAct').value = e.id_situacion_familiar || '';
         document.getElementById('txtObservacionFamiliarEstAct').value = e.observacion_familiar || '';
+        document.getElementById('txtOtrasVacunasAct').value = e.otras_vacunas || '';
+        document.getElementById('txtOtrasEnfermedadesAct').value = e.otras_enfermedades || '';
+
         document.getElementById('chkEstudianteActivoAct').checked = !!e.activo;
 
         // Cargar tutores en memoria
@@ -460,6 +463,9 @@ async function guardarCambiosFichaAct() {
         ano_acta: document.getElementById('txtAnoActaAct').value.trim() || null,
         id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstAct').value || null,
         observacion_familiar: document.getElementById('txtObservacionFamiliarEstAct').value.trim() || null,
+        otras_vacunas: document.getElementById('txtOtrasVacunasAct').value.trim() || null,
+        otras_enfermedades: document.getElementById('txtOtrasEnfermedadesAct').value.trim() || null,
+
         activo: document.getElementById('chkEstudianteActivoAct').checked
     };
 
