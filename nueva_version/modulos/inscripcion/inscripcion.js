@@ -9,7 +9,9 @@ async function inicializarInscripcion() {
         cargarCatalogosPersonalesIns(),
         cargarCatalogosTutoresIns(),
         cargarCatalogoDocumentosIns(),
+        cargarCatalogosSaludIns(),
         cargarCatalogosAcademicosIns()
+
     ]);
 
     configurarEventosInscripcion();
@@ -102,6 +104,44 @@ async function cargarCatalogoDocumentosIns() {
         `;
     });
 }
+
+async function cargarCatalogosSaludIns() {
+    const [vacunas, enfermedades] = await Promise.all([
+        obtenerVacunas(),
+        obtenerEnfermedades()
+    ]);
+
+    const tbodyVac = document.getElementById('tbodyVacunasInscripcion');
+    if (tbodyVac) {
+        tbodyVac.innerHTML = vacunas.filter(v => v.activo).map(v => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-vacuna-ins" data-id="${v.id_vacuna}">
+                </td>
+                <td>${v.vacuna}</td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-vac-ins" data-id="${v.id_vacuna}" placeholder="Observación...">
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    const tbodyEnf = document.getElementById('tbodyEnfermedadesInscripcion');
+    if (tbodyEnf) {
+        tbodyEnf.innerHTML = enfermedades.filter(e => e.activo).map(e => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-enfermedad-ins" data-id="${e.id_enfermedad}">
+                </td>
+                <td>${e.enfermedad}</td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-enf-ins" data-id="${e.id_enfermedad}" placeholder="Observación...">
+                </td>
+            </tr>
+        `).join('');
+    }
+}
+
 
 async function cargarCatalogosAcademicosIns() {
     const [anos, modalidades, grados, secciones, condiciones] = await Promise.all([
@@ -416,6 +456,27 @@ async function guardarInscripcionCompleta() {
             }
         }
 
+                const vacunasSeleccionadas = [];
+        document.querySelectorAll('.chk-vacuna-ins:checked').forEach(chk => {
+            const idVac = Number(chk.dataset.id);
+            const obsInput = document.querySelector(`.txt-obs-vac-ins[data-id="${idVac}"]`);
+            vacunasSeleccionadas.push({
+                id_vacuna: idVac,
+                observacion: obsInput ? obsInput.value.trim() : null
+            });
+        });
+
+        const enfermedadesSeleccionadas = [];
+        document.querySelectorAll('.chk-enfermedad-ins:checked').forEach(chk => {
+            const idEnf = Number(chk.dataset.id);
+            const obsInput = document.querySelector(`.txt-obs-enf-ins[data-id="${idEnf}"]`);
+            enfermedadesSeleccionadas.push({
+                id_enfermedad: idEnf,
+                observacion: obsInput ? obsInput.value.trim() : null
+            });
+        });
+
+
         const datosEstudiante = {
             codigo_sigerd: codigoSigerd,
             no_expediente: null,
@@ -453,6 +514,8 @@ async function guardarInscripcionCompleta() {
             datosEstudiante: datosEstudiante,
             listaTutores: tutoresAgregadosIns,
             documentosSeleccionados: documentosSeleccionados,
+            vacunasSeleccionadas: vacunasSeleccionadas,
+            enfermedadesSeleccionadas: enfermedadesSeleccionadas,
             datosMatricula: datosMatricula
         });
 
@@ -478,8 +541,9 @@ function limpiarFormularioInscripcion() {
     document.querySelectorAll('#contenidoPrincipal select')
     .forEach(select => select.value = '');
 
-    document.querySelectorAll('.chk-doc-ins')
+    document.querySelectorAll('.chk-doc-ins, .chk-vacuna-ins, .chk-enfermedad-ins')
     .forEach(chk => chk.checked = false);
+
 
     tutoresAgregadosIns = [];
 

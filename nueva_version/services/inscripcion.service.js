@@ -205,6 +205,8 @@ async function registrarInscripcionCompletaBD({
     datosEstudiante,
     listaTutores,
     documentosSeleccionados,
+    vacunasSeleccionadas,
+    enfermedadesSeleccionadas,
     datosMatricula
 }) {
     const idUsuario = await obtenerIdUsuarioActual();
@@ -285,6 +287,43 @@ async function registrarInscripcionCompletaBD({
 
         if (errDocs) throw errDocs;
     }
+
+        // C.1) Registrar vacunas aplicadas
+    if (vacunasSeleccionadas && vacunasSeleccionadas.length > 0) {
+        const filasVacunas = vacunasSeleccionadas.map(v => ({
+            id_estudiante: idEstudiante,
+            id_vacuna: v.id_vacuna,
+            observacion: v.observacion || null,
+            activo: true,
+            fecha_creacion: ahora,
+            id_usuario_creacion: idUsuario
+        }));
+
+        const { error: errVac } = await supabaseClient
+            .from('estudiantes_vacunas_tabla')
+            .insert(filasVacunas);
+
+        if (errVac) throw errVac;
+    }
+
+    // C.2) Registrar enfermedades o condiciones
+    if (enfermedadesSeleccionadas && enfermedadesSeleccionadas.length > 0) {
+        const filasEnf = enfermedadesSeleccionadas.map(e => ({
+            id_estudiante: idEstudiante,
+            id_enfermedad: e.id_enfermedad,
+            observacion: e.observacion || null,
+            activo: true,
+            fecha_creacion: ahora,
+            id_usuario_creacion: idUsuario
+        }));
+
+        const { error: errEnf } = await supabaseClient
+            .from('estudiantes_enfermedades_tabla')
+            .insert(filasEnf);
+
+        if (errEnf) throw errEnf;
+    }
+
 
     // D) Registrar matrícula en estudiantes_inscritos_tabla
     const { data: matriculaCreada, error: errMat } = await supabaseClient
