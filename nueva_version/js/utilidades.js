@@ -358,7 +358,5 @@ function hacerSelectBuscable(idSelect) {
     sincronizarTexto();
 }
 
-}
-
 
 

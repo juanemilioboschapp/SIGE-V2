@@ -19,6 +19,21 @@ async function inicializarReinscripcion() {
             cargarCatalogoDocumentosReins(),
             cargarCatalogosAcademicosReins()
         ]);
+                [
+            'cmbNacionalidadEstReins',
+            'cmbProvinciaNacEstReins',
+            'cmbMunicipioNacEstReins',
+            'cmbOficialiaEstReins',
+            'cmbSituacionFamiliarEstReins',
+            'cmbParentescoTutorReins',
+            'cmbOcupacionTutorReins',
+            'cmbNivelAcademicoTutorReins',
+            'cmbProvinciaTutorReins',
+            'cmbMunicipioTutorReins',
+            'cmbModalidadReins',
+            'cmbTituloReins'
+        ].forEach(function (id) { hacerSelectBuscable(id); });
+
     } catch (error) {
         console.error('Error cargando catálogos de reinscripción:', error);
         mensajeError('Error cargando los catálogos desde la base de datos.');
@@ -267,6 +282,17 @@ async function seleccionarEstudianteReins(indice) {
         document.getElementById('cmbTituloReins').innerHTML = '<option value="">Seleccione...</option>';
         document.getElementById('txtFechaReinscripcion').value = obtenerFechaHoyDMY();
 
+        // Sincronizar los textos visibles de todos los combos buscables
+        sincronizarCombosBuscablesReins([
+            'cmbNacionalidadEstReins',
+            'cmbProvinciaNacEstReins',
+            'cmbMunicipioNacEstReins',
+            'cmbOficialiaEstReins',
+            'cmbSituacionFamiliarEstReins',
+            'cmbModalidadReins',
+            'cmbTituloReins'
+        ]);
+
         document.getElementById('contenedorResultadosReins').classList.add('d-none');
         document.getElementById('contenedorFichaReins').classList.remove('d-none');
         cambiarPestanaReinscripcion('tab-est-reins-btn');
@@ -275,6 +301,7 @@ async function seleccionarEstudianteReins(indice) {
         mensajeError('Error cargando la ficha completa del estudiante.');
     }
 }
+
 
 function renderizarHistorialReins(historial) {
     const tbody = document.getElementById('tbodyHistorialInscripcionesReins');
@@ -387,11 +414,22 @@ async function editarTutorReins(indice) {
     if (d.id_provincia) {
         await cargarMunicipiosReins('cmbProvinciaTutorReins', 'cmbMunicipioTutorReins');
         document.getElementById('cmbMunicipioTutorReins').value = d.id_municipio || '';
+    } else {
+        document.getElementById('cmbMunicipioTutorReins').innerHTML = '<option value="">Seleccione...</option>';
     }
 
     document.getElementById('txtBarrioTutorReins').value = d.barrio || '';
     document.getElementById('txtCalleTutorReins').value = d.calle || '';
     document.getElementById('txtNoCasaTutorReins').value = d.no_casa || '';
+
+    sincronizarCombosBuscablesReins([
+        'cmbParentescoTutorReins',
+        'cmbOcupacionTutorReins',
+        'cmbNivelAcademicoTutorReins',
+        'cmbProvinciaTutorReins',
+        'cmbMunicipioTutorReins'
+    ]);
+
     document.getElementById('chkContactoPrincipalReins').checked = !!item.es_contacto_principal;
     document.getElementById('chkViveConEstudianteReins').checked = !!item.vive_con_estudiante;
     document.getElementById('chkTutorLegalReins').checked = !!item.es_tutor_legal;
@@ -400,6 +438,7 @@ async function editarTutorReins(indice) {
     document.getElementById('lblEstadoTutorReins').innerHTML =
         '<span class="text-primary fw-semibold">Editando datos de ' + d.primer_nombre + '. Pulse "Guardar en Ficha" para aplicar.</span>';
 }
+
 
 function eliminarTutorReins(indice) {
     tutoresFichaReins.splice(indice, 1);
@@ -442,7 +481,16 @@ async function buscarTutorExistenteReins() {
         if (tutor.id_provincia) {
             await cargarMunicipiosReins('cmbProvinciaTutorReins', 'cmbMunicipioTutorReins');
             document.getElementById('cmbMunicipioTutorReins').value = tutor.id_municipio || '';
+        } else {
+            document.getElementById('cmbMunicipioTutorReins').innerHTML = '<option value="">Seleccione...</option>';
         }
+
+        sincronizarCombosBuscablesReins([
+            'cmbOcupacionTutorReins',
+            'cmbNivelAcademicoTutorReins',
+            'cmbProvinciaTutorReins',
+            'cmbMunicipioTutorReins'
+        ]);
 
         document.getElementById('txtBarrioTutorReins').value = tutor.barrio || '';
         document.getElementById('txtCalleTutorReins').value = tutor.calle || '';
@@ -454,6 +502,7 @@ async function buscarTutorExistenteReins() {
         mensajeError('Error buscando tutor.');
     }
 }
+
 
 function guardarTutorEnFichaReins() {
     const cmbPar = document.getElementById('cmbParentescoTutorReins');
@@ -543,6 +592,15 @@ function limpiarCamposTutorReins() {
     document.getElementById('chkTutorLegalReins').checked = false;
     document.getElementById('chkTutorFallecidoReins').checked = false;
     document.getElementById('lblEstadoTutorReins').textContent = 'Puede editar un tutor de la lista inferior o agregar uno nuevo.';
+
+    sincronizarCombosBuscablesReins([
+        'cmbParentescoTutorReins',
+        'cmbOcupacionTutorReins',
+        'cmbNivelAcademicoTutorReins',
+        'cmbProvinciaTutorReins',
+        'cmbMunicipioTutorReins'
+    ]);
+
 }
 
 function marcarDocumentosEnFichaReins(docsDepositados) {
@@ -673,5 +731,16 @@ function limpiarReinscripcion() {
     document.getElementById('contenedorFichaReins').classList.add('d-none');
     tutoresFichaReins = [];
     limpiarCamposTutorReins();
+}
+
+function sincronizarCombosBuscablesReins(listaIds) {
+    (listaIds || []).forEach(function (id) {
+        const sel = document.getElementById(id);
+        const inp = sel?.parentElement?.querySelector('input[type="text"]');
+        if (sel && inp) {
+            const opt = sel.options[sel.selectedIndex];
+            inp.value = (opt && opt.value) ? opt.text : '';
+        }
+    });
 }
 
