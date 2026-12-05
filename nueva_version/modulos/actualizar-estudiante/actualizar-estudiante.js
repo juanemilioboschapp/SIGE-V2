@@ -123,8 +123,6 @@ async function cargarCatalogosSaludAct() {
     catalogoEnfermedadesAct = (enfermedades || []).filter(e => e.activo);
 }
 
-
-
 async function cargarMunicipiosAct(idProv, idMun, valorSeleccionar = '') {
     const prov = document.getElementById(idProv).value;
     const selMun = document.getElementById(idMun);

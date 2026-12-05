@@ -1,6 +1,9 @@
 let resultadosBusquedaReins = [];
 let tutoresFichaReins = [];
 let catalogoDocumentosReins = [];
+let catalogoVacunasReins = [];
+let catalogoEnfermedadesReins = [];
+
 
 async function inicializarReinscripcion() {
     resultadosBusquedaReins = [];
@@ -17,6 +20,7 @@ async function inicializarReinscripcion() {
             cargarCatalogosPersonalesReins(),
             cargarCatalogosTutoresReins(),
             cargarCatalogoDocumentosReins(),
+            cargarCatalogosSaludReins(),
             cargarCatalogosAcademicosReins()
         ]);
                 [
@@ -142,6 +146,41 @@ async function cargarCatalogoDocumentosReins() {
                 '</td>' +
             '</tr>';
     });
+}
+
+async function cargarCatalogosSaludReins() {
+    const [vacunas, enfermedades] = await Promise.all([
+        obtenerVacunas(),
+        obtenerEnfermedades()
+    ]);
+    catalogoVacunasReins = (vacunas || []).filter(v => v.activo);
+    catalogoEnfermedadesReins = (enfermedades || []).filter(e => e.activo);
+}
+
+function renderizarTablasSaludReins(vacunasEst, enfermedadesEst) {
+    const tbodyVac = document.getElementById('tbodyVacunasReins');
+    if (tbodyVac) {
+        tbodyVac.innerHTML = catalogoVacunasReins.map(vac => {
+            const previa = (vacunasEst || []).find(v => String(v.id_vacuna) === String(vac.id_vacuna));
+            return `<tr data-id-vac="${vac.id_vacuna}">
+                <td class="text-center"><input type="checkbox" class="form-check-input chk-vac-reins" ${previa ? 'checked' : ''}></td>
+                <td>${vac.vacuna}</td>
+                <td><input type="text" class="form-control form-control-sm txt-obs-vac-reins" value="${previa?.observacion || ''}"></td>
+            </tr>`;
+        }).join('');
+    }
+
+    const tbodyEnf = document.getElementById('tbodyEnfermedadesReins');
+    if (tbodyEnf) {
+        tbodyEnf.innerHTML = catalogoEnfermedadesReins.map(enf => {
+            const previa = (enfermedadesEst || []).find(e => String(e.id_enfermedad) === String(enf.id_enfermedad));
+            return `<tr data-id-enf="${enf.id_enfermedad}">
+                <td class="text-center"><input type="checkbox" class="form-check-input chk-enf-reins" ${previa ? 'checked' : ''}></td>
+                <td>${enf.enfermedad}</td>
+                <td><input type="text" class="form-control form-control-sm txt-obs-enf-reins" value="${previa?.observacion || ''}"></td>
+            </tr>`;
+        }).join('');
+    }
 }
 
 async function cargarCatalogosAcademicosReins() {
@@ -273,6 +312,11 @@ async function seleccionarEstudianteReins(indice) {
         renderizarHistorialReins(ficha.historial);
         cargarTutoresEnFichaReins(ficha.tutores);
         marcarDocumentosEnFichaReins(ficha.documentos);
+
+        document.getElementById('txtOtrasVacunasReins').value = est.otras_vacunas || '';
+        document.getElementById('txtOtrasEnfermedadesReins').value = est.otras_enfermedades || '';
+        renderizarTablasSaludReins(ficha.vacunas, ficha.enfermedades);
+
 
         // Dejar limpia la pestaña 4 (Nueva Asignación Académica)
         document.getElementById('cmbAnoEscolarReins').value = '';
@@ -637,6 +681,27 @@ async function guardarReinscripcionCompleta() {
         const idModalidad = document.getElementById('cmbModalidadReins').value;
         const idTitulo = document.getElementById('cmbTituloReins').value;
 
+        const vacunasSeleccionadas = [];
+        document.querySelectorAll('#tbodyVacunasReins tr[data-id-vac]').forEach(function (tr) {
+            if (tr.querySelector('.chk-vac-reins').checked) {
+                vacunasSeleccionadas.push({
+                    id_vacuna: Number(tr.dataset.idVac),
+                    observacion: tr.querySelector('.txt-obs-vac-reins').value.trim() || null
+                });
+            }
+        });
+
+        const enfermedadesSeleccionadas = [];
+        document.querySelectorAll('#tbodyEnfermedadesReins tr[data-id-enf]').forEach(function (tr) {
+            if (tr.querySelector('.chk-enf-reins').checked) {
+                enfermedadesSeleccionadas.push({
+                    id_enfermedad: Number(tr.dataset.idEnf),
+                    observacion: tr.querySelector('.txt-obs-enf-reins').value.trim() || null
+                });
+            }
+        });
+
+
         if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
             cambiarPestanaReinscripcion('tab-est-reins-btn');
             mensajeError('Complete los campos obligatorios (*) de la pestaña Estudiante.');
@@ -691,7 +756,10 @@ async function guardarReinscripcionCompleta() {
             cedula: document.getElementById('txtCedulaEstReins').value.trim() || null,
             pasaporte: document.getElementById('txtPasaporteEstReins').value.trim() || null,
             id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstReins').value || null,
-            observacion_familiar: document.getElementById('txtObservacionFamiliarEstReins').value.trim() || null
+            observacion_familiar: document.getElementById('txtObservacionFamiliarEstReins').value.trim() || null,
+            otras_vacunas: document.getElementById('txtOtrasVacunasReins').value.trim() || null,
+            otras_enfermedades: document.getElementById('txtOtrasEnfermedadesReins').value.trim() || null
+
         };
 
         const datosMatricula = {
@@ -708,8 +776,11 @@ async function guardarReinscripcionCompleta() {
             datosEstudiante: datosEstudiante,
             listaTutores: tutoresFichaReins,
             documentosSeleccionados: documentosSeleccionados,
+            vacunasSeleccionadas: vacunasSeleccionadas,
+            enfermedadesSeleccionadas: enfermedadesSeleccionadas,
             datosMatricula: datosMatricula
         });
+
 
         await Swal.fire({
             title: 'Reinscripción Exitosa',
