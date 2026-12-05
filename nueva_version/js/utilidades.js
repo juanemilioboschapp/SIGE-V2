@@ -281,5 +281,84 @@ function habilitarSelectBuscable(selector, habilitar) {
   }
 }
 
+function hacerSelectBuscable(idSelect) {
+    const select = document.getElementById(idSelect);
+    if (!select || select.dataset.buscableActivo === 'true') return;
+    select.dataset.buscableActivo = 'true';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'position-relative';
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+    select.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control form-control-sm';
+    input.placeholder = 'Escriba para filtrar...';
+    input.autocomplete = 'off';
+    wrapper.appendChild(input);
+
+    const lista = document.createElement('div');
+    lista.className = 'list-group position-absolute w-100 shadow-sm';
+    lista.style.cssText = 'z-index: 1055; max-height: 200px; overflow-y: auto; display: none;';
+    wrapper.appendChild(lista);
+
+    const sincronizarTexto = () => {
+        const opt = select.options[select.selectedIndex];
+        input.value = (opt && opt.value) ? opt.text : '';
+    };
+
+    const renderizarOpciones = (filtro = '') => {
+        const texto = filtro.toLowerCase().trim();
+        lista.innerHTML = '';
+        const opciones = Array.from(select.options).filter(o => o.value !== '');
+        const filtradas = opciones.filter(o => o.text.toLowerCase().includes(texto));
+
+        if (filtradas.length === 0) {
+            lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Sin coincidencias</div>';
+        } else {
+            filtradas.forEach(opt => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action py-1 px-2 small';
+                item.textContent = opt.text;
+                item.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    select.value = opt.value;
+                    input.value = opt.text;
+                    lista.style.display = 'none';
+                    select.dispatchEvent(new Event('change'));
+                });
+                lista.appendChild(item);
+            });
+        }
+        lista.style.display = 'block';
+    };
+
+    input.addEventListener('focus', () => { input.select(); renderizarOpciones(''); });
+    input.addEventListener('input', () => renderizarOpciones(input.value));
+    input.addEventListener('blur', () => {
+        setTimeout(() => {
+            lista.style.display = 'none';
+            if (!input.value.trim()) {
+                select.value = '';
+                select.dispatchEvent(new Event('change'));
+            } else {
+                sincronizarTexto();
+            }
+        }, 150);
+    });
+
+    new MutationObserver(sincronizarTexto).observe(select, { childList: true });
+    sincronizarTexto();
+
+    select.addEventListener('change', sincronizarTexto);
+    new MutationObserver(sincronizarTexto).observe(select, { childList: true });
+    sincronizarTexto();
+}
+
+}
+
 
 

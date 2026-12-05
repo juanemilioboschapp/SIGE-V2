@@ -15,6 +15,27 @@ async function inicializarInscripcion() {
     ]);
 
     configurarEventosInscripcion();
+
+        // Activar filtrado rápido mientras se escribe en combos largos
+    [
+        'cmbNacionalidadEst',
+        'cmbProvinciaNacEst',
+        'cmbMunicipioNacEst',
+        'cmbOficialiaEst',
+        'cmbProvinciaTutor',
+        'cmbMunicipioTutor',
+        'cmbSexoEstudiante',
+        'cmbSituacionFamiliarEst',
+        'cmbParentescoTutor',
+        'cmbOcupacionTutor',
+        'cmbNivelAcademicoTutor',
+        'cmbAnoEscolarIns',
+        'cmbModalidadIns',
+        'cmbTituloIns',
+        'cmbGradoIns',
+        'cmbSeccionIns'
+    ].forEach(id => hacerSelectBuscable(id));
+
 }
 
 function configurarEventosInscripcion() {
@@ -241,10 +262,23 @@ async function buscarTutorExistenteIns() {
         document.getElementById('cmbOcupacionTutor').value = tutor.id_ocupacion || '';
         document.getElementById('cmbNivelAcademicoTutor').value = tutor.id_nivel_academico || '';
         document.getElementById('cmbProvinciaTutor').value = tutor.id_provincia || '';
+
         if (tutor.id_provincia) {
             await cargarMunicipiosSelect('cmbProvinciaTutor', 'cmbMunicipioTutor');
             document.getElementById('cmbMunicipioTutor').value = tutor.id_municipio || '';
+        } else {
+            document.getElementById('cmbMunicipioTutor').innerHTML = '<option value="">Seleccione...</option>';
         }
+
+        ['cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor'].forEach(id => {
+            const sel = document.getElementById(id);
+            const inp = sel?.parentElement?.querySelector('input[type="text"]');
+            if (sel && inp) {
+                const opt = sel.options[sel.selectedIndex];
+                inp.value = (opt && opt.value) ? opt.text : '';
+            }
+        });
+
         document.getElementById('txtBarrioTutor').value = tutor.barrio || '';
         document.getElementById('txtCalleTutor').value = tutor.calle || '';
         document.getElementById('txtNoCasaTutor').value = tutor.no_casa || '';
@@ -257,6 +291,7 @@ async function buscarTutorExistenteIns() {
     }
 }
 
+
 function agregarTutorAListaIns() {
     const cmbParentesco = document.getElementById('cmbParentescoTutor');
     const idParentesco = cmbParentesco.value;
@@ -264,8 +299,9 @@ function agregarTutorAListaIns() {
     const primerNombre = document.getElementById('txtPrimerNombreTutor').value.trim();
     const primerApellido = document.getElementById('txtPrimerApellidoTutor').value.trim();
     const celular = document.getElementById('txtCelularTutor').value.trim();
-    if (!idParentesco || !primerNombre || !primerApellido || !celular) {
-    mensajeError('Debe completar Parentesco, Primer Nombre, Primer Apellido y Teléfono Celular del tutor.');
+    const cedula = document.getElementById('txtCedulaTutor').value.trim();
+    if (!idParentesco || !primerNombre || !primerApellido || !cedula) {
+    mensajeError('Debe completar Parentesco, Primer Nombre, Primer Apellido y Cédula del tutor.');
     return;
     }
     const idTutor = document.getElementById('hdnIdTutorEncontrado').value || null;
@@ -368,6 +404,7 @@ function limpiarCamposTutorIns() {
     document.getElementById('txtTelTrabajoTutor').value = '';
     document.getElementById('txtCorreoTutor').value = '';
     document.getElementById('cmbOcupacionTutor').value = '';
+    document.getElementById('cmbOcupacionTutor').dispatchEvent(new Event('change'));
     document.getElementById('cmbNivelAcademicoTutor').value = '';
     document.getElementById('cmbProvinciaTutor').value = '';
     document.getElementById('cmbMunicipioTutor').innerHTML = 'Seleccione...';
@@ -555,6 +592,10 @@ function limpiarFormularioInscripcion() {
     limpiarCamposTutorIns();
 
     document.getElementById('txtFechaInscripcion').value = obtenerFechaHoyDMY();
+
+    // Regresar a la pestaña 1: Estudiante y Acta y enfocar el Código SIGERD
+    cambiarPestanaInscripcion('tab-estudiante-btn');
+    setTimeout(() => document.getElementById('txtCodigoSigerd')?.focus(), 150);
 
 }
 

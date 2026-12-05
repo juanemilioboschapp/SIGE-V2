@@ -761,3 +761,11 @@ document.addEventListener('keydown', function (e) {
         }
     }
 });
+
+// Desactivar ventanas de autocompletado del navegador (ej. guardar licencias/pasaportes)
+document.addEventListener('focusin', (e) => {
+    if (e.target.tagName === 'INPUT' && !e.target.hasAttribute('autocomplete')) {
+        e.target.setAttribute('autocomplete', 'off');
+    }
+});
+

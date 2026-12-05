@@ -15,13 +15,25 @@ async function inicializarActualizarEstudiante() {
             cargarCatalogosPersonalesAct(),
             cargarCatalogosTutoresAct(),
             cargarCatalogoDocumentosAct(),
-            cargarCatalogosSaludAct()
+            cargarCatalogosSaludAct(),
         ]);
+
+        [
+            'cmbNacionalidadEstAct',
+            'cmbProvinciaNacEstAct',
+            'cmbMunicipioNacEstAct',
+            'cmbOficialiaEstAct',
+            'cmbOcupacionTutorAct',
+            'cmbProvinciaTutorAct',
+            'cmbMunicipioTutorAct'
+        ].forEach(id => hacerSelectBuscable(id));
+
     } catch (error) {
         console.error('Error cargando catálogos:', error);
         if (typeof mensajeError === 'function') mensajeError('Error cargando los catálogos.');
     }
 }
+
 
 function cambiarPestanaActEst(idBotonTab) {
     const boton = document.getElementById(idBotonTab);
@@ -188,9 +200,16 @@ async function seleccionarEstudianteAct(idEstudiante) {
         document.getElementById('cmbProvinciaNacEstAct').value = e.id_provincia_nacimiento || '';
         if (e.id_provincia_nacimiento) {
             await cargarMunicipiosAct('cmbProvinciaNacEstAct', 'cmbMunicipioNacEstAct', e.id_municipio_nacimiento);
+        } else {
+            document.getElementById('cmbMunicipioNacEstAct').innerHTML = '<option value="">Seleccione...</option>';
         }
 
         document.getElementById('cmbOficialiaEstAct').value = e.id_oficialia || '';
+
+        // Sincronizar los textos visibles de los combos con buscador
+        ['cmbNacionalidadEstAct', 'cmbProvinciaNacEstAct', 'cmbMunicipioNacEstAct', 'cmbOficialiaEstAct']
+            .forEach(id => document.getElementById(id)?.dispatchEvent(new Event('change')));
+
         document.getElementById('txtLibroActaAct').value = e.libro || '';
         document.getElementById('txtFolioActaAct').value = e.folio || '';
         document.getElementById('txtNoActaAct').value = e.no_acta || '';
@@ -216,8 +235,8 @@ async function seleccionarEstudianteAct(idEstudiante) {
         }));
         renderizarTablaTutoresAct();
 
-        // Renderizar documentos
-        renderizarTablaDocumentosAct(ficha.documentos || []);
+        // Renderizar documentos y salud
+        await renderizarTablaDocumentosAct(ficha.documentos || []);
         renderizarTablasSaludAct(ficha.vacunas || [], ficha.enfermedades || []);
         cambiarPestanaActEst('tab-est-act-btn');
     } catch (err) {
@@ -225,6 +244,7 @@ async function seleccionarEstudianteAct(idEstudiante) {
         Swal.fire('Error', 'No se pudo cargar la ficha del estudiante.', 'error');
     }
 }
+
 
 function renderizarTablaTutoresAct() {
     const tbody = document.getElementById('tbodyTutoresAct');
@@ -325,11 +345,28 @@ async function llenarCamposFormularioTutorAct(d) {
     document.getElementById('cmbOcupacionTutorAct').value = d.id_ocupacion || '';
     document.getElementById('cmbNivelAcademicoTutorAct').value = d.id_nivel_academico || '';
     document.getElementById('cmbProvinciaTutorAct').value = d.id_provincia || '';
-    if (d.id_provincia) await cargarMunicipiosAct('cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', d.id_municipio);
+
+    if (d.id_provincia) {
+        await cargarMunicipiosAct('cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', d.id_municipio);
+    } else {
+        document.getElementById('cmbMunicipioTutorAct').innerHTML = '<option value="">Seleccione...</option>';
+    }
+
     document.getElementById('txtBarrioTutorAct').value = d.barrio || '';
     document.getElementById('txtCalleTutorAct').value = d.calle || '';
     document.getElementById('txtNoCasaTutorAct').value = d.no_casa || '';
+
+    // Sincronizar los textos visibles sin disparar el 'change' que recarga municipios
+    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct'].forEach(id => {
+        const sel = document.getElementById(id);
+        const inp = sel?.parentElement?.querySelector('input[type="text"]');
+        if (sel && inp) {
+            const opt = sel.options[sel.selectedIndex];
+            inp.value = (opt && opt.value) ? opt.text : '';
+        }
+    });
 }
+
 
 function quitarTutorListaAct(idx) {
     tutoresFichaAct.splice(idx, 1);
@@ -340,14 +377,32 @@ function limpiarFormularioTutorAct() {
     document.getElementById('hdnIndiceTutorEditandoAct').value = '-1';
     document.getElementById('hdnIdTutorEditandoAct').value = '';
     document.getElementById('hdnIdEstTutorEditandoAct').value = '';
+
     ['cmbParentescoTutorAct', 'txtPrimerNombreTutorAct', 'txtSegundoNombreTutorAct', 'txtPrimerApellidoTutorAct',
      'txtSegundoApellidoTutorAct', 'txtCedulaTutorAct', 'txtPasaporteTutorAct', 'txtCelularTutorAct',
      'txtTelTrabajoTutorAct', 'txtCorreoTutorAct', 'cmbOcupacionTutorAct', 'cmbNivelAcademicoTutorAct',
      'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'txtBarrioTutorAct', 'txtCalleTutorAct', 'txtNoCasaTutorAct'
-    ].forEach(id => document.getElementById(id).value = '');
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+
+    const cmbMun = document.getElementById('cmbMunicipioTutorAct');
+    if (cmbMun) cmbMun.innerHTML = '<option value="">Seleccione...</option>';
+
     ['chkContactoPrincipalAct', 'chkViveConEstudianteAct', 'chkTutorLegalAct', 'chkTutorFallecidoAct']
-        .forEach(id => document.getElementById(id).checked = false);
+        .forEach(id => {
+            const chk = document.getElementById(id);
+            if (chk) chk.checked = false;
+        });
+
+    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct'].forEach(id => {
+        const sel = document.getElementById(id);
+        const inp = sel?.parentElement?.querySelector('input[type="text"]');
+        if (inp) inp.value = '';
+    });
 }
+
 
 function guardarTutorEnFichaAct() {
     const selPar = document.getElementById('cmbParentescoTutorAct');
@@ -397,17 +452,25 @@ function guardarTutorEnFichaAct() {
 }
 
 function renderizarTablaDocumentosAct(docsDepositados) {
-    const tbody = document.getElementById('tbodyDocumentosAct');
-    tbody.innerHTML = catalogoDocumentosAct.map(doc => {
+    const col1 = document.getElementById('tbodyDocumentosActCol1');
+    const col2 = document.getElementById('tbodyDocumentosActCol2');
+    if (!col1 || !col2) return;
+
+    const mitad = Math.ceil(catalogoDocumentosAct.length / 2);
+    const crearFilas = (lista) => lista.map(doc => {
         const previo = docsDepositados.find(d => String(d.id_tipo_documento) === String(doc.id_tipo_documento));
         return `<tr data-id-doc="${doc.id_tipo_documento}">
             <td class="text-center"><input type="checkbox" class="form-check-input chk-doc-act" ${previo ? 'checked' : ''}></td>
-            <td>${doc.nombre_documento}</td>
+            <td class="small">${doc.nombre_documento}</td>
             <td><span class="badge ${doc.obligatorio ? 'bg-danger' : 'bg-secondary'}">${doc.obligatorio ? 'Obligatorio' : 'Opcional'}</span></td>
             <td><input type="text" class="form-control form-control-sm txt-obs-doc-act" value="${previo?.observacion || ''}"></td>
         </tr>`;
     }).join('');
+
+    col1.innerHTML = crearFilas(catalogoDocumentosAct.slice(0, mitad));
+    col2.innerHTML = crearFilas(catalogoDocumentosAct.slice(mitad));
 }
+
 
 function renderizarTablasSaludAct(vacunasEst, enfermedadesEst) {
     const tbodyVac = document.getElementById('tbodyVacunasAct');
@@ -469,8 +532,8 @@ async function guardarCambiosFichaAct() {
         activo: document.getElementById('chkEstudianteActivoAct').checked
     };
 
-    const documentosSeleccionados = [];
-    document.querySelectorAll('#tbodyDocumentosAct tr[data-id-doc]').forEach(tr => {
+        const documentosSeleccionados = [];
+    document.querySelectorAll('#pane-doc-act tr[data-id-doc]').forEach(tr => {
         if (tr.querySelector('.chk-doc-act').checked) {
             documentosSeleccionados.push({
                 id_tipo_documento: tr.dataset.idDoc,
@@ -478,6 +541,7 @@ async function guardarCambiosFichaAct() {
             });
         }
     });
+
 
         const vacunasSeleccionadas = [];
     document.querySelectorAll('#tbodyVacunasAct tr[data-id-vac]').forEach(tr => {
@@ -500,7 +564,7 @@ async function guardarCambiosFichaAct() {
     });
 
 
-    try {
+        try {
         await guardarActualizacionEstudianteBD({
             idEstudiante,
             datosEstudiante,
@@ -509,11 +573,13 @@ async function guardarCambiosFichaAct() {
             vacunasSeleccionadas,
             enfermedadesSeleccionadas
         });
-        Swal.fire('Actualizado', 'La ficha del estudiante, sus tutores y documentos se actualizaron correctamente.', 'success');
+        await Swal.fire('Actualizado', 'La ficha del estudiante, tutores, documentos y salud se actualizaron correctamente.', 'success');
+        cambiarPestanaActEst('tab-est-act-btn');
     } catch (err) {
         console.error(err);
         Swal.fire('Error', err.message || 'Error al guardar los cambios.', 'error');
     }
+
 }
 
 function limpiarModuloActEst() {

@@ -361,34 +361,49 @@
                     </div>
                 </div>
 
-                <!-- PESTAÑA 3: DOCUMENTOS -->
+                 <!-- PESTAÑA 3: DOCUMENTOS EN DOS COLUMNAS -->
                 <div class="tab-pane fade" id="pane-doc-act" role="tabpanel">
-                    <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
-                        <table class="table table-sm table-striped align-middle mb-0">
-                            <thead class="table-light sticky-top">
-                                <tr>
-                                    <th style="width: 70px;" class="text-center">Entregó</th>
-                                    <th>Documento</th>
-                                    <th style="width: 120px;">Requisito</th>
-                                    <th>Observación</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbodyDocumentosAct"></tbody>
-                        </table>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 55px;" class="text-center">Entregó</th>
+                                        <th>Documento</th>
+                                        <th style="width: 95px;">Requisito</th>
+                                        <th>Observación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyDocumentosActCol1"></tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 55px;" class="text-center">Entregó</th>
+                                        <th>Documento</th>
+                                        <th style="width: 95px;">Requisito</th>
+                                        <th>Observación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyDocumentosActCol2"></tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                         <button type="button" class="btn btn-success btn-sm" onclick="cambiarPestanaActEst('tab-tut-act-btn')">
                             <i class="bi bi-arrow-left me-1"></i> Anterior
                         </button>
-
                         <button type="button" class="btn btn-primary btn-sm" onclick="cambiarPestanaActEst('tab-salud-act-btn')">
                             Siguiente: Salud <i class="bi bi-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
 
-                                <!-- PESTAÑA 4: SALUD (VACUNAS Y ENFERMEDADES) -->
+
+                <!-- PESTAÑA 4: SALUD (VACUNAS Y ENFERMEDADES) -->
                 <div class="tab-pane fade" id="pane-salud-act" role="tabpanel">
                     <div class="row g-3">
                         <!-- COLUMNA IZQUIERDA: VACUNAS -->
