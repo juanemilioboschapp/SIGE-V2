@@ -72,8 +72,52 @@ function configurarEventosInscripcion() {
     document.getElementById('btnLimpiarInscripcion')
         .addEventListener('click', limpiarFormularioInscripcion);
 
+    const inpCedTutor = document.getElementById('txtCedulaTutor');
+        inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
+        inpCedTutor.addEventListener('input', () => {
+            if (limpiarSoloDigitos(inpCedTutor.value).length === 11) {
+                verificarCedulaTutorAlDigitar();
+            }
+        });
+
+
     activarMascaraFechaDMY();
 }
+
+let ultimaCedulaVerificada = '';
+
+async function verificarCedulaTutorAlDigitar() {
+    const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaTutor').value);
+    if (cedula.length !== 11) return;
+
+    // 1. Verificar si ya fue agregado a la lista temporal de esta inscripción
+    const yaEnLista = tutoresAgregadosIns.some(t => limpiarSoloDigitos(t.datosTutor.cedula) === cedula);
+    if (yaEnLista) {
+        mensajeError('Este tutor ya fue agregado a la lista de esta inscripción.');
+        document.getElementById('txtCedulaTutor').value = '';
+        return;
+    }
+
+    // 2. Consultar en Supabase (primero sin guiones, y si no aparece, con guiones)
+    const idActual = document.getElementById('hdnIdTutorEncontrado').value;
+    if (!idActual) {
+        try {
+            const cedulaConGuiones = cedula.replace(/(\d{3})(\d{7})(\d{1})/, '$1-$2-$3');
+            let tutor = await buscarTutorPorDocumento(cedula);
+            if (!tutor) {
+                tutor = await buscarTutorPorDocumento(cedulaConGuiones);
+            }
+
+            if (tutor) {
+                document.getElementById('txtBuscarDocTutor').value = tutor.cedula;
+                await buscarTutorExistenteIns();
+            }
+        } catch (error) {
+            console.error('Error verificando cédula del tutor:', error);
+        }
+    }
+}
+
 
 // ---------------------------------------------------------
 // CARGA DE COMBOS Y CATÁLOGOS
@@ -341,6 +385,11 @@ function agregarTutorAListaIns() {
         return;
     }
 
+    if (tutoresAgregadosIns.some(t => t.datosTutor.cedula === cedula)) {
+    mensajeError('Ya existe un tutor con esta cédula en la lista.');
+    return;
+    }
+
     const idTutor = document.getElementById('hdnIdTutorEncontrado').value || null;
     const esPrincipal = document.getElementById('chkContactoPrincipal').checked;
 
@@ -439,7 +488,13 @@ function eliminarTutorListaIns(indice) {
 function limpiarCamposTutorIns() {
     document.getElementById('hdnIdTutorEncontrado').value = '';
     document.getElementById('txtBuscarDocTutor').value = '';
-    document.getElementById('cmbParentescoTutor').value = '';
+    
+    // Limpiar parentesco (valor y actualización visual)
+    const cmbParentesco = document.getElementById('cmbParentescoTutor');
+    cmbParentesco.value = '';
+    cmbParentesco.selectedIndex = 0;
+    cmbParentesco.dispatchEvent(new Event('change'));
+
     document.getElementById('txtPrimerNombreTutor').value = '';
     document.getElementById('txtSegundoNombreTutor').value = '';
     document.getElementById('txtPrimerApellidoTutor').value = '';
@@ -453,13 +508,28 @@ function limpiarCamposTutorIns() {
     document.getElementById('cmbOcupacionTutor').dispatchEvent(new Event('change'));
     document.getElementById('cmbNivelAcademicoTutor').value = '';
     document.getElementById('cmbProvinciaTutor').value = '';
-    document.getElementById('cmbMunicipioTutor').innerHTML = 'Seleccione...';
+    document.getElementById('cmbMunicipioTutor').innerHTML = '<option value="">Seleccione...</option>';
     document.getElementById('txtBarrioTutor').value = '';
     document.getElementById('txtCalleTutor').value = '';
     document.getElementById('txtNoCasaTutor').value = '';
+    
+    // Desmarcar todos los checkboxes del bloque
     document.getElementById('chkContactoPrincipal').checked = false;
+    document.getElementById('chkViveConEstudiante').checked = false;
+    document.getElementById('chkTutorLegal').checked = false;
+    document.getElementById('chkTutorFallecido').checked = false;
+    document.getElementById('chkTutorFallecido').dispatchEvent(new Event('change'));
+
+    // Paso 3: Limpiar visualmente los inputs generados por hacerSelectBuscable()
+    ['cmbParentescoTutor', 'cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor'].forEach(id => {
+        const sel = document.getElementById(id);
+        const inp = sel?.parentElement?.querySelector('input[type="text"]');
+        if (inp) inp.value = '';
+    });
+
     document.getElementById('lblEstadoTutor').textContent = 'Listo para agregar otro tutor si es necesario.';
 }
+
 
     // ---------------------------------------------------------
     // GUARDAR INSCRIPCIÓN COMPLETA
