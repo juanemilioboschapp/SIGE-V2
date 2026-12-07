@@ -1,26 +1,30 @@
 async function obtenerOrdenanzasCurriculares() {
+    const { data, error } = await supabaseClient
+        .from('ordenanzas_tabla')
+        .select(`
+            id_ordenanza, 
+            ordenanza, 
+            ordenanzas_tipos_tabla (tipos_ordenanza_tabla (tipo_ordenanza)),
+            id_forma_evaluacion, 
+            formas_evaluacion_tabla ( forma_evaluacion )
+        `)
+        .eq('activo', true)
+        .order('ordenanza');
 
-    const { data, error } =
-        await supabaseClient
-            .from('ordenanzas_tabla')
-            .select(`id_ordenanza, ordenanza, ordenanzas_tipos_tabla (tipos_ordenanza_tabla (tipo_ordenanza)),
-            id_forma_evaluacion, formas_evaluacion_tabla ( forma_evaluacion )`)
-            .eq('activo', true)
-            .order('ordenanza');
+    if (error) {
+        throw error;
+    }
 
-    if (error) {throw error;}
-
-    return data.filter(ordenanza =>
-
-        ordenanza.ordenanzas_tipos_tabla?.some(
-            relacion =>
-                relacion.tipos_ordenanza_tabla?.tipo_ordenanza
-                    ?.toUpperCase()
-                    .includes('CURRICULAR')
-        )
-
-    );
-
+    return data.filter(ordenanza => {
+        if (!ordenanza.ordenanzas_tipos_tabla || ordenanza.ordenanzas_tipos_tabla.length === 0) {
+            return true;
+        }
+        return ordenanza.ordenanzas_tipos_tabla.some(relacion =>
+            relacion.tipos_ordenanza_tabla?.tipo_ordenanza
+                ?.toUpperCase()
+                .includes('CURRICULAR')
+        );
+    });
 }
 
 async function obtenerTitulosPorModalidad(idModalidad) {

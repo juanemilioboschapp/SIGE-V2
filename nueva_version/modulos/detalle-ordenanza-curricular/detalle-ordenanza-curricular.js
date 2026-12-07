@@ -453,9 +453,6 @@ document
         );
 
     });
-
-    
-
 }
 
 async function abrirNuevoDetalleOrdenanza() {

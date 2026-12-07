@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     iniciarAplicacion();
+    desactivarAutocompletadoGlobal();
+
 });
 
 // 2. Control único para abrir/cerrar submenús del navbar
@@ -46,9 +48,6 @@ document.addEventListener('click', function (e) {
         });
     }
 });
-
-
-document.addEventListener('DOMContentLoaded', iniciarAplicacion);
 
 async function iniciarAplicacion() {
     const { data } = await supabaseClient.auth.getSession();
@@ -148,12 +147,14 @@ async function aplicarPermisosMenu(emailUsuario) {
 
 
 // Posicionar el cursor automáticamente en el primer campo visible al abrir cualquier modal
-document.addEventListener('shown.bs.modal', (e) => {
-    const primerCampo = e.target.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
-    if (primerCampo) {
-        primerCampo.focus();
-    }
-});
+    document.addEventListener('shown.bs.modal', (e) => {
+        desactivarAutocompletadoGlobal(e.target);
+        const primerCampo = e.target.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+        if (primerCampo) {
+            primerCampo.focus();
+        }
+    });
+
 
 function configurarMenus() {
     // Configurar clics en los módulos
@@ -200,6 +201,14 @@ function configurarMenus() {
 
 async function cargarModulo(nombreModulo) {
 
+    document.addEventListener('shown.bs.modal', (e) => {
+    desactivarAutocompletadoGlobal(e.target);
+    const primerCampo = e.target.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    if (primerCampo) {
+        primerCampo.focus();
+    }
+    });
+
     // Seguridad: impedir cargar el módulo si el rol no tiene permiso
     if (!modulosPermitidosUsuario.includes(nombreModulo)) {
         Swal.fire('Acceso denegado', 'No tienes permiso para acceder a este módulo.', 'warning');
@@ -230,6 +239,10 @@ async function cargarModulo(nombreModulo) {
     const html = await respuesta.text();
 
     document.getElementById('contenidoPrincipal').innerHTML = html;
+
+    document.getElementById('contenidoPrincipal').innerHTML = html;
+    desactivarAutocompletadoGlobal(document.getElementById('contenidoPrincipal'));
+
 
     if (nombreModulo === 'modalidades') {
         if (!window.modalidadesCargado) {
@@ -762,10 +775,22 @@ document.addEventListener('keydown', function (e) {
     }
 });
 
-// Desactivar ventanas de autocompletado del navegador (ej. guardar licencias/pasaportes)
-document.addEventListener('focusin', (e) => {
-    if (e.target.tagName === 'INPUT' && !e.target.hasAttribute('autocomplete')) {
-        e.target.setAttribute('autocomplete', 'off');
-    }
-});
+function desactivarAutocompletadoGlobal(contenedor = document) {
+    contenedor.querySelectorAll('form').forEach(form => {
+        form.setAttribute('autocomplete', 'off');
+    });
+
+    contenedor.querySelectorAll('input, select, textarea').forEach((campo, idx) => {
+        if (campo.type !== 'password') {
+            campo.setAttribute('autocomplete', 'one-time-code');
+            if (!campo.getAttribute('name')) {
+                campo.setAttribute('name', `campo_no_autofill_${Date.now()}_${idx}`);
+            }
+        }
+        campo.setAttribute('data-lpignore', 'true');
+        campo.setAttribute('data-form-type', 'other');
+    });
+}
+
+
 
