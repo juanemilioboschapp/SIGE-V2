@@ -13,6 +13,14 @@ async function inicializarReinscripcion() {
         document.getElementById('txtFechaReinscripcion').value = obtenerFechaHoyDMY();
     }
 
+        // Cédulas (Estudiante y Tutor)
+    aplicarMascaraCedula(document.getElementById('txtCedulaEstReins'));
+    aplicarMascaraCedula(document.getElementById('txtCedulaTutorReins'));
+
+    // Teléfonos y Celulares del Tutor
+    aplicarMascaraTelefono(document.getElementById('txtCelularTutorReins'));
+    aplicarMascaraTelefono(document.getElementById('txtTelTrabajoTutorReins'));
+
     configurarEventosReinscripcion();
 
     try {
@@ -290,7 +298,11 @@ async function seleccionarEstudianteReins(indice) {
         document.getElementById('txtSegundoNombreEstReins').value = est.segundo_nombre || '';
         document.getElementById('txtPrimerApellidoEstReins').value = est.primer_apellido || '';
         document.getElementById('txtSegundoApellidoEstReins').value = est.segundo_apellido || '';
-        document.getElementById('txtCedulaEstReins').value = est.cedula || '';
+
+        const inpCedEst = document.getElementById('txtCedulaEstReins');
+        inpCedEst.value = est.cedula || '';
+        inpCedEst.dispatchEvent(new Event('input'));
+
         document.getElementById('txtPasaporteEstReins').value = est.pasaporte || '';
         document.getElementById('cmbProvinciaNacEstReins').value = est.id_provincia_nacimiento || '';
 
@@ -317,8 +329,6 @@ async function seleccionarEstudianteReins(indice) {
         document.getElementById('txtOtrasEnfermedadesReins').value = est.otras_enfermedades || '';
         renderizarTablasSaludReins(ficha.vacunas, ficha.enfermedades);
 
-
-        // Dejar limpia la pestaña 4 (Nueva Asignación Académica)
         document.getElementById('cmbAnoEscolarReins').value = '';
         document.getElementById('cmbGradoReins').value = '';
         document.getElementById('cmbSeccionReins').value = '';
@@ -326,7 +336,6 @@ async function seleccionarEstudianteReins(indice) {
         document.getElementById('cmbTituloReins').innerHTML = '<option value="">Seleccione...</option>';
         document.getElementById('txtFechaReinscripcion').value = obtenerFechaHoyDMY();
 
-        // Sincronizar los textos visibles de todos los combos buscables
         sincronizarCombosBuscablesReins([
             'cmbNacionalidadEstReins',
             'cmbProvinciaNacEstReins',
@@ -345,7 +354,6 @@ async function seleccionarEstudianteReins(indice) {
         mensajeError('Error cargando la ficha completa del estudiante.');
     }
 }
-
 
 function renderizarHistorialReins(historial) {
     const tbody = document.getElementById('tbodyHistorialInscripcionesReins');
@@ -422,16 +430,22 @@ function renderizarTablaTutoresReins() {
     tutoresFichaReins.forEach(function (item, idx) {
         const d = item.datosTutor;
         const nombre = [d.primer_nombre, d.segundo_nombre, d.primer_apellido, d.segundo_apellido].filter(Boolean).join(' ');
-        const doc = d.cedula || d.pasaporte || 'N/A';
+        const doc = d.cedula
+            ? d.cedula.replace(/(\d{3})(\d{7})(\d{1})/, '$1-$2-$3')
+            : (d.pasaporte || 'N/A');
+        const celFormateado = d.telefono_celular
+            ? d.telefono_celular.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')
+            : '';
         const roles = (item.es_contacto_principal ? '<span class="badge bg-primary me-1">Principal</span>' : '') +
                       (item.es_tutor_legal ? '<span class="badge bg-info text-dark">Legal</span>' : '');
 
-        html += '<tr><td>' + item.nombre_parentesco + '</td><td>' + nombre + '</td><td>' + doc + '</td><td>' + (d.telefono_celular || '') + '</td><td>' + (roles || '-') + '</td>';
+        html += '<tr><td>' + item.nombre_parentesco + '</td><td>' + nombre + '</td><td>' + doc + '</td><td>' + celFormateado + '</td><td>' + (roles || '-') + '</td>';
         html += '<td class="text-center"><button type="button" class="btn btn-sm btn-warning py-0 px-1 me-1" onclick="editarTutorReins(' + idx + ')"><i class="bi bi-pencil"></i></button>';
         html += '<button type="button" class="btn btn-sm btn-danger py-0 px-1" onclick="eliminarTutorReins(' + idx + ')"><i class="bi bi-trash"></i></button></td></tr>';
     });
     tbody.innerHTML = html;
 }
+
 
 async function editarTutorReins(indice) {
     const item = tutoresFichaReins[indice];
@@ -446,10 +460,21 @@ async function editarTutorReins(indice) {
     document.getElementById('txtSegundoNombreTutorReins').value = d.segundo_nombre || '';
     document.getElementById('txtPrimerApellidoTutorReins').value = d.primer_apellido || '';
     document.getElementById('txtSegundoApellidoTutorReins').value = d.segundo_apellido || '';
-    document.getElementById('txtCedulaTutorReins').value = d.cedula || '';
+    
+    const inpCedTut = document.getElementById('txtCedulaTutorReins');
+        inpCedTut.value = d.cedula || ''; // (o tutor.cedula en buscarTutorExistenteReins)
+        inpCedTut.dispatchEvent(new Event('input'));
+
     document.getElementById('txtPasaporteTutorReins').value = d.pasaporte || '';
-    document.getElementById('txtCelularTutorReins').value = d.telefono_celular || '';
-    document.getElementById('txtTelTrabajoTutorReins').value = d.telefono_trabajo || '';
+    
+    const inpCelTut = document.getElementById('txtCelularTutorReins');
+        inpCelTut.value = d.telefono_celular || ''; // (o tutor.telefono_celular)
+        inpCelTut.dispatchEvent(new Event('input'));
+
+        const inpTelTrabTut = document.getElementById('txtTelTrabajoTutorReins');
+        inpTelTrabTut.value = d.telefono_trabajo || ''; // (o tutor.telefono_trabajo)
+        inpTelTrabTut.dispatchEvent(new Event('input'));
+
     document.getElementById('txtCorreoTutorReins').value = d.correo || '';
     document.getElementById('cmbOcupacionTutorReins').value = d.id_ocupacion || '';
     document.getElementById('cmbNivelAcademicoTutorReins').value = d.id_nivel_academico || '';
@@ -490,11 +515,13 @@ function eliminarTutorReins(indice) {
 }
 
 async function buscarTutorExistenteReins() {
-    const doc = document.getElementById('txtBuscarDocTutorReins').value.trim();
-    if (!doc) {
+    const rawDoc = document.getElementById('txtBuscarDocTutorReins').value.trim();
+    if (!rawDoc) {
         mensajeError('Ingrese la cédula o pasaporte del tutor.');
         return;
     }
+
+    const doc = /^[0-9-]+$/.test(rawDoc) ? limpiarSoloDigitos(rawDoc) : rawDoc;
 
     try {
         const tutor = await buscarTutorPorDocumento(doc);
@@ -502,7 +529,11 @@ async function buscarTutorExistenteReins() {
             document.getElementById('hdnIdTutorEditandoReins').value = '';
             document.getElementById('lblEstadoTutorReins').innerHTML =
                 '<span class="text-warning fw-semibold">Tutor no encontrado. Complete los campos para registrarlo.</span>';
-            document.getElementById('txtCedulaTutorReins').value = doc;
+            if (/^\d{11}$/.test(doc)) {
+                const inpCed = document.getElementById('txtCedulaTutorReins');
+                inpCed.value = doc;
+                inpCed.dispatchEvent(new Event('input'));
+            }
             return;
         }
 
@@ -513,10 +544,21 @@ async function buscarTutorExistenteReins() {
         document.getElementById('txtSegundoNombreTutorReins').value = tutor.segundo_nombre || '';
         document.getElementById('txtPrimerApellidoTutorReins').value = tutor.primer_apellido || '';
         document.getElementById('txtSegundoApellidoTutorReins').value = tutor.segundo_apellido || '';
-        document.getElementById('txtCedulaTutorReins').value = tutor.cedula || '';
+
+        const inpCedTut = document.getElementById('txtCedulaTutorReins');
+        inpCedTut.value = tutor.cedula || '';
+        inpCedTut.dispatchEvent(new Event('input'));
+
         document.getElementById('txtPasaporteTutorReins').value = tutor.pasaporte || '';
-        document.getElementById('txtCelularTutorReins').value = tutor.telefono_celular || '';
-        document.getElementById('txtTelTrabajoTutorReins').value = tutor.telefono_trabajo || '';
+
+        const inpCelTut = document.getElementById('txtCelularTutorReins');
+        inpCelTut.value = tutor.telefono_celular || '';
+        inpCelTut.dispatchEvent(new Event('input'));
+
+        const inpTelTrabTut = document.getElementById('txtTelTrabajoTutorReins');
+        inpTelTrabTut.value = tutor.telefono_trabajo || '';
+        inpTelTrabTut.dispatchEvent(new Event('input'));
+
         document.getElementById('txtCorreoTutorReins').value = tutor.correo || '';
         document.getElementById('cmbOcupacionTutorReins').value = tutor.id_ocupacion || '';
         document.getElementById('cmbNivelAcademicoTutorReins').value = tutor.id_nivel_academico || '';
@@ -547,17 +589,23 @@ async function buscarTutorExistenteReins() {
     }
 }
 
-
 function guardarTutorEnFichaReins() {
     const cmbPar = document.getElementById('cmbParentescoTutorReins');
     const idParentesco = cmbPar.value;
     const nombreParentesco = cmbPar.options[cmbPar.selectedIndex] ? cmbPar.options[cmbPar.selectedIndex].text : '';
     const primerNombre = document.getElementById('txtPrimerNombreTutorReins').value.trim();
     const primerApellido = document.getElementById('txtPrimerApellidoTutorReins').value.trim();
-    const celular = document.getElementById('txtCelularTutorReins').value.trim();
+    const cedulaLimpia = limpiarSoloDigitos(document.getElementById('txtCedulaTutorReins').value);
+    const celularLimpio = limpiarSoloDigitos(document.getElementById('txtCelularTutorReins').value);
+    const telTrabajoLimpio = limpiarSoloDigitos(document.getElementById('txtTelTrabajoTutorReins').value);
 
-    if (!idParentesco || !primerNombre || !primerApellido || !celular) {
+    if (!idParentesco || !primerNombre || !primerApellido || !celularLimpio) {
         mensajeError('Complete Parentesco, Primer Nombre, Primer Apellido y Teléfono Celular del tutor.');
+        return;
+    }
+
+    if (cedulaLimpia && cedulaLimpia.length !== 11) {
+        mensajeError('Si ingresa cédula del tutor, debe contener 11 dígitos.');
         return;
     }
 
@@ -584,10 +632,10 @@ function guardarTutorEnFichaReins() {
             segundo_nombre: document.getElementById('txtSegundoNombreTutorReins').value.trim() || null,
             primer_apellido: primerApellido,
             segundo_apellido: document.getElementById('txtSegundoApellidoTutorReins').value.trim() || null,
-            cedula: document.getElementById('txtCedulaTutorReins').value.trim() || null,
+            cedula: cedulaLimpia,
             pasaporte: document.getElementById('txtPasaporteTutorReins').value.trim() || null,
-            telefono_celular: celular,
-            telefono_trabajo: document.getElementById('txtTelTrabajoTutorReins').value.trim() || null,
+            telefono_celular: celularLimpio,
+            telefono_trabajo: telTrabajoLimpio,
             correo: document.getElementById('txtCorreoTutorReins').value.trim() || null,
             id_ocupacion: document.getElementById('cmbOcupacionTutorReins').value || null,
             id_nivel_academico: document.getElementById('cmbNivelAcademicoTutorReins').value || null,
@@ -753,7 +801,7 @@ async function guardarReinscripcionCompleta() {
             folio: document.getElementById('txtFolioActaReins').value.trim() || null,
             no_acta: document.getElementById('txtNoActaReins').value.trim() || null,
             ano_acta: document.getElementById('txtAnoActaReins').value.trim() || null,
-            cedula: document.getElementById('txtCedulaEstReins').value.trim() || null,
+            cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstReins').value),
             pasaporte: document.getElementById('txtPasaporteEstReins').value.trim() || null,
             id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstReins').value || null,
             observacion_familiar: document.getElementById('txtObservacionFamiliarEstReins').value.trim() || null,

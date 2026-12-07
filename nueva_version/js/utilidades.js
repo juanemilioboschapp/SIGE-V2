@@ -358,5 +358,131 @@ function hacerSelectBuscable(idSelect) {
     sincronizarTexto();
 }
 
+let modulosPermitidosUsuario = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Desactivar el auto-toggle de Bootstrap en el navbar para evitar que choque con nuestro control
+    document.querySelectorAll('#menuPrincipalNavbar [data-bs-toggle="dropdown"]').forEach(el => {
+        el.removeAttribute('data-bs-toggle');
+    });
+
+    iniciarAplicacion();
+    desactivarAutocompletadoGlobal();
+
+});
+
+// 2. Control único para abrir/cerrar submenús del navbar
+document.addEventListener('click', function (e) {
+    const toggle = e.target.closest('#menuPrincipalNavbar .dropdown-toggle');
+
+    if (toggle) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (toggle.classList.contains('disabled')) return;
+
+        const menu = toggle.nextElementSibling;
+        if (!menu) return;
+
+        const estabaAbierto = menu.classList.contains('show');
+
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+
+        if (!estabaAbierto) {
+            menu.classList.add('show');
+            toggle.classList.add('show');
+            toggle.setAttribute('aria-expanded', 'true');
+        }
+        return;
+    }
+
+    if (!e.target.closest('#menuPrincipalNavbar .dropdown')) {
+        document.querySelectorAll('#menuPrincipalNavbar .dropdown-menu.show').forEach(m => {
+            m.classList.remove('show');
+            m.previousElementSibling?.classList.remove('show');
+            m.previousElementSibling?.setAttribute('aria-expanded', 'false');
+        });
+    }
+});
+
+async function iniciarAplicacion() {
+    const { data } = await supabaseClient.auth.getSession();
+    const sesion = data.session;
+
+    if (!sesion) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    document.getElementById('usuario').textContent = sesion.user.email;
+
+    // 1. Cargar y aplicar permisos del menú según el rol del usuario
+    await aplicarPermisosMenu(sesion.user.email);
+
+    configurarMenus();
+
+    await cargarCentroSidebar();
+
+    // 2. Cargar dashboard si tiene permiso, o el primer módulo que sí tenga permitido
+    if (modulosPermitidosUsuario.includes('dashboard')) {
+        cargarModulo('dashboard');
+    } else if (modulosPermitidosUsuario.length > 0) {
+        cargarModulo(modulosPermitidosUsuario[0]);
+    }
+}
+
+
+async function aplicarPermisosMenu(emailUsuario) {
+    const { data, error } = await supabaseClient
+        .from('usuarios_tabla')
+        .select(`
+            activo,
+            roles_tabla (
+                activo,
+                rol_permisos_tabla (
+                    activo,
+                    permisos_tabla (
+                        modulo,
+                        accion,
+                        activo
+                    )
+                )
+            )
+        `)
+        .eq('email', emailUsuario)
+        .single();
+
+    if (error || !data?.activo || !data?.roles_tabla?.activo) {
+        console.warn('Usuario sin rol activo o sin permisos configurados', error);
+        modulosPermitidosUsuario = [];
+    } else {
+        modulosPermitidosUsuario = data.roles_tabla.rol_permisos_tabla
+            .filter(rp => rp.activo && rp.permisos_tabla?.activo && rp.permisos_tabla?.accion === 'ver')
+            .map(rp => rp.permisos_tabla.modulo);
+    }
+
+    // Desactivar visualmente los enlaces [data-modulo] sin permiso (pero dejarlos visibles)
+    document.querySelectorAll('#menuPrincipalNavbar [data-modulo]').forEach(enlace => {
+        const modulo = enlace.getAttribute('data-modulo');
+
+        if (!modulosPermitidosUsuario.includes(modulo)) {
+            enlace.classList.add('disabled', 'text-muted');
+            enlace.setAttribute('aria-disabled', 'true');
+            enlace.setAttribute('tabindex', '-1');
+            enlace.style.pointerEvents = 'none';
+            enlace.style.opacity = '0.5';
+        } else {
+            enlace.classList.remove('disabled', 'text-muted');
+            enlace.removeAttribute('aria-disabled');
+            enlace.removeAttribute('tabindex');
+            enlace.style.pointerEvents = '';
+            enlace.style.opacity = '';
+        }
+    });
+
 
 
