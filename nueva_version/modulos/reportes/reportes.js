@@ -62,7 +62,7 @@ async function cargarOfertasReporte() {
     cmb.innerHTML = '<option value="">Todos los grados / ofertas</option>';
     if (!idAno) return;
 
-    const ofertas = await obtenerOfertasConfiguradasPorAno(idAno);
+    const ofertas = await obtenerOfertasMatriculadasPorAnoReporte(idAno);
     ofertas.forEach(o => {
         const g = o.grados_tabla?.grado || '';
         const m = o.modalidades_tabla?.modalidad || '';
@@ -524,7 +524,7 @@ function descargarArchivoBlob(blob, nombre) {
     URL.revokeObjectURL(a.href);
 }
 
-/Reporte de edades/
+//Reporte de edades
 
 function calcularEdadAnios(fechaNacStr) {
     if (!fechaNacStr) return null;

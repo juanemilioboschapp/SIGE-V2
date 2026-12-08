@@ -82,6 +82,35 @@ async function obtenerDatosReporteEdades({ id_ano, id_grado, id_modalidad, id_ti
     return data || [];
 }
 
+async function obtenerOfertasMatriculadasPorAnoReporte(id_ano) {
+    const { data, error } = await supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_grado, id_modalidad, id_titulo,
+            grados_tabla ( id_grado, grado ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo )
+        `)
+        .eq('id_ano', id_ano)
+        .eq('activo', true);
 
+    if (error) {
+        console.error('Error cargando ofertas matriculadas para reporte:', error);
+        return [];
+    }
+
+    // Eliminar duplicados y ordenar por grado
+    const mapaUnico = new Map();
+    (data || []).forEach(item => {
+        const clave = `${item.id_grado}|${item.id_modalidad}|${item.id_titulo}`;
+        if (!mapaUnico.has(clave)) {
+            mapaUnico.set(clave, item);
+        }
+    });
+
+    return Array.from(mapaUnico.values()).sort((a, b) => (a.id_grado || 0) - (b.id_grado || 0));
+}
+
+window.obtenerOfertasMatriculadasPorAnoReporte = obtenerOfertasMatriculadasPorAnoReporte;
 window.obtenerTodosAnosEscolaresReporte = obtenerTodosAnosEscolaresReporte;
 
