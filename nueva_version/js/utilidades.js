@@ -329,7 +329,7 @@ function hacerSelectBuscable(idSelect) {
                     select.value = opt.value;
                     input.value = opt.text;
                     lista.style.display = 'none';
-                    select.dispatchEvent(new Event('change'));
+                    select.dispatchEvent(new Event('change', { bubbles: true }))
                 });
                 lista.appendChild(item);
             });
@@ -410,5 +410,51 @@ function activarFormatoNombrePropio(idsCampos) {
         el.addEventListener('blur', () => {
             el.value = formatearNombrePropio(el.value);
         });
+    });
+}
+
+// Avanza automáticamente al siguiente campo visible al seleccionar una opción en cualquier combo
+function activarSaltoAutomaticoEnCombos() {
+    if (window._saltoCombosActivo) return;
+    window._saltoCombosActivo = true;
+
+    document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!el || el.tagName !== 'SELECT') return;
+        // Solo saltar si eligió una opción válida (no "Seleccione...")
+        if (!el.value) return;
+
+        // Buscar el contenedor más cercano (pestaña activa, modal o formulario principal)
+        const contenedor = el.closest('.tab-pane, .modal, form, #contenidoPrincipal') || document.body;
+
+        // Obtener todos los campos interactivos visibles y habilitados dentro de ese contenedor
+        const campos = Array.from(contenedor.querySelectorAll('input, select, textarea, button'))
+            .filter(campo => {
+                if (campo.disabled || campo.type === 'hidden') return false;
+                // Ignorar elementos ocultos (incluidos los <select> ocultos por hacerSelectBuscable)
+                if (campo.offsetParent === null) return false;
+                // Ignorar botones secundarios de búsqueda si no son el botón principal de acción
+                if (campo.tagName === 'BUTTON' && !campo.id.startsWith('btnAgregar') && !campo.id.startsWith('btnGuardar')) return false;
+                return true;
+            });
+
+        // Si el <select> está oculto por hacerSelectBuscable, tomamos su <input> visible como referencia
+        const referencia = (el.offsetParent === null && el.nextElementSibling?.tagName === 'INPUT')
+            ? el.nextElementSibling
+            : el;
+
+        const indiceActual = campos.indexOf(referencia);
+        if (indiceActual > -1 && indiceActual + 1 < campos.length) {
+            // 180ms para esperar que cierre el blur (150ms) de hacerSelectBuscable
+            setTimeout(() => {
+                const siguiente = campos[indiceActual + 1];
+                if (siguiente && !siguiente.disabled && siguiente.offsetParent !== null) {
+                    siguiente.focus();
+                    if (siguiente.tagName === 'INPUT' && (siguiente.type === 'text' || siguiente.type === 'email')) {
+                        siguiente.select();
+                    }
+                }
+            }, 180);
+        }
     });
 }

@@ -122,6 +122,17 @@ async function verificarCedulaTutorAlDigitar() {
             }
 
             if (tutor) {
+                // Marcamos el ID de inmediato para evitar doble alerta si se dispara blur mientras se muestra el modal
+                document.getElementById('hdnIdTutorEncontrado').value = tutor.id_tutor;
+
+                await Swal.fire({
+                    icon: 'info',
+                    title: 'Cédula ya registrada',
+                    text: `Esta cédula pertenece a ${tutor.primer_nombre} ${tutor.primer_apellido}. Se cargarán sus datos para vincularlo.`,
+                    confirmButtonText: 'Entendido',
+                    allowOutsideClick: false
+                });
+
                 document.getElementById('txtBuscarDocTutor').value = tutor.cedula;
                 await buscarTutorExistenteIns();
             }
@@ -130,7 +141,6 @@ async function verificarCedulaTutorAlDigitar() {
         }
     }
 }
-
 
 // ---------------------------------------------------------
 // CARGA DE COMBOS Y CATÁLOGOS
