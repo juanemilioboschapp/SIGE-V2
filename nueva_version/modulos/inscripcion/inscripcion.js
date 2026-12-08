@@ -469,6 +469,15 @@ function agregarTutorAListaIns() {
 
 function renderizarTablaTutoresIns() {
     const tbody = document.getElementById('tbodyTutoresInscripcion');
+    const badge = document.getElementById('badgeConteoTutores');
+
+    if (badge) {
+        badge.textContent = tutoresAgregadosIns.length;
+        badge.className = tutoresAgregadosIns.length > 0
+            ? 'badge bg-primary ms-1'
+            : 'badge bg-secondary ms-1';
+    }
+
     if (tutoresAgregadosIns.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted small">No se han agregado tutores aún.</td></tr>';
         return;
