@@ -25,6 +25,19 @@ async function inicializarInscripcion() {
 
     configurarEventosInscripcion();
 
+     activarFormatoNombrePropio([
+        'txtPrimerNombreEst',
+        'txtSegundoNombreEst',
+        'txtPrimerApellidoEst',
+        'txtSegundoApellidoEst',
+        'txtPrimerNombreTutor',
+        'txtSegundoNombreTutor',
+        'txtPrimerApellidoTutor',
+        'txtSegundoApellidoTutor',
+        'txtBarrioTutor',
+        'txtCalleTutor'
+    ]);
+
         // Activar filtrado rápido mientras se escribe en combos largos
     [
         'cmbNacionalidadEst',
@@ -88,7 +101,7 @@ let ultimaCedulaVerificada = '';
 
 async function verificarCedulaTutorAlDigitar() {
     const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaTutor').value);
-    if (cedula.length !== 11) return;
+    if (!cedula || cedula.length !== 11) return;
 
     // 1. Verificar si ya fue agregado a la lista temporal de esta inscripción
     const yaEnLista = tutoresAgregadosIns.some(t => limpiarSoloDigitos(t.datosTutor.cedula) === cedula);

@@ -107,17 +107,6 @@ async function obtenerNivelesAcademicosActivos() {
     return data;
 }
 
-async function obtenerCatalogoDocumentosActivos() {
-    const { data, error } = await supabaseClient
-        .from('catalogo_documentos_tabla')
-        .select('*')
-        .eq('activo', true)
-        .order('obligatorio', { ascending: false })
-        .order('nombre_documento');
-    if (error) throw error;
-    return data;
-}
-
 async function obtenerCondicionesAcademicasActivas() {
     const { data, error } = await supabaseClient
         .from('condicion_academica_tabla')

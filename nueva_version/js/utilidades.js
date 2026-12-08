@@ -282,6 +282,7 @@ function habilitarSelectBuscable(selector, habilitar) {
 }
 
 function hacerSelectBuscable(idSelect) {
+    
     const select = document.getElementById(idSelect);
     if (!select || select.dataset.buscableActivo === 'true') return;
     select.dataset.buscableActivo = 'true';
@@ -310,10 +311,10 @@ function hacerSelectBuscable(idSelect) {
     };
 
     const renderizarOpciones = (filtro = '') => {
-        const texto = filtro.toLowerCase().trim();
+        const texto = normalizarParaBusqueda(filtro);
         lista.innerHTML = '';
         const opciones = Array.from(select.options).filter(o => o.value !== '');
-        const filtradas = opciones.filter(o => o.text.toLowerCase().includes(texto));
+        const filtradas = opciones.filter(o => normalizarParaBusqueda(o.text).includes(texto));
 
         if (filtradas.length === 0) {
             lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Sin coincidencias</div>';
@@ -350,11 +351,7 @@ function hacerSelectBuscable(idSelect) {
         }, 150);
     });
 
-    new MutationObserver(sincronizarTexto).observe(select, { childList: true });
-    sincronizarTexto();
-
     select.addEventListener('change', sincronizarTexto);
-    new MutationObserver(sincronizarTexto).observe(select, { childList: true });
     sincronizarTexto();
 }
 
@@ -381,4 +378,37 @@ function limpiarSoloDigitos(valor) {
     return limpio.length > 0 ? limpio : null;
 }
 
+function normalizarParaBusqueda(texto) {
+    return String(texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
 
+function formatearNombrePropio(texto) {
+    if (!texto) return '';
+    const conectores = ['de', 'del', 'la', 'las', 'los', 'y', 'e'];
+    return String(texto)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .split(' ')
+        .map((palabra, index) => {
+            if (index > 0 && conectores.includes(palabra)) {
+                return palabra;
+            }
+            return palabra.charAt(0).toUpperCase() + palabra.slice(1);
+        })
+        .join(' ');
+}
+
+function activarFormatoNombrePropio(idsCampos) {
+    idsCampos.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('blur', () => {
+            el.value = formatearNombrePropio(el.value);
+        });
+    });
+}

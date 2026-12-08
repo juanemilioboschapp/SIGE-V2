@@ -538,6 +538,20 @@ async function cargarModulo(nombreModulo) {
         }
     }
 
+     if (nombreModulo === 'cat-documentos') {
+        if (!window.catDocumentosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-documentos.js';
+            script.onload = () => {
+                if (typeof inicializarCatDocumentos === 'function') inicializarCatDocumentos();
+            };
+            document.body.appendChild(script);
+            window.catDocumentosCargado = true;
+        } else if (typeof inicializarCatDocumentos === 'function') {
+            inicializarCatDocumentos();
+        }
+    }
+
     if (nombreModulo === 'personal') {
         if (!window.personalCargado) {
             const script = document.createElement('script');

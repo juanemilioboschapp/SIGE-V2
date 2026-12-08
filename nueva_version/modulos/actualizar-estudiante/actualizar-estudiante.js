@@ -18,6 +18,19 @@ async function inicializarActualizarEstudiante() {
 
     configurarEventosActEst();
 
+    activarFormatoNombrePropio([
+        'txtPrimerNombreEstAct',
+        'txtSegundoNombreEstAct',
+        'txtPrimerApellidoEstAct',
+        'txtSegundoApellidoEstAct',
+        'txtPrimerNombreTutorAct',
+        'txtSegundoNombreTutorAct',
+        'txtPrimerApellidoTutorAct',
+        'txtSegundoApellidoTutorAct',
+        'txtBarrioTutorAct',
+        'txtCalleTutorAct'
+    ]);
+
     try {
         await Promise.all([
             cargarCatalogosPersonalesAct(),

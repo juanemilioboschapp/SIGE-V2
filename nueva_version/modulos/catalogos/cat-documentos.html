@@ -1,0 +1,64 @@
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-file-earmark-check me-2 text-primary"></i>Catálogo de Documentos</h4>
+            <small class="text-muted">Administre los documentos requeridos para inscripción y reinscripción</small>
+        </div>
+    </div>
+
+    <!-- Tarjeta de registro -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">
+            Agregar Nuevo Documento
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="txtNombreDocumentoCat" class="form-label small fw-semibold">Nombre del Documento *</label>
+                    <input type="text" class="form-control" id="txtNombreDocumentoCat" placeholder="Ej. Acta de Nacimiento, Certificado Médico, Récord de Notas...">
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="chkObligatorioDocumentoCat">
+                        <label class="form-check-label small fw-semibold" for="chkObligatorioDocumentoCat">Documento Obligatorio</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-primary w-100" id="btnGuardarDocumentoCat">
+                        <i class="bi bi-plus-circle me-1"></i> Guardar Documento
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjeta de listado y mantenimiento -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-semibold">Documentos Registrados</span>
+            <div style="width: 260px;">
+                <input type="text" class="form-control form-control-sm" id="txtBuscarDocumentoCat" placeholder="Filtrar documento...">
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70px;">ID</th>
+                            <th>Nombre del Documento</th>
+                            <th class="text-center" style="width: 170px;">Obligatorio</th>
+                            <th class="text-center" style="width: 170px;">Estado</th>
+                            <th class="text-center" style="width: 100px;">Editar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatDocumentos">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Cargando catálogo...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

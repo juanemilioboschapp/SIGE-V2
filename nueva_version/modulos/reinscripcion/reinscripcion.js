@@ -23,6 +23,19 @@ async function inicializarReinscripcion() {
 
     configurarEventosReinscripcion();
 
+      activarFormatoNombrePropio([
+        'txtPrimerNombreEstReins',
+        'txtSegundoNombreEstReins',
+        'txtPrimerApellidoEstReins',
+        'txtSegundoApellidoEstReins',
+        'txtPrimerNombreTutorReins',
+        'txtSegundoNombreTutorReins',
+        'txtPrimerApellidoTutorReins',
+        'txtSegundoApellidoTutorReins',
+        'txtBarrioTutorReins',
+        'txtCalleTutorReins'
+    ]);
+
     try {
         await Promise.all([
             cargarCatalogosPersonalesReins(),
