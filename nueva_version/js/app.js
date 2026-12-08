@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarAplicacion();
     desactivarAutocompletadoGlobal();
     activarSaltoAutomaticoEnCombos();
+    inicializarDiccionarioOrtografiaGlobal();
 
 });
 
@@ -746,6 +747,20 @@ async function cargarModulo(nombreModulo) {
             window.catSaludEstudiantesCargado = true;
         } else if (typeof inicializarCatSaludEstudiantes === 'function') {
             inicializarCatSaludEstudiantes();
+        }
+    }
+
+    if (nombreModulo === 'cat-ortografia') {
+        if (!window.catOrtografiaCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-ortografia.js';
+            script.onload = () => {
+                if (typeof inicializarCatOrtografia === 'function') inicializarCatOrtografia();
+            };
+            document.body.appendChild(script);
+            window.catOrtografiaCargado = true;
+        } else if (typeof inicializarCatOrtografia === 'function') {
+            inicializarCatOrtografia();
         }
     }
 

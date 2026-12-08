@@ -1,0 +1,61 @@
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-spellcheck me-2 text-primary"></i>Corrector Ortográfico y Tildes</h4>
+            <small class="text-muted">Configure palabras que se corregirán automáticamente al digitar nombres, apellidos y direcciones</small>
+        </div>
+    </div>
+
+    <!-- Formulario de registro rápido -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">
+            Agregar Nueva Regla de Corrección
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="txtPalabraIncorrectaCat" class="form-label small fw-semibold">Como se digita (sin tilde / error) *</label>
+                    <input type="text" class="form-control" id="txtPalabraIncorrectaCat" placeholder="Ej. jose, rodriguez, bolivar...">
+                </div>
+                <div class="col-md-4">
+                    <label for="txtPalabraCorrectaCat" class="form-label small fw-semibold">Como debe quedar (correcto) *</label>
+                    <input type="text" class="form-control" id="txtPalabraCorrectaCat" placeholder="Ej. José, Rodríguez, Bolívar...">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-primary w-100" id="btnGuardarOrtografiaCat">
+                        <i class="bi bi-plus-circle me-1"></i> Agregar al Corrector
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de mantenimiento -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-semibold">Palabras Configuradas (<span id="lblTotalOrtografia">0</span>)</span>
+            <div style="width: 280px;">
+                <input type="text" class="form-control form-control-sm" id="txtBuscarOrtografiaCat" placeholder="Buscar palabra...">
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th>Si el usuario escribe</th>
+                            <th>Se corrige automáticamente a</th>
+                            <th class="text-center" style="width: 150px;">Estado</th>
+                            <th class="text-center" style="width: 120px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatOrtografia">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Cargando diccionario...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

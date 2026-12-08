@@ -329,7 +329,7 @@ function hacerSelectBuscable(idSelect) {
                     select.value = opt.value;
                     input.value = opt.text;
                     lista.style.display = 'none';
-                    select.dispatchEvent(new Event('change', { bubbles: true }))
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
                 });
                 lista.appendChild(item);
             });
@@ -350,6 +350,13 @@ function hacerSelectBuscable(idSelect) {
             }
         }, 150);
     });
+
+    new MutationObserver(() => {
+        sincronizarTexto();
+        if (document.activeElement === input || lista.style.display === 'block') {
+            renderizarOpciones(input.value);
+        }
+    }).observe(select, { childList: true });
 
     select.addEventListener('change', sincronizarTexto);
     sincronizarTexto();
@@ -386,18 +393,57 @@ function normalizarParaBusqueda(texto) {
         .trim();
 }
 
+const DICCIONARIO_ORTOGRAFIA_NOMBRES = {
+    // Nombres frecuentes con tilde
+    'jose': 'José', 'maria': 'María', 'jesus': 'Jesús', 'angel': 'Ángel',
+    'ramon': 'Ramón', 'andres': 'Andrés', 'hector': 'Héctor', 'victor': 'Víctor',
+    'oscar': 'Óscar', 'cesar': 'César', 'ruben': 'Rubén', 'martin': 'Martín',
+    'joaquin': 'Joaquín', 'sebastian': 'Sebastián', 'adrian': 'Adrián', 'julian': 'Julián',
+    'fabian': 'Fabián', 'damian': 'Damián', 'matias': 'Matías', 'elias': 'Elías',
+    'isaias': 'Isaías', 'josue': 'Josué', 'noe': 'Noé', 'moises': 'Moisés',
+    'salomon': 'Salomón', 'simon': 'Simón', 'leon': 'León', 'raul': 'Raúl',
+    'saul': 'Saúl', 'belen': 'Belén', 'ines': 'Inés', 'rocio': 'Rocío',
+    'lucia': 'Lucía', 'sofia': 'Sofía', 'monica': 'Mónica', 'veronica': 'Verónica',
+    'estefania': 'Estefanía', 'analia': 'Analía', 'noemi': 'Noemí', 'celia': 'Celia',
+    'cesia': 'Cesia', 'genesis': 'Génesis', 'jeremias': 'Jeremías', 'nehemias': 'Nehemías',
+    'zoe': 'Zoé', 'chloe': 'Chloé', 'rene': 'René', 'agustin': 'Agustín',
+    'benjamin': 'Benjamín', 'efrain': 'Efraín', 'valentin': 'Valentín', 'fermin': 'Fermín',
+
+    // Apellidos y sectores frecuentes con tilde / ñ
+    'rodriguez': 'Rodríguez', 'perez': 'Pérez', 'garcia': 'García', 'hernandez': 'Hernández',
+    'gonzalez': 'González', 'gonsalez': 'González', 'sanchez': 'Sánchez', 'ramirez': 'Ramírez',
+    'martinez': 'Martínez', 'lopez': 'López', 'diaz': 'Díaz', 'jimenez': 'Jiménez',
+    'gimenez': 'Jiménez', 'gomez': 'Gómez', 'fernandez': 'Fernández', 'alvarez': 'Álvarez',
+    'nunez': 'Núñez', 'nuñez': 'Núñez', 'pena': 'Peña', 'peña': 'Peña',
+    'mejia': 'Mejía', 'mejias': 'Mejías', 'benitez': 'Benítez', 'suarez': 'Suárez',
+    'vazquez': 'Vázquez', 'vasquez': 'Vásquez', 'dominguez': 'Domínguez', 'gutierrez': 'Gutiérrez',
+    'chavez': 'Chávez', 'mendez': 'Méndez', 'guzman': 'Guzmán', 'caceres': 'Cáceres',
+    'baez': 'Báez', 'urena': 'Ureña', 'ureña': 'Ureña', 'alcantara': 'Alcántara',
+    'encarnacion': 'Encarnación', 'concepcion': 'Concepción', 'asuncion': 'Asunción',
+    'cortes': 'Cortés', 'ibanez': 'Ibáñez', 'ibáñez': 'Ibáñez', 'ordonez': 'Ordóñez',
+    'ordóñez': 'Ordóñez', 'munoz': 'Muñoz', 'muñoz': 'Muñoz', 'castaneda': 'Castañeda',
+    'castañeda': 'Castañeda', 'montana': 'Montaña', 'montaña': 'Montaña',
+    'velazquez': 'Velázquez', 'velasquez': 'Velásquez', 'marquez': 'Márquez',
+    'estevez': 'Estévez', 'tellez': 'Téllez', 'yepez': 'Yépez', 'bermudez': 'Bermúdez',
+    'henriquez': 'Henríquez', 'enriquez': 'Enríquez', 'araujo': 'Araújo',
+    'calderon': 'Calderón', 'padron': 'Padrón', 'rendon': 'Rendón', 'chacon': 'Chacón',
+    'moron': 'Morón', 'bautista': 'Bautista', 'sepulveda': 'Sepúlveda', 'avila': 'Ávila',
+    'davila': 'Dávila', 'zelaya': 'Zelaya', 'cordoba': 'Córdoba', 'maldonado': 'Maldonado'
+};
+
 function formatearNombrePropio(texto) {
     if (!texto) return '';
     const conectores = ['de', 'del', 'la', 'las', 'los', 'y', 'e'];
+    const dictBD = window.DICCIONARIO_ORTOGRAFIA_BD || {};
+
     return String(texto)
         .trim()
         .toLowerCase()
         .replace(/\s+/g, ' ')
         .split(' ')
         .map((palabra, index) => {
-            if (index > 0 && conectores.includes(palabra)) {
-                return palabra;
-            }
+            if (index > 0 && conectores.includes(palabra)) return palabra;
+            if (dictBD[palabra]) return dictBD[palabra];
             return palabra.charAt(0).toUpperCase() + palabra.slice(1);
         })
         .join(' ');

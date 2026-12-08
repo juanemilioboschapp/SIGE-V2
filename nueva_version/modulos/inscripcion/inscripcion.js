@@ -85,6 +85,9 @@ function configurarEventosInscripcion() {
     document.getElementById('btnLimpiarInscripcion')
         .addEventListener('click', limpiarFormularioInscripcion);
 
+    document.getElementById('txtCodigoSigerd')
+        .addEventListener('blur', verificarSigerdAlSalirIns);
+
     const inpCedTutor = document.getElementById('txtCedulaTutor');
         inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
         inpCedTutor.addEventListener('input', () => {
@@ -100,14 +103,16 @@ function configurarEventosInscripcion() {
 let ultimaCedulaVerificada = '';
 
 async function verificarCedulaTutorAlDigitar() {
-    const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaTutor').value);
+    const inpCed = document.getElementById('txtCedulaTutor');
+    const cedula = limpiarSoloDigitos(inpCed.value);
     if (!cedula || cedula.length !== 11) return;
 
     // 1. Verificar si ya fue agregado a la lista temporal de esta inscripción
     const yaEnLista = tutoresAgregadosIns.some(t => limpiarSoloDigitos(t.datosTutor.cedula) === cedula);
     if (yaEnLista) {
         mensajeError('Este tutor ya fue agregado a la lista de esta inscripción.');
-        document.getElementById('txtCedulaTutor').value = '';
+        inpCed.value = '';
+        setTimeout(() => inpCed.focus(), 100);
         return;
     }
 
@@ -122,19 +127,29 @@ async function verificarCedulaTutorAlDigitar() {
             }
 
             if (tutor) {
-                // Marcamos el ID de inmediato para evitar doble alerta si se dispara blur mientras se muestra el modal
+                // Marcamos temporalmente para evitar doble alerta si se dispara blur mientras se decide
                 document.getElementById('hdnIdTutorEncontrado').value = tutor.id_tutor;
 
-                await Swal.fire({
-                    icon: 'info',
+                const respuesta = await Swal.fire({
+                    icon: 'question',
                     title: 'Cédula ya registrada',
-                    text: `Esta cédula pertenece a ${tutor.primer_nombre} ${tutor.primer_apellido}. Se cargarán sus datos para vincularlo.`,
-                    confirmButtonText: 'Entendido',
-                    allowOutsideClick: false
+                    text: `Esta cédula pertenece a ${tutor.primer_nombre} ${tutor.primer_apellido}. ¿Desea cargar sus datos para vincularlo?`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, cargar datos',
+                    cancelButtonText: 'No, fue un error',
+                    allowOutsideClick: false,
+                    returnFocus: false
                 });
 
-                document.getElementById('txtBuscarDocTutor').value = tutor.cedula;
-                await buscarTutorExistenteIns();
+                if (respuesta.isConfirmed) {
+                    document.getElementById('txtBuscarDocTutor').value = tutor.cedula;
+                    await buscarTutorExistenteIns();
+                } else {
+                    // Si fue un error de digitación: liberar ID, borrar cédula y devolver el foco
+                    document.getElementById('hdnIdTutorEncontrado').value = '';
+                    inpCed.value = '';
+                    setTimeout(() => inpCed.focus(), 100);
+                }
             }
         } catch (error) {
             console.error('Error verificando cédula del tutor:', error);
@@ -746,5 +761,37 @@ function leerValorCampo(id) {
         return '';
     }
     return el.value.trim();
+}
+
+async function verificarSigerdAlSalirIns() {
+    const inp = document.getElementById('txtCodigoSigerd');
+    const codigo = inp.value.trim();
+    if (!codigo) return;
+
+    try {
+        const existente = await existeCodigoSigerd(codigo);
+        if (existente) {
+            const nombreCompleto = [
+                existente.primer_nombre,
+                existente.segundo_nombre,
+                existente.primer_apellido,
+                existente.segundo_apellido
+            ].filter(Boolean).join(' ');
+
+           await Swal.fire({
+                icon: 'warning',
+                title: 'Código SIGERD ya registrado',
+                text: `Este código pertenece a: ${nombreCompleto}. Utilice el módulo de Reinscripción.`,
+                confirmButtonText: 'Entendido',
+                allowOutsideClick: false,
+                returnFocus: false // Evita que SweetAlert devuelva el foco al campo siguiente
+            });
+
+            inp.value = '';
+            setTimeout(() => inp.focus(), 100); // Fuerza el regreso al Código SIGERD
+        }
+    } catch (error) {
+        console.error('Error verificando Código SIGERD al salir:', error);
+    }
 }
 
