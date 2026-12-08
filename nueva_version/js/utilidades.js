@@ -441,9 +441,13 @@ function formatearNombrePropio(texto) {
         .toLowerCase()
         .replace(/\s+/g, ' ')
         .split(' ')
-        .map((palabra, index) => {
-            if (index > 0 && conectores.includes(palabra)) return palabra;
-            if (dictBD[palabra]) return dictBD[palabra];
+        .map((palabra) => {
+            if (conectores.includes(palabra)) {
+                return palabra;
+            }
+            if (dictBD[palabra]) {
+                return dictBD[palabra];
+            }
             return palabra.charAt(0).toUpperCase() + palabra.slice(1);
         })
         .join(' ');
