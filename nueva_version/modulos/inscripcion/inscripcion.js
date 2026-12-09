@@ -58,6 +58,12 @@ async function inicializarInscripcion() {
         'cmbSeccionIns'
     ].forEach(id => hacerSelectBuscable(id));
 
+    setTimeout(() => {
+    const inpSigerd = document.getElementById('txtCodigoSigerd');
+    if (inpSigerd) inpSigerd.focus();
+    }, 150);
+
+
 }
 
 function configurarEventosInscripcion() {
@@ -88,6 +94,10 @@ function configurarEventosInscripcion() {
     document.getElementById('txtCodigoSigerd')
         .addEventListener('blur', verificarSigerdAlSalirIns);
 
+    document.getElementById('txtCedulaEst')
+        .addEventListener('blur', verificarCedulaEstudianteAlSalirIns);
+
+
     const inpCedTutor = document.getElementById('txtCedulaTutor');
         inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
         inpCedTutor.addEventListener('input', () => {
@@ -95,9 +105,14 @@ function configurarEventosInscripcion() {
                 verificarCedulaTutorAlDigitar();
             }
         });
+    
+    document.getElementById('txtPasaporteTutor')
+        .addEventListener('blur', verificarPasaporteTutorAlDigitar);
+
 
 
     activarMascaraFechaDMY();
+    configurarExclusionDocumentoTutorIns();
 }
 
 let ultimaCedulaVerificada = '';
@@ -156,6 +171,62 @@ async function verificarCedulaTutorAlDigitar() {
         }
     }
 }
+
+async function verificarPasaporteTutorAlDigitar() {
+    const inpPass = document.getElementById('txtPasaporteTutor');
+    const pasaporte = inpPass.value.trim().toUpperCase();
+    if (!pasaporte) return;
+
+    // Normalizamos a mayúsculas en el campo visualmente
+    inpPass.value = pasaporte;
+
+    // 1. Verificar si ya fue agregado a la lista temporal de esta inscripción
+    const yaEnLista = tutoresAgregadosIns.some(
+        t => (t.datosTutor.pasaporte || '').trim().toUpperCase() === pasaporte
+    );
+    if (yaEnLista) {
+        mensajeError('Este tutor ya fue agregado a la lista de esta inscripción.');
+        inpPass.value = '';
+        setTimeout(() => inpPass.focus(), 100);
+        return;
+    }
+
+    // 2. Consultar en Supabase si no hay un tutor ya cargado
+    const idActual = document.getElementById('hdnIdTutorEncontrado').value;
+    if (!idActual) {
+        try {
+            const tutor = await buscarTutorPorDocumento(pasaporte);
+
+            if (tutor) {
+                // Marcamos el ID temporalmente para evitar doble alerta al perder el foco
+                document.getElementById('hdnIdTutorEncontrado').value = tutor.id_tutor;
+
+                const respuesta = await Swal.fire({
+                    icon: 'question',
+                    title: 'Pasaporte ya registrado',
+                    text: `Este pasaporte pertenece a ${tutor.primer_nombre} ${tutor.primer_apellido}. ¿Desea cargar sus datos para vincularlo?`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, cargar datos',
+                    cancelButtonText: 'No, fue un error',
+                    allowOutsideClick: false,
+                    returnFocus: false
+                });
+
+                if (respuesta.isConfirmed) {
+                    document.getElementById('txtBuscarDocTutor').value = tutor.pasaporte;
+                    await buscarTutorExistenteIns();
+                } else {
+                    document.getElementById('hdnIdTutorEncontrado').value = '';
+                    inpPass.value = '';
+                    setTimeout(() => inpPass.focus(), 100);
+                }
+            }
+        } catch (error) {
+            console.error('Error verificando pasaporte del tutor:', error);
+        }
+    }
+}
+
 
 // ---------------------------------------------------------
 // CARGA DE COMBOS Y CATÁLOGOS
@@ -410,22 +481,34 @@ function agregarTutorAListaIns() {
 
     // Limpiar guiones y paréntesis para guardar solo dígitos en Supabase
     const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaTutor').value);
+    const pasaporte = document.getElementById('txtPasaporteTutor').value.trim().toUpperCase() || null;
     const celular = limpiarSoloDigitos(document.getElementById('txtCelularTutor').value);
     const telTrabajo = limpiarSoloDigitos(document.getElementById('txtTelTrabajoTutor').value);
 
-    if (!idParentesco || !primerNombre || !primerApellido || !cedula) {
-        mensajeError('Debe completar Parentesco, Primer Nombre, Primer Apellido y Cédula del tutor.');
+    if (!idParentesco || !primerNombre || !primerApellido) {
+        mensajeError('Debe completar Parentesco, Primer Nombre y Primer Apellido.');
         return;
     }
 
-    if (cedula.length !== 11) {
+    if (!cedula && !pasaporte) {
+        mensajeError('Debe ingresar al menos la Cédula o el Pasaporte del tutor.');
+        return;
+    }
+
+    if (cedula && cedula.length !== 11) {
         mensajeError('La cédula del tutor debe contener 11 dígitos.');
         return;
     }
 
-    if (tutoresAgregadosIns.some(t => t.datosTutor.cedula === cedula)) {
-    mensajeError('Ya existe un tutor con esta cédula en la lista.');
-    return;
+    // Verificar duplicado en la lista actual (por cédula o por pasaporte)
+    const duplicadoEnLista = tutoresAgregadosIns.some(t =>
+        (cedula && limpiarSoloDigitos(t.datosTutor.cedula) === cedula) ||
+        (pasaporte && (t.datosTutor.pasaporte || '').trim().toUpperCase() === pasaporte)
+    );
+
+    if (duplicadoEnLista) {
+        mensajeError('Ya existe un tutor con este documento en la lista.');
+        return;
     }
 
     const idTutor = document.getElementById('hdnIdTutorEncontrado').value || null;
@@ -448,8 +531,8 @@ function agregarTutorAListaIns() {
             segundo_nombre: document.getElementById('txtSegundoNombreTutor').value.trim() || null,
             primer_apellido: primerApellido,
             segundo_apellido: document.getElementById('txtSegundoApellidoTutor').value.trim() || null,
-            cedula: cedula,
-            pasaporte: document.getElementById('txtPasaporteTutor').value.trim() || null,
+            cedula: cedula || null,
+            pasaporte: pasaporte,
             telefono_celular: celular,
             telefono_trabajo: telTrabajo,
             correo: document.getElementById('txtCorreoTutor').value.trim() || null,
@@ -803,4 +886,66 @@ async function verificarSigerdAlSalirIns() {
         console.error('Error verificando Código SIGERD al salir:', error);
     }
 }
+
+async function verificarCedulaEstudianteAlSalirIns() {
+    const inpCed = document.getElementById('txtCedulaEst');
+    const cedula = limpiarSoloDigitos(inpCed.value);
+    if (!cedula || cedula.length !== 11) return;
+
+    try {
+        const cedulaConGuiones = cedula.replace(/(\d{3})(\d{7})(\d{1})/, '$1-$2-$3');
+        const { data, error } = await supabaseClient
+            .from('estudiantes_tabla')
+            .select('primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, codigo_sigerd')
+            .or(`cedula.eq.${cedula},cedula.eq.${cedulaConGuiones}`)
+            .limit(1)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+            const nombreCompleto = [
+                data.primer_nombre,
+                data.segundo_nombre,
+                data.primer_apellido,
+                data.segundo_apellido
+            ].filter(Boolean).join(' ');
+
+            await Swal.fire({
+                icon: 'warning',
+                title: 'Cédula ya registrada',
+                text: `Esta cédula pertenece al estudiante: ${nombreCompleto} (SIGERD: ${data.codigo_sigerd || 'N/A'}).`,
+                confirmButtonText: 'Entendido',
+                allowOutsideClick: false,
+                returnFocus: false
+            });
+
+            inpCed.value = '';
+            setTimeout(() => inpCed.focus(), 100);
+        }
+    } catch (error) {
+        console.error('Error verificando cédula del estudiante:', error);
+    }
+}
+
+function configurarExclusionDocumentoTutorIns() {
+    const inpCed = document.getElementById('txtCedulaTutor');
+    const inpPass = document.getElementById('txtPasaporteTutor');
+    if (!inpCed || !inpPass) return;
+
+    const sincronizarEstado = () => {
+        const tieneCedula = Boolean(limpiarSoloDigitos(inpCed.value));
+        const tienePasaporte = Boolean(inpPass.value.trim());
+
+        inpPass.disabled = tieneCedula;
+        if (tieneCedula) inpPass.value = '';
+
+        inpCed.disabled = tienePasaporte;
+        if (tienePasaporte) inpCed.value = '';
+    };
+
+    inpCed.addEventListener('input', sincronizarEstado);
+    inpPass.addEventListener('input', sincronizarEstado);
+}
+
 

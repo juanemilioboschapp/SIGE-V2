@@ -3,17 +3,25 @@
 // =========================================================
 
 async function buscarEstudiantesGeneralAct(termino) {
-    const q = termino.trim();
-    const { data, error } = await supabaseClient
+    const limpio = normalizarParaBusqueda(termino);
+    const palabras = limpio.split(/\s+/).filter(Boolean);
+
+    let query = supabaseClient
         .from('estudiantes_tabla')
-        .select('id_estudiante, codigo_sigerd, no_expediente, cedula, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, activo')
-        .or(`codigo_sigerd.ilike.%${q}%,no_expediente.ilike.%${q}%,cedula.ilike.%${q}%,primer_nombre.ilike.%${q}%,primer_apellido.ilike.%${q}%`)
+        .select('id_estudiante, codigo_sigerd, no_expediente, cedula, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, activo');
+
+    palabras.forEach(p => {
+        query = query.ilike('nombre_busqueda', `%${p}%`);
+    });
+
+    const { data, error } = await query
         .order('primer_apellido', { ascending: true })
         .limit(20);
 
     if (error) throw error;
     return data || [];
 }
+
 
 async function obtenerFichaCompletaEstudianteAct(idEstudiante) {
     const [resEst, resTutores, resDocs, resVacunas, resEnfermedades] = await Promise.all([

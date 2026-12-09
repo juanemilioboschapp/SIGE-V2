@@ -122,21 +122,29 @@ async function obtenerCondicionesAcademicasActivas() {
 // ---------------------------------------------------------
 
 async function buscarEstudiantePorCriterio(termino) {
-    const limpio = termino.trim();
-    const { data, error } = await supabaseClient
+    const limpio = normalizarParaBusqueda(termino);
+    const palabras = limpio.split(/\s+/).filter(Boolean);
+
+    let query = supabaseClient
         .from('estudiantes_tabla')
         .select(`
             *,
             nacionalidad_tabla (nacionalidad),
             situacion_familiar_tabla (situacion_familiar)
-        `)
-        .or(`codigo_sigerd.ilike.%${limpio}%,no_expediente.ilike.%${limpio}%,cedula.ilike.%${limpio}%,primer_nombre.ilike.%${limpio}%,primer_apellido.ilike.%${limpio}%`)
+        `);
+
+    palabras.forEach(p => {
+        query = query.ilike('nombre_busqueda', `%${p}%`);
+    });
+
+    const { data, error } = await query
         .order('primer_apellido')
         .limit(25);
 
     if (error) throw error;
-    return data;
+    return data || [];
 }
+
 
 async function existeCodigoSigerd(codigoSigerd) {
     const { data, error } = await supabaseClient
