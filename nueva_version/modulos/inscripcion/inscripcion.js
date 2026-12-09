@@ -58,6 +58,9 @@ async function inicializarInscripcion() {
         'cmbSeccionIns'
     ].forEach(id => hacerSelectBuscable(id));
 
+     // Buscador remoto en Supabase para los 10,000+ centros educativos
+    hacerSelectBuscableRemoto('cmbCentroProcedenciaEst', buscarCentrosEducativosRapido);
+
     setTimeout(() => {
     const inpSigerd = document.getElementById('txtCodigoSigerd');
     if (inpSigerd) inpSigerd.focus();
@@ -261,32 +264,45 @@ async function cargarCatalogosTutoresIns() {
 
 async function cargarCatalogoDocumentosIns() {
     catalogoDocumentosIns = await obtenerCatalogoDocumentosActivos();
-    const tbody = document.getElementById('tbodyDocumentosInscripcion');
-    tbody.innerHTML = '';
+    const tbody1 = document.getElementById('tbodyDocumentosInsCol1');
+    const tbody2 = document.getElementById('tbodyDocumentosInsCol2');
+    if (!tbody1 || !tbody2) return;
 
-    catalogoDocumentosIns.forEach(doc => {
-        tbody.innerHTML += `
-            <tr>
-                <td class="text-center">
-                    <input type="checkbox" class="form-check-input chk-doc-ins"
-                        data-id="${doc.id_tipo_documento}"
-                        data-obligatorio="${doc.obligatorio}"
-                        data-nombre="${doc.nombre_documento}">
-                </td>
-                <td>${doc.nombre_documento}</td>
-                <td>
-                    ${doc.obligatorio
-                        ? '<span class="badge bg-danger">Obligatorio</span>'
-                        : '<span class="badge bg-secondary">Opcional</span>'}
-                </td>
-                <td>
-                    <input type="text" class="form-control form-control-sm txt-obs-doc-ins"
-                        data-id="${doc.id_tipo_documento}" placeholder="Observación opcional...">
-                </td>
-            </tr>
-        `;
+    tbody1.innerHTML = '';
+    tbody2.innerHTML = '';
+
+    const mitad = Math.ceil(catalogoDocumentosIns.length / 2);
+
+    const crearFilaDocHtml = (doc) => `
+        <tr>
+            <td class="text-center">
+                <input type="checkbox" class="form-check-input chk-doc-ins"
+                    data-id="${doc.id_tipo_documento}"
+                    data-obligatorio="${doc.obligatorio}"
+                    data-nombre="${doc.nombre_documento}">
+            </td>
+            <td>${doc.nombre_documento}</td>
+            <td>
+                ${doc.obligatorio
+                    ? '<span class="badge bg-danger">Obligatorio</span>'
+                    : '<span class="badge bg-secondary">Opcional</span>'}
+            </td>
+            <td>
+                <input type="text" class="form-control form-control-sm txt-obs-doc-ins"
+                    data-id="${doc.id_tipo_documento}" placeholder="Observación opcional...">
+            </td>
+        </tr>
+    `;
+
+    catalogoDocumentosIns.slice(0, mitad).forEach(doc => {
+        tbody1.innerHTML += crearFilaDocHtml(doc);
+    });
+
+    catalogoDocumentosIns.slice(mitad).forEach(doc => {
+        tbody2.innerHTML += crearFilaDocHtml(doc);
     });
 }
+
 
 async function cargarCatalogosSaludIns() {
     const [vacunas, enfermedades] = await Promise.all([
@@ -776,12 +792,14 @@ async function guardarInscripcionCompleta() {
             folio: leerValorCampo('txtFolioActa') || null,
             no_acta: leerValorCampo('txtNoActa') || null,
             ano_acta: leerValorCampo('txtAnoActa') || null,
+            id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEst').value || null,
             cedula: limpiarSoloDigitos(leerValorCampo('txtCedulaEst')),
             pasaporte: leerValorCampo('txtPasaporteEst') || null,
             id_situacion_familiar: leerValorCampo('cmbSituacionFamiliarEst') || null,
             observacion_familiar: leerValorCampo('txtObservacionFamiliarEst') || null,
             otras_vacunas: leerValorCampo('txtOtrasVacunasIns') || null,
             otras_enfermedades: leerValorCampo('txtOtrasEnfermedadesIns') || null
+            
         };
 
         const datosMatricula = {
@@ -825,6 +843,13 @@ function limpiarFormularioInscripcion() {
             select.value = '';
             select.dispatchEvent(new Event('change'));
         });
+
+    const cmbCentro = document.getElementById('cmbCentroProcedenciaEst');
+    if (cmbCentro) {
+        cmbCentro.innerHTML = '<option value="">Seleccione...</option>';
+        cmbCentro.value = '';
+        cmbCentro.dispatchEvent(new Event('change'));
+    }
 
     document.querySelectorAll('.chk-doc-ins, .chk-vacuna-ins, .chk-enfermedad-ins')
         .forEach(chk => chk.checked = false);

@@ -44,7 +44,7 @@
         </ul>
 
         <!-- CONTENIDO DE LAS PESTAÑAS -->
-        <div class="tab-content" id="tabsInscripcionContent">
+        <div class="tab-content" id="tabsInscripcionContent" style="min-height: 550px;">
 
         <!-- PESTAÑA 1: ESTUDIANTE Y ACTA -->
             <div class="tab-pane fade show active" id="pane-estudiante" role="tabpanel">
@@ -151,6 +151,13 @@
                         <input type="text" id="txtAnoActa" class="form-control form-control-sm" maxlength="4">
                     </div>
 
+                    <div class="col-md-4">
+                        <label class="form-label form-label-sm mb-1">Centro de Procedencia</label>
+                        <select id="cmbCentroProcedenciaEst" class="form-select form-select-sm">
+                            <option value="">Seleccione...</option>
+                        </select>
+                    </div>
+
                     <div class="col-md-2">
                         <label class="form-label form-label-sm mb-1">Situación Familiar</label>
                         <select id="cmbSituacionFamiliarEst" class="form-select form-select-sm">
@@ -158,7 +165,7 @@
                         </select>
                     </div>
 
-                    <div class="col-md-8">
+                    <div class="col-md-6">
                         <label class="form-label form-label-sm mb-1">Observación Familiar</label>
                         <input type="text" id="txtObservacionFamiliarEst" class="form-control form-control-sm" placeholder="Ej. Vive con ambos padres, abuela materna...">
                     </div>
@@ -337,18 +344,33 @@
         
         <!-- PESTAÑA 3: DOCUMENTOS -->
             <div class="tab-pane fade" id="pane-documentos" role="tabpanel">
-                <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
-                    <table class="table table-sm table-striped align-middle mb-0">
-                        <thead class="table-light sticky-top">
-                            <tr>
-                                <th style="width: 70px;" class="text-center">Entregó</th>
-                                <th>Documento</th>
-                                <th style="width: 120px;">Requisito</th>
-                                <th>Observación</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyDocumentosInscripcion"></tbody>
-                    </table>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 55px;" class="text-center">Entregó</th>
+                                    <th>Documento</th>
+                                    <th style="width: 95px;">Requisito</th>
+                                    <th>Observación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDocumentosInsCol1"></tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 55px;" class="text-center">Entregó</th>
+                                    <th>Documento</th>
+                                    <th style="width: 95px;">Requisito</th>
+                                    <th>Observación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDocumentosInsCol2"></tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div class="d-flex justify-content-between mt-3 pt-2 border-top">
@@ -361,6 +383,7 @@
                 </div>
             </div>
 
+
         <!-- PESTAÑA 4: SALUD (VACUNAS Y ENFERMEDADES) -->
             <div class="tab-pane fade" id="pane-salud" role="tabpanel">
                 <div class="row g-3">
@@ -368,13 +391,13 @@
                     <!-- COLUMNA IZQUIERDA: VACUNAS -->
                     <div class="col-md-6">
                         <h6 class="fw-bold text-primary mb-2"><i class="bi bi-shield-plus me-1"></i> Vacunas Aplicadas</h6>
-                        <div class="table-responsive border rounded" style="max-height: 300px; overflow-y: auto;">
-                            <table class="table table-sm table-striped align-middle mb-0">
+                        <div class="table-responsive border rounded" style="max-height: 440px; overflow-y: auto;">
+                            <table class="table table-sm table-striped align-middle mb-0 small">
                                 <thead class="table-light sticky-top">
                                     <tr>
-                                        <th style="width: 45px;" class="text-center">Sí</th>
-                                        <th>Vacuna</th>
-                                        <th>Observación</th>
+                                        <th style="width: 45px;" class="text-center py-1">Sí</th>
+                                        <th class="py-1">Vacuna</th>
+                                        <th class="py-1">Observación</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbodyVacunasInscripcion"></tbody>
@@ -390,13 +413,13 @@
                     <!-- COLUMNA DERECHA: ENFERMEDADES -->
                     <div class="col-md-6">
                         <h6 class="fw-bold text-danger mb-2"><i class="bi bi-clipboard2-pulse me-1"></i> Enfermedades / Condiciones</h6>
-                        <div class="table-responsive border rounded" style="max-height: 300px; overflow-y: auto;">
-                            <table class="table table-sm table-striped align-middle mb-0">
+                        <div class="table-responsive border rounded" style="max-height: 440px; overflow-y: auto;">
+                            <table class="table table-sm table-striped align-middle mb-0 small">
                                 <thead class="table-light sticky-top">
                                     <tr>
-                                        <th style="width: 45px;" class="text-center">Sí</th>
-                                        <th>Enfermedad / Condición</th>
-                                        <th>Observación</th>
+                                        <th style="width: 45px;" class="text-center py-1">Sí</th>
+                                        <th class="py-1">Enfermedad / Condición</th>
+                                        <th class="py-1">Observación</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbodyEnfermedadesInscripcion"></tbody>
@@ -420,7 +443,6 @@
                     </button>
                 </div>
             </div>
-
 
             <!-- PESTAÑA 5: ASIGNACIÓN ACADÉMICA -->
             <div class="tab-pane fade" id="pane-matricula" role="tabpanel">

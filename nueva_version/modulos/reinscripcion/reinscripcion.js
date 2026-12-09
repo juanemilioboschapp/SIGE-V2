@@ -143,31 +143,46 @@ async function cargarCatalogosTutoresReins() {
 
 async function cargarCatalogoDocumentosReins() {
     catalogoDocumentosReins = await obtenerCatalogoDocumentosActivos();
-    const tbody = document.getElementById('tbodyDocumentosReins');
-    tbody.innerHTML = '';
+    const tbody1 = document.getElementById('tbodyDocumentosReinsCol1');
+    const tbody2 = document.getElementById('tbodyDocumentosReinsCol2');
+    if (!tbody1 || !tbody2) return;
 
-    (catalogoDocumentosReins || []).forEach(function (doc) {
+    tbody1.innerHTML = '';
+    tbody2.innerHTML = '';
+
+    const lista = catalogoDocumentosReins || [];
+    const mitad = Math.ceil(lista.length / 2);
+
+    const crearFilaDocHtml = function (doc) {
         const badgeReq = doc.obligatorio
             ? '<span class="badge bg-danger">Obligatorio</span>'
             : '<span class="badge bg-secondary">Opcional</span>';
 
-        tbody.innerHTML +=
-            '<tr>' +
-                '<td class="text-center">' +
-                    '<input type="checkbox" class="form-check-input chk-doc-reins"' +
-                        ' data-id="' + doc.id_tipo_documento + '"' +
-                        ' data-obligatorio="' + doc.obligatorio + '"' +
-                        ' data-nombre="' + doc.nombre_documento + '">' +
-                '</td>' +
-                '<td>' + doc.nombre_documento + '</td>' +
-                '<td>' + badgeReq + '</td>' +
-                '<td>' +
-                    '<input type="text" class="form-control form-control-sm txt-obs-doc-reins"' +
-                        ' data-id="' + doc.id_tipo_documento + '" placeholder="Observación opcional...">' +
-                '</td>' +
-            '</tr>';
+        return '<tr>' +
+            '<td class="text-center">' +
+                '<input type="checkbox" class="form-check-input chk-doc-reins"' +
+                    ' data-id="' + doc.id_tipo_documento + '"' +
+                    ' data-obligatorio="' + doc.obligatorio + '"' +
+                    ' data-nombre="' + doc.nombre_documento + '">' +
+            '</td>' +
+            '<td>' + doc.nombre_documento + '</td>' +
+            '<td>' + badgeReq + '</td>' +
+            '<td>' +
+                '<input type="text" class="form-control form-control-sm txt-obs-doc-reins"' +
+                    ' data-id="' + doc.id_tipo_documento + '" placeholder="Observación opcional...">' +
+            '</td>' +
+        '</tr>';
+    };
+
+    lista.slice(0, mitad).forEach(function (doc) {
+        tbody1.innerHTML += crearFilaDocHtml(doc);
+    });
+
+    lista.slice(mitad).forEach(function (doc) {
+        tbody2.innerHTML += crearFilaDocHtml(doc);
     });
 }
+
 
 async function cargarCatalogosSaludReins() {
     const [vacunas, enfermedades] = await Promise.all([

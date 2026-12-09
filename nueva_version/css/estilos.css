@@ -439,3 +439,70 @@ html, body, .app-layout {
     background-color: #adb5bd;
     border-radius: 4px;
 }
+
+/* Filas compactas equilibradas (Inscripción, Reinscripción y Actualizar Estudiante) */
+#tbodyDocumentosInsCol1 td,
+#tbodyDocumentosInsCol2 td,
+#tbodyVacunasInscripcion td,
+#tbodyEnfermedadesInscripcion td,
+#tbodyDocumentosReinsCol1 td,
+#tbodyDocumentosReinsCol2 td,
+#tbodyVacunasReins td,
+#tbodyEnfermedadesReins td,
+#tbodyDocumentosActCol1 td,
+#tbodyDocumentosActCol2 td,
+#tbodyVacunasAct td,
+#tbodyEnfermedadesAct td {
+    padding: 3px 6px !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    vertical-align: middle !important;
+}
+
+#tbodyDocumentosInsCol1 input[type="text"],
+#tbodyDocumentosInsCol2 input[type="text"],
+#tbodyVacunasInscripcion input[type="text"],
+#tbodyEnfermedadesInscripcion input[type="text"],
+#tbodyDocumentosReinsCol1 input[type="text"],
+#tbodyDocumentosReinsCol2 input[type="text"],
+#tbodyVacunasReins input[type="text"],
+#tbodyEnfermedadesReins input[type="text"],
+#tbodyDocumentosActCol1 input[type="text"],
+#tbodyDocumentosActCol2 input[type="text"],
+#tbodyVacunasAct input[type="text"],
+#tbodyEnfermedadesAct input[type="text"] {
+    padding: 1px 6px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    font-size: 14px !important;
+}
+
+#tbodyDocumentosInsCol1 input[type="checkbox"],
+#tbodyDocumentosInsCol2 input[type="checkbox"],
+#tbodyVacunasInscripcion input[type="checkbox"],
+#tbodyEnfermedadesInscripcion input[type="checkbox"],
+#tbodyDocumentosReinsCol1 input[type="checkbox"],
+#tbodyDocumentosReinsCol2 input[type="checkbox"],
+#tbodyVacunasReins input[type="checkbox"],
+#tbodyEnfermedadesReins input[type="checkbox"],
+#tbodyDocumentosActCol1 input[type="checkbox"],
+#tbodyDocumentosActCol2 input[type="checkbox"],
+#tbodyVacunasAct input[type="checkbox"],
+#tbodyEnfermedadesAct input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+    margin-top: 0 !important;
+}
+
+#tbodyDocumentosInsCol1 .badge,
+#tbodyDocumentosInsCol2 .badge,
+#tbodyDocumentosReinsCol1 .badge,
+#tbodyDocumentosReinsCol2 .badge,
+#tbodyDocumentosActCol1 .badge,
+#tbodyDocumentosActCol2 .badge {
+    padding: 2px 6px !important;
+    font-size: 12px !important;
+}
+
+
+

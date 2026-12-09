@@ -508,3 +508,100 @@ function activarSaltoAutomaticoEnCombos() {
         }
     });
 }
+
+function hacerSelectBuscableRemoto(idSelect, fnBusquedaRemota, placeholder = 'Escriba código SIGERD o nombre de escuela...') {
+    const select = document.getElementById(idSelect);
+    if (!select || select.dataset.buscableRemotoActivo === 'true') return;
+    select.dataset.buscableRemotoActivo = 'true';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'position-relative';
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+    select.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control form-control-sm';
+    input.placeholder = placeholder;
+    input.autocomplete = 'off';
+    wrapper.appendChild(input);
+
+    const lista = document.createElement('div');
+    lista.className = 'list-group position-absolute w-100 shadow-sm';
+    lista.style.cssText = 'z-index: 1055; max-height: 220px; overflow-y: auto; display: none;';
+    wrapper.appendChild(lista);
+
+    let timerBusqueda = null;
+
+    const sincronizarTexto = () => {
+        const opt = select.options[select.selectedIndex];
+        input.value = (opt && opt.value) ? opt.text : '';
+    };
+
+    input.addEventListener('input', () => {
+        clearTimeout(timerBusqueda);
+        const q = input.value.trim();
+
+        if (q.length < 2) {
+            lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Escriba al menos 2 caracteres...</div>';
+            lista.style.display = 'block';
+            return;
+        }
+
+        lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Buscando centros...</div>';
+        lista.style.display = 'block';
+
+        timerBusqueda = setTimeout(async () => {
+            try {
+                const resultados = await fnBusquedaRemota(q);
+                lista.innerHTML = '';
+
+                if (!resultados || resultados.length === 0) {
+                    lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Sin coincidencias</div>';
+                } else {
+                    resultados.forEach(c => {
+                        const etiqueta = `${c.codigo_sigerd} - ${c.nombre}`;
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'list-group-item list-group-item-action py-1 px-2 small';
+                        item.textContent = etiqueta;
+                        item.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            select.innerHTML = `<option value="${c.id_centro}" selected>${etiqueta}</option>`;
+                            select.value = c.id_centro;
+                            input.value = etiqueta;
+                            lista.style.display = 'none';
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                        });
+                        lista.appendChild(item);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                lista.innerHTML = '<div class="list-group-item text-danger small py-1">Error al buscar</div>';
+            }
+        }, 300);
+    });
+
+    input.addEventListener('focus', () => {
+        if (input.value) input.select();
+    });
+
+    input.addEventListener('blur', () => {
+        setTimeout(() => {
+            lista.style.display = 'none';
+            if (!input.value.trim()) {
+                select.innerHTML = '<option value="">Seleccione...</option>';
+                select.value = '';
+                select.dispatchEvent(new Event('change'));
+            } else {
+                sincronizarTexto();
+            }
+        }, 150);
+    });
+
+    select.addEventListener('change', sincronizarTexto);
+    sincronizarTexto();
+}
+

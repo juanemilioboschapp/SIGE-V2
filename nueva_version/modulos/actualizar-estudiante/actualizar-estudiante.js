@@ -49,6 +49,8 @@ async function inicializarActualizarEstudiante() {
             'cmbMunicipioTutorAct'
         ].forEach(id => hacerSelectBuscable(id));
 
+        hacerSelectBuscableRemoto('cmbCentroProcedenciaEstAct', buscarCentrosEducativosRapido);
+
     } catch (error) {
         console.error('Error cargando catálogos:', error);
         if (typeof mensajeError === 'function') mensajeError('Error cargando los catálogos.');
@@ -84,6 +86,12 @@ function configurarEventosActEst() {
     document.getElementById('btnAgregarTutorListaAct')?.addEventListener('click', guardarTutorEnFichaAct);
     document.getElementById('btnGuardarActEstudiante')?.addEventListener('click', guardarCambiosFichaAct);
     document.getElementById('btnLimpiarActEst')?.addEventListener('click', limpiarModuloActEst);
+
+    const btnCancelar = document.getElementById('btnCancelarFichaAct');
+    if (btnCancelar) {
+        btnCancelar.addEventListener('click', resetearPantallaActualizarEstudiante);
+    }
+
 }
 
 function llenarSelectAct(idSelect, datos, valKey, txtKey) {
@@ -226,7 +234,7 @@ async function seleccionarEstudianteAct(idEstudiante) {
         if (e.id_provincia_nacimiento) {
             await cargarMunicipiosAct('cmbProvinciaNacEstAct', 'cmbMunicipioNacEstAct', e.id_municipio_nacimiento);
         } else {
-            document.getElementById('cmbMunicipioNacEstAct').innerHTML = '<option value="">Seleccione...</option>';
+        document.getElementById('cmbMunicipioNacEstAct').innerHTML = '<option value="">Seleccione...</option>';
         }
 
         document.getElementById('cmbOficialiaEstAct').value = e.id_oficialia || '';
@@ -243,8 +251,24 @@ async function seleccionarEstudianteAct(idEstudiante) {
         document.getElementById('txtObservacionFamiliarEstAct').value = e.observacion_familiar || '';
         document.getElementById('txtOtrasVacunasAct').value = e.otras_vacunas || '';
         document.getElementById('txtOtrasEnfermedadesAct').value = e.otras_enfermedades || '';
-
         document.getElementById('chkEstudianteActivoAct').checked = !!e.activo;
+
+        const cmbCentroAct = document.getElementById('cmbCentroProcedenciaEstAct');
+        if (cmbCentroAct) {
+            if (e.id_centro_procedencia) {
+                const centro = await obtenerCentroEducativoPorId(e.id_centro_procedencia);
+                if (centro) {
+                    const etiqueta = `${centro.codigo_sigerd} - ${centro.nombre}`;
+                    cmbCentroAct.innerHTML = `<option value="${centro.id_centro}" selected>${etiqueta}</option>`;
+                    cmbCentroAct.value = centro.id_centro;
+                }
+            } else {
+                cmbCentroAct.innerHTML = '<option value="">Seleccione...</option>';
+                cmbCentroAct.value = '';
+            }
+            cmbCentroAct.dispatchEvent(new Event('change'));
+        }
+
 
         // Cargar tutores en memoria
         tutoresFichaAct = (ficha.tutores || []).map(rel => ({
@@ -560,7 +584,7 @@ async function guardarCambiosFichaAct() {
         segundo_nombre: document.getElementById('txtSegundoNombreEstAct').value.trim() || null,
         primer_apellido: document.getElementById('txtPrimerApellidoEstAct').value.trim(),
         segundo_apellido: document.getElementById('txtSegundoApellidoEstAct').value.trim() || null,
-                cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstAct').value),
+        cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstAct').value),
         pasaporte: document.getElementById('txtPasaporteEstAct').value.trim() || null,
         id_provincia_nacimiento: document.getElementById('cmbProvinciaNacEstAct').value || null,
         id_municipio_nacimiento: document.getElementById('cmbMunicipioNacEstAct').value || null,
@@ -571,6 +595,7 @@ async function guardarCambiosFichaAct() {
         ano_acta: document.getElementById('txtAnoActaAct').value.trim() || null,
         id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstAct').value || null,
         observacion_familiar: document.getElementById('txtObservacionFamiliarEstAct').value.trim() || null,
+        id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEstAct').value || null,
         otras_vacunas: document.getElementById('txtOtrasVacunasAct').value.trim() || null,
         otras_enfermedades: document.getElementById('txtOtrasEnfermedadesAct').value.trim() || null,
 
@@ -619,7 +644,7 @@ async function guardarCambiosFichaAct() {
             enfermedadesSeleccionadas
         });
         await Swal.fire('Actualizado', 'La ficha del estudiante, tutores, documentos y salud se actualizaron correctamente.', 'success');
-        cambiarPestanaActEst('tab-est-act-btn');
+        resetearPantallaActualizarEstudiante();
     } catch (err) {
         console.error(err);
         Swal.fire('Error', err.message || 'Error al guardar los cambios.', 'error');
@@ -634,4 +659,27 @@ function limpiarModuloActEst() {
     tutoresFichaAct = [];
     limpiarFormularioTutorAct();
 }
+
+function resetearPantallaActualizarEstudiante() {
+    // 1. Limpiar variables en memoria
+    resultadosBusquedaAct = [];
+    tutoresFichaAct = [];
+    document.getElementById('hdnIdEstudianteAct').value = '';
+
+    // 2. Ocultar ficha y tabla de resultados
+    document.getElementById('contenedorFichaAct').classList.add('d-none');
+    document.getElementById('contenedorResultadosAct').classList.add('d-none');
+    document.getElementById('tbodyResultadosAct').innerHTML = '';
+
+    // 3. Limpiar cuadro de búsqueda y devolverle el foco
+    const inpBuscar = document.getElementById('txtBuscarEstudianteAct');
+    if (inpBuscar) {
+        inpBuscar.value = '';
+        setTimeout(() => inpBuscar.focus(), 100);
+    }
+
+    // 4. Dejar seleccionada la primera pestaña para la próxima consulta
+    cambiarPestanaActEst('tab-est-act-btn');
+}
+
 

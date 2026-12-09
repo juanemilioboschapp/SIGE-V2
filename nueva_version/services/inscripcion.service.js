@@ -433,3 +433,14 @@ async function actualizarCondicionFinalMasivaBD(listaCambios) {
     if (error) throw error;
     }
 }
+
+async function obtenerCentrosEducativosActivos() {
+    const { data, error } = await supabaseClient
+        .from('centros_educativos')
+        .select('id_centro, codigo_sigerd, nombre')
+        .eq('activo', true)
+        .order('nombre', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+}

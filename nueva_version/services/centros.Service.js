@@ -75,4 +75,18 @@ async function buscarCentrosEducativosRapido(termino) {
   return data || [];
 }
 
+async function obtenerCentroEducativoPorId(idCentro) {
+    if (!idCentro) return null;
+    const { data, error } = await supabaseClient
+        .from('centros_educativos')
+        .select('id_centro, codigo_sigerd, nombre')
+        .eq('id_centro', idCentro)
+        .maybeSingle();
+
+    if (error) {
+        console.error('Error cargando centro por ID:', error);
+        return null;
+    }
+    return data;
+}
 
