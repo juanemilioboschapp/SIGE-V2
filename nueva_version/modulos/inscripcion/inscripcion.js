@@ -856,7 +856,10 @@ async function guardarInscripcionCompleta() {
             await Swal.fire({
                 title: 'Inscripción Exitosa',
                 text: 'El estudiante ' + primerNombre + ' ' + primerApellido + ' ha sido inscrito correctamente.',
-                icon: 'success'
+                icon: 'success',
+                showConfirmButton: false,
+                timer: 1800,
+                timerProgressBar: true
             });
 
             limpiarFormularioInscripcion();

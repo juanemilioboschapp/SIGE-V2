@@ -926,7 +926,10 @@ async function guardarReinscripcionCompleta() {
             await Swal.fire({
                 title: 'Reinscripción Exitosa',
                 text: 'Datos actualizados y nueva inscripción registrada para ' + primerNombre + ' ' + primerApellido + '.',
-                icon: 'success'
+                icon: 'success',
+                showConfirmButton: false,
+                timer: 1800,
+                timerProgressBar: true
             });
 
             limpiarReinscripcion();
