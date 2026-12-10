@@ -768,170 +768,174 @@ function limpiarCamposTutorReins() {
 }
 
 async function guardarReinscripcionCompleta() {
-    try {
-        const idEstudiante = document.getElementById('hdnIdEstudianteReins').value;
-        if (!idEstudiante) {
-            mensajeError('Debe buscar y seleccionar un estudiante primero.');
-            return;
-        }
-
-        const codigoSigerd = document.getElementById('txtCodigoSigerdReins').value.trim();
-        const primerNombre = document.getElementById('txtPrimerNombreEstReins').value.trim();
-        const primerApellido = document.getElementById('txtPrimerApellidoEstReins').value.trim();
-        const sexo = document.getElementById('cmbSexoEstReins').value;
-        const fechaNac = convertirDMYaISO(document.getElementById('txtFechaNacEstReins').value);
-        const idNacionalidad = document.getElementById('cmbNacionalidadEstReins').value;
-
-        const idAno = document.getElementById('cmbAnoEscolarReins').value;
-        const fechaInsc = convertirDMYaISO(document.getElementById('txtFechaReinscripcion').value);
-        const idGrado = document.getElementById('cmbGradoReins').value;
-        const idSeccion = document.getElementById('cmbSeccionReins').value;
-        const idModalidad = document.getElementById('cmbModalidadReins').value;
-        const idTitulo = document.getElementById('cmbTituloReins').value;
-
-        const vacunasSeleccionadas = [];
-        document.querySelectorAll('#tbodyVacunasReins tr[data-id-vac]').forEach(function (tr) {
-            if (tr.querySelector('.chk-vac-reins').checked) {
-                vacunasSeleccionadas.push({
-                    id_vacuna: Number(tr.dataset.idVac),
-                    observacion: tr.querySelector('.txt-obs-vac-reins').value.trim() || null
-                });
+    
+    await ejecutarConBloqueoBoton('btnGuardarReinscripcion', async () => {
+        try {
+            const idEstudiante = document.getElementById('hdnIdEstudianteReins').value;
+            if (!idEstudiante) {
+                mensajeError('Debe buscar y seleccionar un estudiante primero.');
+                return;
             }
-        });
 
-        const enfermedadesSeleccionadas = [];
-        document.querySelectorAll('#tbodyEnfermedadesReins tr[data-id-enf]').forEach(function (tr) {
-            if (tr.querySelector('.chk-enf-reins').checked) {
-                enfermedadesSeleccionadas.push({
-                    id_enfermedad: Number(tr.dataset.idEnf),
-                    observacion: tr.querySelector('.txt-obs-enf-reins').value.trim() || null
-                });
+            const codigoSigerd = document.getElementById('txtCodigoSigerdReins').value.trim();
+            const primerNombre = document.getElementById('txtPrimerNombreEstReins').value.trim();
+            const primerApellido = document.getElementById('txtPrimerApellidoEstReins').value.trim();
+            const sexo = document.getElementById('cmbSexoEstReins').value;
+            const fechaNac = convertirDMYaISO(document.getElementById('txtFechaNacEstReins').value);
+            const idNacionalidad = document.getElementById('cmbNacionalidadEstReins').value;
+
+            const idAno = document.getElementById('cmbAnoEscolarReins').value;
+            const fechaInsc = convertirDMYaISO(document.getElementById('txtFechaReinscripcion').value);
+            const idGrado = document.getElementById('cmbGradoReins').value;
+            const idSeccion = document.getElementById('cmbSeccionReins').value;
+            const idModalidad = document.getElementById('cmbModalidadReins').value;
+            const idTitulo = document.getElementById('cmbTituloReins').value;
+
+            const vacunasSeleccionadas = [];
+            document.querySelectorAll('#tbodyVacunasReins tr[data-id-vac]').forEach(function (tr) {
+                if (tr.querySelector('.chk-vac-reins').checked) {
+                    vacunasSeleccionadas.push({
+                        id_vacuna: Number(tr.dataset.idVac),
+                        observacion: tr.querySelector('.txt-obs-vac-reins').value.trim() || null
+                    });
+                }
+            });
+
+            const enfermedadesSeleccionadas = [];
+            document.querySelectorAll('#tbodyEnfermedadesReins tr[data-id-enf]').forEach(function (tr) {
+                if (tr.querySelector('.chk-enf-reins').checked) {
+                    enfermedadesSeleccionadas.push({
+                        id_enfermedad: Number(tr.dataset.idEnf),
+                        observacion: tr.querySelector('.txt-obs-enf-reins').value.trim() || null
+                    });
+                }
+            });
+
+
+            if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
+                cambiarPestanaReinscripcion('tab-est-reins-btn');
+                mensajeError('Complete los campos obligatorios (*) de la pestaña Estudiante.');
+                return;
             }
-        });
+
+            if (!fechaNac || !fechaInsc) {
+                mensajeError('Verifique que las fechas tengan formato válido (dd/mm/yyyy).');
+                return;
+            }
+
+            if (tutoresFichaReins.length === 0) {
+                cambiarPestanaReinscripcion('tab-tut-reins-btn');
+                mensajeError('El estudiante debe tener al menos un padre o tutor registrado.');
+                return;
+            }
+
+            if (!idAno || !idGrado || !idSeccion || !idModalidad || !idTitulo) {
+                cambiarPestanaReinscripcion('tab-mat-reins-btn');
+                mensajeError('Complete todos los campos obligatorios (*) de la Nueva Asignación Académica.');
+                return;
+            }
+
+            const documentosSeleccionados = [];
+            document.querySelectorAll('.chk-doc-reins').forEach(function (chk) {
+                const idTipo = Number(chk.dataset.id);
+                const chkPend = document.querySelector('.chk-doc-pend-reins[data-id="' + idTipo + '"]');
+                const esPendiente = chkPend ? chkPend.checked : false;
+
+                if (chk.checked || esPendiente) {
+                    const obs = document.querySelector('.txt-obs-doc-reins[data-id="' + idTipo + '"]');
+                    documentosSeleccionados.push({
+                        id_tipo_documento: idTipo,
+                        pendiente: esPendiente,
+                        observacion: obs ? obs.value.trim() : null
+                    });
+                }
+            });
 
 
-        if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
-            cambiarPestanaReinscripcion('tab-est-reins-btn');
-            mensajeError('Complete los campos obligatorios (*) de la pestaña Estudiante.');
-            return;
-        }
+            const datosEstudiante = {
+                codigo_sigerd: codigoSigerd,
+                primer_nombre: primerNombre,
+                segundo_nombre: document.getElementById('txtSegundoNombreEstReins').value.trim() || null,
+                primer_apellido: primerApellido,
+                segundo_apellido: document.getElementById('txtSegundoApellidoEstReins').value.trim() || null,
+                sexo: sexo,
+                fecha_nacimiento: fechaNac,
+                id_nacionalidad: Number(idNacionalidad),
+                id_provincia_nacimiento: document.getElementById('cmbProvinciaNacEstReins').value || null,
+                id_municipio_nacimiento: document.getElementById('cmbMunicipioNacEstReins').value || null,
+                id_oficialia: document.getElementById('cmbOficialiaEstReins').value || null,
+                libro: document.getElementById('txtLibroActaReins').value.trim() || null,
+                folio: document.getElementById('txtFolioActaReins').value.trim() || null,
+                no_acta: document.getElementById('txtNoActaReins').value.trim() || null,
+                ano_acta: document.getElementById('txtAnoActaReins').value.trim() || null,
+                cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstReins').value),
+                pasaporte: document.getElementById('txtPasaporteEstReins').value.trim() || null,
+                id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstReins').value || null,
+                observacion_familiar: document.getElementById('txtObservacionFamiliarEstReins').value.trim() || null,
+                otras_vacunas: document.getElementById('txtOtrasVacunasReins').value.trim() || null,
+                otras_enfermedades: document.getElementById('txtOtrasEnfermedadesReins').value.trim() || null
 
-        if (!fechaNac || !fechaInsc) {
-            mensajeError('Verifique que las fechas tengan formato válido (dd/mm/yyyy).');
-            return;
-        }
+            };
 
-        if (tutoresFichaReins.length === 0) {
-            cambiarPestanaReinscripcion('tab-tut-reins-btn');
-            mensajeError('El estudiante debe tener al menos un padre o tutor registrado.');
-            return;
-        }
+            const datosMatricula = {
+                id_ano: Number(idAno),
+                fecha_inscripcion: fechaInsc,
+                id_grado: Number(idGrado),
+                id_seccion: Number(idSeccion),
+                id_modalidad: Number(idModalidad),
+                id_titulo: Number(idTitulo)
+            };
 
-        if (!idAno || !idGrado || !idSeccion || !idModalidad || !idTitulo) {
-            cambiarPestanaReinscripcion('tab-mat-reins-btn');
-            mensajeError('Complete todos los campos obligatorios (*) de la Nueva Asignación Académica.');
-            return;
-        }
+            await procesarReinscripcionCompletaBD({
+                idEstudiante: Number(idEstudiante),
+                datosEstudiante: datosEstudiante,
+                listaTutores: tutoresFichaReins,
+                documentosSeleccionados: documentosSeleccionados,
+                vacunasSeleccionadas: vacunasSeleccionadas,
+                enfermedadesSeleccionadas: enfermedadesSeleccionadas,
+                datosMatricula: datosMatricula
+            });
 
-        const documentosSeleccionados = [];
-        document.querySelectorAll('.chk-doc-reins').forEach(function (chk) {
-            const idTipo = Number(chk.dataset.id);
-            const chkPend = document.querySelector('.chk-doc-pend-reins[data-id="' + idTipo + '"]');
-            const esPendiente = chkPend ? chkPend.checked : false;
-
-            if (chk.checked || esPendiente) {
-                const obs = document.querySelector('.txt-obs-doc-reins[data-id="' + idTipo + '"]');
-                documentosSeleccionados.push({
-                    id_tipo_documento: idTipo,
-                    pendiente: esPendiente,
+            const dispositivosSeleccionados = [];
+            document.querySelectorAll('.chk-disp-reins:checked').forEach(chk => {
+                const idDisp = Number(chk.dataset.id);
+                const obs = document.querySelector(`.txt-obs-disp-reins[data-id="${idDisp}"]`);
+                dispositivosSeleccionados.push({
+                    id_dispositivo: idDisp,
                     observacion: obs ? obs.value.trim() : null
                 });
-            }
-        });
-
-
-        const datosEstudiante = {
-            codigo_sigerd: codigoSigerd,
-            primer_nombre: primerNombre,
-            segundo_nombre: document.getElementById('txtSegundoNombreEstReins').value.trim() || null,
-            primer_apellido: primerApellido,
-            segundo_apellido: document.getElementById('txtSegundoApellidoEstReins').value.trim() || null,
-            sexo: sexo,
-            fecha_nacimiento: fechaNac,
-            id_nacionalidad: Number(idNacionalidad),
-            id_provincia_nacimiento: document.getElementById('cmbProvinciaNacEstReins').value || null,
-            id_municipio_nacimiento: document.getElementById('cmbMunicipioNacEstReins').value || null,
-            id_oficialia: document.getElementById('cmbOficialiaEstReins').value || null,
-            libro: document.getElementById('txtLibroActaReins').value.trim() || null,
-            folio: document.getElementById('txtFolioActaReins').value.trim() || null,
-            no_acta: document.getElementById('txtNoActaReins').value.trim() || null,
-            ano_acta: document.getElementById('txtAnoActaReins').value.trim() || null,
-            cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstReins').value),
-            pasaporte: document.getElementById('txtPasaporteEstReins').value.trim() || null,
-            id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstReins').value || null,
-            observacion_familiar: document.getElementById('txtObservacionFamiliarEstReins').value.trim() || null,
-            otras_vacunas: document.getElementById('txtOtrasVacunasReins').value.trim() || null,
-            otras_enfermedades: document.getElementById('txtOtrasEnfermedadesReins').value.trim() || null
-
-        };
-
-        const datosMatricula = {
-            id_ano: Number(idAno),
-            fecha_inscripcion: fechaInsc,
-            id_grado: Number(idGrado),
-            id_seccion: Number(idSeccion),
-            id_modalidad: Number(idModalidad),
-            id_titulo: Number(idTitulo)
-        };
-
-        await procesarReinscripcionCompletaBD({
-            idEstudiante: Number(idEstudiante),
-            datosEstudiante: datosEstudiante,
-            listaTutores: tutoresFichaReins,
-            documentosSeleccionados: documentosSeleccionados,
-            vacunasSeleccionadas: vacunasSeleccionadas,
-            enfermedadesSeleccionadas: enfermedadesSeleccionadas,
-            datosMatricula: datosMatricula
-        });
-
-        const dispositivosSeleccionados = [];
-        document.querySelectorAll('.chk-disp-reins:checked').forEach(chk => {
-            const idDisp = Number(chk.dataset.id);
-            const obs = document.querySelector(`.txt-obs-disp-reins[data-id="${idDisp}"]`);
-            dispositivosSeleccionados.push({
-                id_dispositivo: idDisp,
-                observacion: obs ? obs.value.trim() : null
             });
-        });
 
-        const autorizacionesSeleccionadas = [];
-        document.querySelectorAll('.chk-aut-reins').forEach(chk => {
-            const idAut = Number(chk.dataset.id);
-            const obs = document.querySelector(`.txt-obs-aut-reins[data-id="${idAut}"]`);
-            autorizacionesSeleccionadas.push({
-                id_autorizacion: idAut,
-                autorizado: chk.checked,
-                observacion: obs ? obs.value.trim() : null
+            const autorizacionesSeleccionadas = [];
+            document.querySelectorAll('.chk-aut-reins').forEach(chk => {
+                const idAut = Number(chk.dataset.id);
+                const obs = document.querySelector(`.txt-obs-aut-reins[data-id="${idAut}"]`);
+                autorizacionesSeleccionadas.push({
+                    id_autorizacion: idAut,
+                    autorizado: chk.checked,
+                    observacion: obs ? obs.value.trim() : null
+                });
             });
-        });
 
-        await guardarDispositivosYAutorizacionesEstudianteBD(
-            Number(idEstudiante),
-            dispositivosSeleccionados,
-            autorizacionesSeleccionadas
-        );
+            await guardarDispositivosYAutorizacionesEstudianteBD(
+                Number(idEstudiante),
+                dispositivosSeleccionados,
+                autorizacionesSeleccionadas
+            );
 
-        await Swal.fire({
-            title: 'Reinscripción Exitosa',
-            text: 'Datos actualizados y nueva inscripción registrada para ' + primerNombre + ' ' + primerApellido + '.',
-            icon: 'success'
-        });
+            await Swal.fire({
+                title: 'Reinscripción Exitosa',
+                text: 'Datos actualizados y nueva inscripción registrada para ' + primerNombre + ' ' + primerApellido + '.',
+                icon: 'success'
+            });
 
-        limpiarReinscripcion();
-    } catch (error) {
-        console.error(error);
-        mensajeError(error.message || 'Error al procesar la reinscripción.');
-    }
+            limpiarReinscripcion();
+        } catch (error) {
+            console.error(error);
+            mensajeError(error.message || 'Error al procesar la reinscripción.');
+        }
+
+    }, 'Reinscribiendo...');
 }
 
 function limpiarReinscripcion() {
@@ -946,13 +950,18 @@ function limpiarReinscripcion() {
     document.querySelectorAll('.txt-obs-doc-reins, .txt-obs-disp-reins, .txt-obs-aut-reins')
         .forEach(function (inp) { inp.value = ''; });
 
+    ['txtCedulaEstReins', 'txtPasaporteEstReins', 'txtCedulaTutorReins', 'txtPasaporteTutorReins'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+    });
+
     tutoresFichaReins = [];
     limpiarCamposTutorReins();
 
     setTimeout(function () {
         const inpBuscar = document.getElementById('txtBuscarEstudianteReins');
         if (inpBuscar) inpBuscar.focus();
-    }, 100);
+    }, 250);
 }
 
 

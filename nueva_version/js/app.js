@@ -810,18 +810,26 @@ document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
 
     const actual = e.target;
+    if (!actual || !actual.tagName) return;
     const etiqueta = actual.tagName;
 
-    // Permitir Enter normal en botones, enlaces y áreas de texto multilínea
+    // Permitir Enter normal en botones, enlaces, checkboxes y áreas de texto multilínea
     if (etiqueta === 'BUTTON' || etiqueta === 'A' || etiqueta === 'TEXTAREA') return;
-    if (etiqueta === 'INPUT' && ['button', 'submit', 'reset'].includes(actual.type)) return;
+    if (etiqueta === 'INPUT' && ['button', 'submit', 'reset', 'checkbox', 'radio'].includes(actual.type)) return;
+
+    // No interceptar Enter en cuadros de búsqueda rápida (ej. buscar estudiante o tutor)
+    if (actual.id && actual.id.toLowerCase().includes('buscar')) return;
 
     e.preventDefault();
 
-    // Buscar todos los campos visibles y habilitados en el contenedor actual (modal o documento)
-    const contenedor = actual.closest('.modal.show') || document;
+    // Acotar los campos a la pestaña activa, modal abierto o contenedor principal
+    const contenedor = actual.closest('.tab-pane.active')
+        || actual.closest('.modal.show')
+        || document.getElementById('contenidoPrincipal')
+        || document;
+
     const campos = Array.from(
-        contenedor.querySelectorAll('input:not([type="hidden"]), select, textarea')
+        contenedor.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')
     ).filter(el => !el.disabled && !el.readOnly && el.offsetParent !== null);
 
     const indice = campos.indexOf(actual);
@@ -833,6 +841,7 @@ document.addEventListener('keydown', function (e) {
         }
     }
 });
+
 
 function desactivarAutocompletadoGlobal(contenedor = document) {
     contenedor.querySelectorAll('form').forEach(form => {

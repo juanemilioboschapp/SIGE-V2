@@ -611,3 +611,34 @@ function hacerSelectBuscableRemoto(idSelect, fnBusquedaRemota, placeholder = 'Es
     sincronizarTexto();
 }
 
+//BLOQUEAR DOBLE CLIC EN BOTON PARA EVITAR QUE SE EJECUTE LA ACCION MAS DE UNA VEZ
+
+async function ejecutarConBloqueoBoton(botonOrId, accionAsync, textoCargando = 'Procesando...') {
+    const btn = typeof botonOrId === 'string'
+        ? document.getElementById(botonOrId)
+        : botonOrId;
+
+    if (!btn) {
+        return await accionAsync();
+    }
+
+    // Si ya está bloqueado por un clic anterior en curso, ignorar el doble clic
+    if (btn.disabled || btn.dataset.procesando === 'true') {
+        return;
+    }
+
+    const htmlOriginal = btn.innerHTML;
+    btn.dataset.procesando = 'true';
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> ${textoCargando}`;
+
+    try {
+        return await accionAsync();
+    } finally {
+        btn.disabled = false;
+        btn.dataset.procesando = 'false';
+        btn.innerHTML = htmlOriginal;
+    }
+}
+
+

@@ -1,5 +1,6 @@
 let tutoresAgregadosIns = [];
 let catalogoDocumentosIns = [];
+let ultimaCedulaVerificada = '';
 
 async function inicializarInscripcion() {
     tutoresAgregadosIns = [];
@@ -13,7 +14,6 @@ async function inicializarInscripcion() {
     aplicarMascaraTelefono(document.getElementById('txtCelularTutor'));
     aplicarMascaraTelefono(document.getElementById('txtTelTrabajoTutor'));
 
-
     await Promise.all([
         cargarCatalogosPersonalesIns(),
         cargarCatalogosTutoresIns(),
@@ -21,11 +21,9 @@ async function inicializarInscripcion() {
         cargarCatalogosSaludIns(),
         cargarCatalogosAcademicosIns(),
         cargarCatalogosRecursosIns()
-
     ]);
 
     configurarEventosInscripcion();
-
      activarFormatoNombrePropio([
         'txtPrimerNombreEst',
         'txtSegundoNombreEst',
@@ -73,53 +71,40 @@ async function inicializarInscripcion() {
 function configurarEventosInscripcion() {
     document.getElementById('btnVerificarSigerd')
         .addEventListener('click', verificarSigerdInscripcion);
-
     document.getElementById('cmbProvinciaNacEst')
         .addEventListener('change', () => cargarMunicipiosSelect('cmbProvinciaNacEst', 'cmbMunicipioNacEst'));
-
     document.getElementById('cmbProvinciaTutor')
         .addEventListener('change', () => cargarMunicipiosSelect('cmbProvinciaTutor', 'cmbMunicipioTutor'));
-
     document.getElementById('btnBuscarTutor')
         .addEventListener('click', buscarTutorExistenteIns);
-
     document.getElementById('btnAgregarTutorLista')
         .addEventListener('click', agregarTutorAListaIns);
-
     document.getElementById('cmbModalidadIns')
         .addEventListener('change', cargarTitulosInscripcion);
-
     document.getElementById('btnGuardarInscripcion')
         .addEventListener('click', guardarInscripcionCompleta);
-
     document.getElementById('btnLimpiarInscripcion')
         .addEventListener('click', limpiarFormularioInscripcion);
-
     document.getElementById('txtCodigoSigerd')
         .addEventListener('blur', verificarSigerdAlSalirIns);
-
     document.getElementById('txtCedulaEst')
         .addEventListener('blur', verificarCedulaEstudianteAlSalirIns);
 
-
     const inpCedTutor = document.getElementById('txtCedulaTutor');
-        inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
-        inpCedTutor.addEventListener('input', () => {
-            if (limpiarSoloDigitos(inpCedTutor.value).length === 11) {
-                verificarCedulaTutorAlDigitar();
-            }
-        });
-    
+    inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
+    inpCedTutor.addEventListener('input', () => {
+        if (limpiarSoloDigitos(inpCedTutor.value).length === 11) {
+            verificarCedulaTutorAlDigitar();
+        }
+    });
+
     document.getElementById('txtPasaporteTutor')
         .addEventListener('blur', verificarPasaporteTutorAlDigitar);
 
-
-
     activarMascaraFechaDMY();
+    configurarExclusionDocumentoEstudianteIns();
     configurarExclusionDocumentoTutorIns();
 }
-
-let ultimaCedulaVerificada = '';
 
 async function verificarCedulaTutorAlDigitar() {
     const inpCed = document.getElementById('txtCedulaTutor');
@@ -230,7 +215,6 @@ async function verificarPasaporteTutorAlDigitar() {
         }
     }
 }
-
 
 // ---------------------------------------------------------
 // CARGA DE COMBOS Y CATÁLOGOS
@@ -694,200 +678,205 @@ function limpiarCamposTutorIns() {
     }, 100);
 }
 
-    // ---------------------------------------------------------
-    // GUARDAR INSCRIPCIÓN COMPLETA
-    // ---------------------------------------------------------
+// ---------------------------------------------------------
+// GUARDAR INSCRIPCIÓN COMPLETA
+// ---------------------------------------------------------
 async function guardarInscripcionCompleta() {
-    try {
-        const codigoSigerd = leerValorCampo('txtCodigoSigerd');
-        const primerNombre = leerValorCampo('txtPrimerNombreEst');
-        const primerApellido = leerValorCampo('txtPrimerApellidoEst');
-        const sexo = leerValorCampo('cmbSexoEstudiante');
-        const fechaNac = convertirDMYaISO(leerValorCampo('txtFechaNacimientoEst'));
-        const idNacionalidad = leerValorCampo('cmbNacionalidadEst');
+    
+    await ejecutarConBloqueoBoton('btnGuardarInscripcion', async () => {
+        try {
+            const codigoSigerd = leerValorCampo('txtCodigoSigerd');
+            const primerNombre = leerValorCampo('txtPrimerNombreEst');
+            const primerApellido = leerValorCampo('txtPrimerApellidoEst');
+            const sexo = leerValorCampo('cmbSexoEstudiante');
+            const fechaNac = convertirDMYaISO(leerValorCampo('txtFechaNacimientoEst'));
+            const idNacionalidad = leerValorCampo('cmbNacionalidadEst');
 
-        const idAno = leerValorCampo('cmbAnoEscolarIns');
-        const fechaInsc = convertirDMYaISO(leerValorCampo('txtFechaInscripcion'));
-        const idModalidad = leerValorCampo('cmbModalidadIns');
-        const idTitulo = leerValorCampo('cmbTituloIns');
-        const idGrado = leerValorCampo('cmbGradoIns');
-        const idSeccion = leerValorCampo('cmbSeccionIns');
+            const idAno = leerValorCampo('cmbAnoEscolarIns');
+            const fechaInsc = convertirDMYaISO(leerValorCampo('txtFechaInscripcion'));
+            const idModalidad = leerValorCampo('cmbModalidadIns');
+            const idTitulo = leerValorCampo('cmbTituloIns');
+            const idGrado = leerValorCampo('cmbGradoIns');
+            const idSeccion = leerValorCampo('cmbSeccionIns');
 
-        if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
-            cambiarPestanaInscripcion('tab-estudiante-btn');
-            mensajeError('Complete todos los campos obligatorios (*) de la pestaña Estudiante y Acta.');
-            return;
-        }
+            if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
+                cambiarPestanaInscripcion('tab-estudiante-btn');
+                mensajeError('Complete todos los campos obligatorios (*) de la pestaña Estudiante y Acta.');
+                return;
+            }
 
-        if (!fechaNac || !fechaInsc) {
-            mensajeError('Verifique que las fechas tengan formato válido (dd/mm/yyyy).');
-            return;
-        }
+            if (!fechaNac || !fechaInsc) {
+                mensajeError('Verifique que las fechas tengan formato válido (dd/mm/yyyy).');
+                return;
+            }
 
-        if (tutoresAgregadosIns.length === 0) {
-            cambiarPestanaInscripcion('tab-tutores-btn');
-            mensajeError('Debe agregar al menos un padre o tutor en la pestaña Padres / Tutores.');
-            return;
-        }
+            if (tutoresAgregadosIns.length === 0) {
+                cambiarPestanaInscripcion('tab-tutores-btn');
+                mensajeError('Debe agregar al menos un padre o tutor en la pestaña Padres / Tutores.');
+                return;
+            }
 
-        if (!idAno || !idModalidad || !idTitulo || !idGrado || !idSeccion) {
-            cambiarPestanaInscripcion('tab-matricula-btn');
-            mensajeError('Complete todos los campos obligatorios (*) de la Asignación Académica.');
-            return;
-        }
+            if (!idAno || !idModalidad || !idTitulo || !idGrado || !idSeccion) {
+                cambiarPestanaInscripcion('tab-matricula-btn');
+                mensajeError('Complete todos los campos obligatorios (*) de la Asignación Académica.');
+                return;
+            }
 
-        const yaExiste = await existeCodigoSigerd(codigoSigerd);
-        if (yaExiste) {
-            cambiarPestanaInscripcion('tab-estudiante-btn');
-            mensajeError('El Código SIGERD ya está registrado (' + yaExiste.primer_nombre + ' ' + yaExiste.primer_apellido + ').');
-            return;
-        }
+            const yaExiste = await existeCodigoSigerd(codigoSigerd);
+            if (yaExiste) {
+                cambiarPestanaInscripcion('tab-estudiante-btn');
+                mensajeError('El Código SIGERD ya está registrado (' + yaExiste.primer_nombre + ' ' + yaExiste.primer_apellido + ').');
+                return;
+            }
 
-        const documentosSeleccionados = [];
-        const checksEntregados = document.querySelectorAll('.chk-doc-ins');
+            const documentosSeleccionados = [];
+            const checksEntregados = document.querySelectorAll('.chk-doc-ins');
 
-        for (let i = 0; i < checksEntregados.length; i++) {
-            const chk = checksEntregados[i];
-            const idTipo = Number(chk.dataset.id);
-            const obligatorio = chk.dataset.obligatorio === 'true';
-            const nombreDoc = chk.dataset.nombre;
-            const chkPend = document.querySelector(`.chk-doc-pend-ins[data-id="${idTipo}"]`);
-            const esPendiente = chkPend ? chkPend.checked : false;
-            const obsInput = document.querySelector(`.txt-obs-doc-ins[data-id="${idTipo}"]`);
+            for (let i = 0; i < checksEntregados.length; i++) {
+                const chk = checksEntregados[i];
+                const idTipo = Number(chk.dataset.id);
+                const obligatorio = chk.dataset.obligatorio === 'true';
+                const nombreDoc = chk.dataset.nombre;
+                const chkPend = document.querySelector(`.chk-doc-pend-ins[data-id="${idTipo}"]`);
+                const esPendiente = chkPend ? chkPend.checked : false;
+                const obsInput = document.querySelector(`.txt-obs-doc-ins[data-id="${idTipo}"]`);
 
-            if (chk.checked || esPendiente) {
-                documentosSeleccionados.push({
-                    id_tipo_documento: idTipo,
-                    pendiente: esPendiente,
+                if (chk.checked || esPendiente) {
+                    documentosSeleccionados.push({
+                        id_tipo_documento: idTipo,
+                        pendiente: esPendiente,
+                        observacion: obsInput ? obsInput.value.trim() : null
+                    });
+                } else if (obligatorio) {
+                    cambiarPestanaInscripcion('tab-documentos-btn');
+                    const confirmar = await Swal.fire({
+                        title: 'Documento obligatorio sin marcar',
+                        text: `Falta marcar "${nombreDoc}" como Entregó o Pendiente. ¿Desea continuar de todos modos?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, continuar',
+                        cancelButtonText: 'Revisar'
+                    });
+                    if (!confirmar.isConfirmed) return;
+                }
+            }
+
+
+            const vacunasSeleccionadas = [];
+            document.querySelectorAll('.chk-vacuna-ins:checked').forEach(chk => {
+                const idVac = Number(chk.dataset.id);
+                const obsInput = document.querySelector(`.txt-obs-vac-ins[data-id="${idVac}"]`);
+                vacunasSeleccionadas.push({
+                    id_vacuna: idVac,
                     observacion: obsInput ? obsInput.value.trim() : null
                 });
-            } else if (obligatorio) {
-                cambiarPestanaInscripcion('tab-documentos-btn');
-                const confirmar = await Swal.fire({
-                    title: 'Documento obligatorio sin marcar',
-                    text: `Falta marcar "${nombreDoc}" como Entregó o Pendiente. ¿Desea continuar de todos modos?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, continuar',
-                    cancelButtonText: 'Revisar'
+            });
+
+            const enfermedadesSeleccionadas = [];
+            document.querySelectorAll('.chk-enfermedad-ins:checked').forEach(chk => {
+                const idEnf = Number(chk.dataset.id);
+                const obsInput = document.querySelector(`.txt-obs-enf-ins[data-id="${idEnf}"]`);
+                enfermedadesSeleccionadas.push({
+                    id_enfermedad: idEnf,
+                    observacion: obsInput ? obsInput.value.trim() : null
                 });
-                if (!confirmar.isConfirmed) return;
+            });
+
+            const datosEstudiante = {
+                codigo_sigerd: codigoSigerd,
+                no_expediente: null,
+                primer_nombre: primerNombre,
+                segundo_nombre: leerValorCampo('txtSegundoNombreEst') || null,
+                primer_apellido: primerApellido,
+                segundo_apellido: leerValorCampo('txtSegundoApellidoEst') || null,
+                sexo: sexo,
+                fecha_nacimiento: fechaNac,
+                id_nacionalidad: Number(idNacionalidad),
+                id_provincia_nacimiento: leerValorCampo('cmbProvinciaNacEst') || null,
+                id_municipio_nacimiento: leerValorCampo('cmbMunicipioNacEst') || null,
+                id_oficialia: leerValorCampo('cmbOficialiaEst') || null,
+                libro: leerValorCampo('txtLibroActa') || null,
+                folio: leerValorCampo('txtFolioActa') || null,
+                no_acta: leerValorCampo('txtNoActa') || null,
+                ano_acta: leerValorCampo('txtAnoActa') || null,
+                id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEst').value || null,
+                cedula: limpiarSoloDigitos(leerValorCampo('txtCedulaEst')),
+                pasaporte: leerValorCampo('txtPasaporteEst') || null,
+                id_situacion_familiar: leerValorCampo('cmbSituacionFamiliarEst') || null,
+                observacion_familiar: leerValorCampo('txtObservacionFamiliarEst') || null,
+                otras_vacunas: leerValorCampo('txtOtrasVacunasIns') || null,
+                otras_enfermedades: leerValorCampo('txtOtrasEnfermedadesIns') || null
+                
+            };
+
+            const datosMatricula = {
+                id_ano: Number(idAno),
+                fecha_inscripcion: fechaInsc,
+                id_modalidad: Number(idModalidad),
+                id_titulo: Number(idTitulo),
+                id_grado: Number(idGrado),
+                id_seccion: Number(idSeccion),
+                id_condicion_academica: null
+            };
+
+            const dispositivosSeleccionados = [];
+            document.querySelectorAll('.chk-disp-ins:checked').forEach(chk => {
+            const idDisp = Number(chk.dataset.id);
+            const obsInput = document.querySelector(`.txt-obs-disp-ins[data-id="${idDisp}"]`);
+                dispositivosSeleccionados.push({
+                    id_dispositivo: idDisp,
+                    observacion: obsInput ? obsInput.value.trim() : null
+                });
+            });
+
+            // Guardamos todas las autorizaciones (marcadas como true o false) para dejar constancia expresa
+            const autorizacionesSeleccionadas = [];
+            document.querySelectorAll('.chk-aut-ins').forEach(chk => {
+            const idAut = Number(chk.dataset.id);
+            const obsInput = document.querySelector(`.txt-obs-aut-ins[data-id="${idAut}"]`);
+                autorizacionesSeleccionadas.push({
+                    id_autorizacion: idAut,
+                    autorizado: chk.checked,
+                    observacion: obsInput ? obsInput.value.trim() : null
+                });
+            });
+
+
+            await registrarInscripcionCompletaBD({
+                datosEstudiante: datosEstudiante,
+                listaTutores: tutoresAgregadosIns,
+                documentosSeleccionados: documentosSeleccionados,
+                vacunasSeleccionadas: vacunasSeleccionadas,
+                enfermedadesSeleccionadas: enfermedadesSeleccionadas,
+                datosMatricula: datosMatricula,
+                dispositivosSeleccionados,
+                autorizacionesSeleccionadas,
+            });
+
+            await Swal.fire({
+                title: 'Inscripción Exitosa',
+                text: 'El estudiante ' + primerNombre + ' ' + primerApellido + ' ha sido inscrito correctamente.',
+                icon: 'success'
+            });
+
+            limpiarFormularioInscripcion();
+            } catch (error) {
+                console.error(error);
+                mensajeError('Error al guardar la inscripción: ' + (error.message || 'Verifique los datos.'));
             }
-        }
-
-
-        const vacunasSeleccionadas = [];
-        document.querySelectorAll('.chk-vacuna-ins:checked').forEach(chk => {
-            const idVac = Number(chk.dataset.id);
-            const obsInput = document.querySelector(`.txt-obs-vac-ins[data-id="${idVac}"]`);
-            vacunasSeleccionadas.push({
-                id_vacuna: idVac,
-                observacion: obsInput ? obsInput.value.trim() : null
-            });
-        });
-
-        const enfermedadesSeleccionadas = [];
-        document.querySelectorAll('.chk-enfermedad-ins:checked').forEach(chk => {
-            const idEnf = Number(chk.dataset.id);
-            const obsInput = document.querySelector(`.txt-obs-enf-ins[data-id="${idEnf}"]`);
-            enfermedadesSeleccionadas.push({
-                id_enfermedad: idEnf,
-                observacion: obsInput ? obsInput.value.trim() : null
-            });
-        });
-
-        const datosEstudiante = {
-            codigo_sigerd: codigoSigerd,
-            no_expediente: null,
-            primer_nombre: primerNombre,
-            segundo_nombre: leerValorCampo('txtSegundoNombreEst') || null,
-            primer_apellido: primerApellido,
-            segundo_apellido: leerValorCampo('txtSegundoApellidoEst') || null,
-            sexo: sexo,
-            fecha_nacimiento: fechaNac,
-            id_nacionalidad: Number(idNacionalidad),
-            id_provincia_nacimiento: leerValorCampo('cmbProvinciaNacEst') || null,
-            id_municipio_nacimiento: leerValorCampo('cmbMunicipioNacEst') || null,
-            id_oficialia: leerValorCampo('cmbOficialiaEst') || null,
-            libro: leerValorCampo('txtLibroActa') || null,
-            folio: leerValorCampo('txtFolioActa') || null,
-            no_acta: leerValorCampo('txtNoActa') || null,
-            ano_acta: leerValorCampo('txtAnoActa') || null,
-            id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEst').value || null,
-            cedula: limpiarSoloDigitos(leerValorCampo('txtCedulaEst')),
-            pasaporte: leerValorCampo('txtPasaporteEst') || null,
-            id_situacion_familiar: leerValorCampo('cmbSituacionFamiliarEst') || null,
-            observacion_familiar: leerValorCampo('txtObservacionFamiliarEst') || null,
-            otras_vacunas: leerValorCampo('txtOtrasVacunasIns') || null,
-            otras_enfermedades: leerValorCampo('txtOtrasEnfermedadesIns') || null
-            
-        };
-
-        const datosMatricula = {
-            id_ano: Number(idAno),
-            fecha_inscripcion: fechaInsc,
-            id_modalidad: Number(idModalidad),
-            id_titulo: Number(idTitulo),
-            id_grado: Number(idGrado),
-            id_seccion: Number(idSeccion),
-            id_condicion_academica: null
-        };
-
-        const dispositivosSeleccionados = [];
-        document.querySelectorAll('.chk-disp-ins:checked').forEach(chk => {
-        const idDisp = Number(chk.dataset.id);
-        const obsInput = document.querySelector(`.txt-obs-disp-ins[data-id="${idDisp}"]`);
-            dispositivosSeleccionados.push({
-                id_dispositivo: idDisp,
-                observacion: obsInput ? obsInput.value.trim() : null
-            });
-        });
-
-        // Guardamos todas las autorizaciones (marcadas como true o false) para dejar constancia expresa
-        const autorizacionesSeleccionadas = [];
-        document.querySelectorAll('.chk-aut-ins').forEach(chk => {
-        const idAut = Number(chk.dataset.id);
-        const obsInput = document.querySelector(`.txt-obs-aut-ins[data-id="${idAut}"]`);
-            autorizacionesSeleccionadas.push({
-                id_autorizacion: idAut,
-                autorizado: chk.checked,
-                observacion: obsInput ? obsInput.value.trim() : null
-            });
-        });
-
-
-        await registrarInscripcionCompletaBD({
-            datosEstudiante: datosEstudiante,
-            listaTutores: tutoresAgregadosIns,
-            documentosSeleccionados: documentosSeleccionados,
-            vacunasSeleccionadas: vacunasSeleccionadas,
-            enfermedadesSeleccionadas: enfermedadesSeleccionadas,
-            datosMatricula: datosMatricula,
-            dispositivosSeleccionados,
-            autorizacionesSeleccionadas,
-            datosMatricula
-
-        });
-
-        await Swal.fire({
-            title: 'Inscripción Exitosa',
-            text: 'El estudiante ' + primerNombre + ' ' + primerApellido + ' ha sido inscrito correctamente.',
-            icon: 'success'
-        });
-
-        limpiarFormularioInscripcion();
-    } catch (error) {
-        console.error(error);
-        mensajeError('Error al guardar la inscripción: ' + (error.message || 'Verifique los datos.'));
-    }
+    }, 'Inscribiendo...');
 }
 
 function limpiarFormularioInscripcion() {
     document.querySelectorAll('#contenidoPrincipal input[type="text"], #contenidoPrincipal input[type="email"], #contenidoPrincipal input[type="date"]')
-        .forEach(input => input.value = '');
+        .forEach(input => {
+            input.value = '';
+            input.disabled = false;
+        });
 
     document.querySelectorAll('#contenidoPrincipal select')
         .forEach(select => {
+            select.disabled = false;
             select.value = '';
             select.dispatchEvent(new Event('change'));
         });
@@ -899,7 +888,7 @@ function limpiarFormularioInscripcion() {
         cmbCentro.dispatchEvent(new Event('change'));
     }
 
-    document.querySelectorAll('.chk-doc-ins, .chk-vacuna-ins, .chk-enfermedad-ins, .chk-disp-ins, .chk-aut-ins')
+    document.querySelectorAll('.chk-doc-ins, .chk-doc-pend-ins, .chk-vacuna-ins, .chk-enfermedad-ins, .chk-disp-ins, .chk-aut-ins')
         .forEach(chk => chk.checked = false);
 
     tutoresAgregadosIns = [];
@@ -909,7 +898,13 @@ function limpiarFormularioInscripcion() {
     document.getElementById('txtFechaInscripcion').value = obtenerFechaHoyDMY();
 
     cambiarPestanaInscripcion('tab-estudiante-btn');
-    setTimeout(() => document.getElementById('txtCodigoSigerd')?.focus(), 150);
+    setTimeout(() => {
+        const inpSigerd = document.getElementById('txtCodigoSigerd');
+        if (inpSigerd) {
+            inpSigerd.focus();
+            inpSigerd.select();
+        }
+    }, 250);
 }
 
 function cambiarPestanaInscripcion(idBotonTab) {
@@ -994,11 +989,68 @@ async function verificarCedulaEstudianteAlSalirIns() {
             });
 
             inpCed.value = '';
+            inpCed.dispatchEvent(new Event('input'));
             setTimeout(() => inpCed.focus(), 100);
         }
     } catch (error) {
         console.error('Error verificando cédula del estudiante:', error);
     }
+}
+
+function configurarExclusionDocumentoEstudianteIns() {
+    const inpCed = document.getElementById('txtCedulaEst');
+    const inpPass = document.getElementById('txtPasaporteEst');
+    if (!inpCed || !inpPass) return;
+
+    const idsCamposActa = [
+        'cmbProvinciaNacEst',
+        'cmbMunicipioNacEst',
+        'cmbOficialiaEst',
+        'txtLibroActa',
+        'txtFolioActa',
+        'txtNoActa',
+        'txtAnoActa'
+    ];
+
+    const alternarCampoActa = (id, bloquear) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = bloquear;
+
+        if (el.tagName === 'SELECT') {
+            if (bloquear) {
+                el.value = '';
+                if (id === 'cmbMunicipioNacEst') {
+                    el.innerHTML = '<option value="">Seleccione...</option>';
+                }
+            }
+            const inpVisual = el.parentElement?.querySelector('input[type="text"]');
+            if (inpVisual) {
+                inpVisual.disabled = bloquear;
+                if (bloquear) inpVisual.value = '';
+            }
+        } else if (bloquear) {
+            el.value = '';
+        }
+    };
+
+    const sincronizarEstado = () => {
+        const tieneCedula = Boolean(limpiarSoloDigitos(inpCed.value));
+        const tienePasaporte = Boolean(inpPass.value.trim());
+
+        // Si digita cédula, bloquear pasaporte
+        inpPass.disabled = tieneCedula;
+        if (tieneCedula) inpPass.value = '';
+
+        // Si digita pasaporte, bloquear cédula y todos los campos del acta
+        inpCed.disabled = tienePasaporte;
+        if (tienePasaporte) inpCed.value = '';
+
+        idsCamposActa.forEach(id => alternarCampoActa(id, tienePasaporte));
+    };
+
+    inpCed.addEventListener('input', sincronizarEstado);
+    inpPass.addEventListener('input', sincronizarEstado);
 }
 
 function configurarExclusionDocumentoTutorIns() {

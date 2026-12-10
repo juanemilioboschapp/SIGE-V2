@@ -603,122 +603,124 @@ function renderizarTablasSaludAct(vacunasEst, enfermedadesEst) {
 }
 
 async function guardarCambiosFichaAct() {
-    const idEstudiante = document.getElementById('hdnIdEstudianteAct').value;
-    if (!idEstudiante) return;
 
-    const fechaRaw = document.getElementById('txtFechaNacEstAct').value.trim();
-    const fechaISO = fechaRaw.includes('/') ? fechaRaw.split('/').reverse().join('-') : fechaRaw;
+    await ejecutarConBloqueoBoton('btnGuardarCambiosFichaActTop', async () => {
+        const idEstudiante = document.getElementById('hdnIdEstudianteAct').value;
+        if (!idEstudiante) return;
 
-    const datosEstudiante = {
-        codigo_sigerd: document.getElementById('txtCodigoSigerdAct').value.trim(),
-        no_expediente: document.getElementById('txtNoExpedienteAct').value.trim() || null,
-        sexo: document.getElementById('cmbSexoEstAct').value,
-        fecha_nacimiento: fechaISO,
-        id_nacionalidad: document.getElementById('cmbNacionalidadEstAct').value,
-        primer_nombre: document.getElementById('txtPrimerNombreEstAct').value.trim(),
-        segundo_nombre: document.getElementById('txtSegundoNombreEstAct').value.trim() || null,
-        primer_apellido: document.getElementById('txtPrimerApellidoEstAct').value.trim(),
-        segundo_apellido: document.getElementById('txtSegundoApellidoEstAct').value.trim() || null,
-        cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstAct').value),
-        pasaporte: document.getElementById('txtPasaporteEstAct').value.trim() || null,
-        id_provincia_nacimiento: document.getElementById('cmbProvinciaNacEstAct').value || null,
-        id_municipio_nacimiento: document.getElementById('cmbMunicipioNacEstAct').value || null,
-        id_oficialia: document.getElementById('cmbOficialiaEstAct').value || null,
-        libro: document.getElementById('txtLibroActaAct').value.trim() || null,
-        folio: document.getElementById('txtFolioActaAct').value.trim() || null,
-        no_acta: document.getElementById('txtNoActaAct').value.trim() || null,
-        ano_acta: document.getElementById('txtAnoActaAct').value.trim() || null,
-        id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstAct').value || null,
-        observacion_familiar: document.getElementById('txtObservacionFamiliarEstAct').value.trim() || null,
-        id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEstAct').value || null,
-        otras_vacunas: document.getElementById('txtOtrasVacunasAct').value.trim() || null,
-        otras_enfermedades: document.getElementById('txtOtrasEnfermedadesAct').value.trim() || null,
+        const fechaRaw = document.getElementById('txtFechaNacEstAct').value.trim();
+        const fechaISO = fechaRaw.includes('/') ? fechaRaw.split('/').reverse().join('-') : fechaRaw;
 
-        activo: document.getElementById('chkEstudianteActivoAct').checked
-    };
+        const datosEstudiante = {
+            codigo_sigerd: document.getElementById('txtCodigoSigerdAct').value.trim(),
+            no_expediente: document.getElementById('txtNoExpedienteAct').value.trim() || null,
+            sexo: document.getElementById('cmbSexoEstAct').value,
+            fecha_nacimiento: fechaISO,
+            id_nacionalidad: document.getElementById('cmbNacionalidadEstAct').value,
+            primer_nombre: document.getElementById('txtPrimerNombreEstAct').value.trim(),
+            segundo_nombre: document.getElementById('txtSegundoNombreEstAct').value.trim() || null,
+            primer_apellido: document.getElementById('txtPrimerApellidoEstAct').value.trim(),
+            segundo_apellido: document.getElementById('txtSegundoApellidoEstAct').value.trim() || null,
+            cedula: limpiarSoloDigitos(document.getElementById('txtCedulaEstAct').value),
+            pasaporte: document.getElementById('txtPasaporteEstAct').value.trim() || null,
+            id_provincia_nacimiento: document.getElementById('cmbProvinciaNacEstAct').value || null,
+            id_municipio_nacimiento: document.getElementById('cmbMunicipioNacEstAct').value || null,
+            id_oficialia: document.getElementById('cmbOficialiaEstAct').value || null,
+            libro: document.getElementById('txtLibroActaAct').value.trim() || null,
+            folio: document.getElementById('txtFolioActaAct').value.trim() || null,
+            no_acta: document.getElementById('txtNoActaAct').value.trim() || null,
+            ano_acta: document.getElementById('txtAnoActaAct').value.trim() || null,
+            id_situacion_familiar: document.getElementById('cmbSituacionFamiliarEstAct').value || null,
+            observacion_familiar: document.getElementById('txtObservacionFamiliarEstAct').value.trim() || null,
+            id_centro_procedencia: document.getElementById('cmbCentroProcedenciaEstAct').value || null,
+            otras_vacunas: document.getElementById('txtOtrasVacunasAct').value.trim() || null,
+            otras_enfermedades: document.getElementById('txtOtrasEnfermedadesAct').value.trim() || null,
 
-    const documentosSeleccionados = [];
-    document.querySelectorAll('#pane-doc-act tr[data-id-doc]').forEach(tr => {
-        const chkEnt = tr.querySelector('.chk-doc-act');
-        const chkPend = tr.querySelector('.chk-doc-pend-act');
-        const esEntregado = chkEnt ? chkEnt.checked : false;
-        const esPendiente = chkPend ? chkPend.checked : false;
+            activo: document.getElementById('chkEstudianteActivoAct').checked
+        };
 
-        if (esEntregado || esPendiente) {
-            documentosSeleccionados.push({
-                id_tipo_documento: tr.dataset.idDoc,
-                pendiente: esPendiente,
-                observacion: tr.querySelector('.txt-obs-doc-act').value.trim() || null
-            });
-        }
-    });
+        const documentosSeleccionados = [];
+        document.querySelectorAll('#pane-doc-act tr[data-id-doc]').forEach(tr => {
+            const chkEnt = tr.querySelector('.chk-doc-act');
+            const chkPend = tr.querySelector('.chk-doc-pend-act');
+            const esEntregado = chkEnt ? chkEnt.checked : false;
+            const esPendiente = chkPend ? chkPend.checked : false;
 
-        const vacunasSeleccionadas = [];
-    document.querySelectorAll('#tbodyVacunasAct tr[data-id-vac]').forEach(tr => {
-        if (tr.querySelector('.chk-vac-act').checked) {
-            vacunasSeleccionadas.push({
-                id_vacuna: Number(tr.dataset.idVac),
-                observacion: tr.querySelector('.txt-obs-vac-act').value.trim() || null
-            });
-        }
-    });
-
-    const enfermedadesSeleccionadas = [];
-    document.querySelectorAll('#tbodyEnfermedadesAct tr[data-id-enf]').forEach(tr => {
-        if (tr.querySelector('.chk-enf-act').checked) {
-            enfermedadesSeleccionadas.push({
-                id_enfermedad: Number(tr.dataset.idEnf),
-                observacion: tr.querySelector('.txt-obs-enf-act').value.trim() || null
-            });
-        }
-    });
-
-
-        try {
-        await guardarActualizacionEstudianteBD({
-            idEstudiante,
-            datosEstudiante,
-            listaTutores: tutoresFichaAct,
-            documentosSeleccionados,
-            vacunasSeleccionadas,
-            enfermedadesSeleccionadas
+            if (esEntregado || esPendiente) {
+                documentosSeleccionados.push({
+                    id_tipo_documento: tr.dataset.idDoc,
+                    pendiente: esPendiente,
+                    observacion: tr.querySelector('.txt-obs-doc-act').value.trim() || null
+                });
+            }
         });
 
-        const dispositivosSeleccionados = [];
-        document.querySelectorAll('.chk-disp-act:checked').forEach(chk => {
-            const idDisp = Number(chk.dataset.id);
-            const obs = document.querySelector(`.txt-obs-disp-act[data-id="${idDisp}"]`);
-            dispositivosSeleccionados.push({
-                id_dispositivo: idDisp,
-                observacion: obs ? obs.value.trim() : null
-            });
+            const vacunasSeleccionadas = [];
+        document.querySelectorAll('#tbodyVacunasAct tr[data-id-vac]').forEach(tr => {
+            if (tr.querySelector('.chk-vac-act').checked) {
+                vacunasSeleccionadas.push({
+                    id_vacuna: Number(tr.dataset.idVac),
+                    observacion: tr.querySelector('.txt-obs-vac-act').value.trim() || null
+                });
+            }
         });
 
-        const autorizacionesSeleccionadas = [];
-        document.querySelectorAll('.chk-aut-act').forEach(chk => {
-            const idAut = Number(chk.dataset.id);
-            const obs = document.querySelector(`.txt-obs-aut-act[data-id="${idAut}"]`);
-            autorizacionesSeleccionadas.push({
-                id_autorizacion: idAut,
-                autorizado: chk.checked,
-                observacion: obs ? obs.value.trim() : null
-            });
+        const enfermedadesSeleccionadas = [];
+        document.querySelectorAll('#tbodyEnfermedadesAct tr[data-id-enf]').forEach(tr => {
+            if (tr.querySelector('.chk-enf-act').checked) {
+                enfermedadesSeleccionadas.push({
+                    id_enfermedad: Number(tr.dataset.idEnf),
+                    observacion: tr.querySelector('.txt-obs-enf-act').value.trim() || null
+                });
+            }
         });
 
-        await guardarDispositivosYAutorizacionesEstudianteBD(
-            Number(idEstudiante),
-            dispositivosSeleccionados,
-            autorizacionesSeleccionadas
-        );
+
+            try {
+            await guardarActualizacionEstudianteBD({
+                idEstudiante,
+                datosEstudiante,
+                listaTutores: tutoresFichaAct,
+                documentosSeleccionados,
+                vacunasSeleccionadas,
+                enfermedadesSeleccionadas
+            });
+
+            const dispositivosSeleccionados = [];
+            document.querySelectorAll('.chk-disp-act:checked').forEach(chk => {
+                const idDisp = Number(chk.dataset.id);
+                const obs = document.querySelector(`.txt-obs-disp-act[data-id="${idDisp}"]`);
+                dispositivosSeleccionados.push({
+                    id_dispositivo: idDisp,
+                    observacion: obs ? obs.value.trim() : null
+                });
+            });
+
+            const autorizacionesSeleccionadas = [];
+            document.querySelectorAll('.chk-aut-act').forEach(chk => {
+                const idAut = Number(chk.dataset.id);
+                const obs = document.querySelector(`.txt-obs-aut-act[data-id="${idAut}"]`);
+                autorizacionesSeleccionadas.push({
+                    id_autorizacion: idAut,
+                    autorizado: chk.checked,
+                    observacion: obs ? obs.value.trim() : null
+                });
+            });
+
+            await guardarDispositivosYAutorizacionesEstudianteBD(
+                Number(idEstudiante),
+                dispositivosSeleccionados,
+                autorizacionesSeleccionadas
+            );
 
 
-        await Swal.fire('Actualizado', 'La ficha del estudiante, tutores, documentos y salud se actualizaron correctamente.', 'success');
-        resetearPantallaActualizarEstudiante();
-    } catch (err) {
-        console.error(err);
-        Swal.fire('Error', err.message || 'Error al guardar los cambios.', 'error');
-    }
-
+            await Swal.fire('Actualizado', 'La ficha del estudiante, tutores, documentos y salud se actualizaron correctamente.', 'success');
+            resetearPantallaActualizarEstudiante();
+        } catch (err) {
+            console.error(err);
+            Swal.fire('Error', err.message || 'Error al guardar los cambios.', 'error');
+        }
+    }, 'Actualizando...');
 }
 
 function limpiarModuloActEst() {
@@ -735,9 +737,16 @@ function resetearPantallaActualizarEstudiante() {
     tutoresFichaAct = [];
     document.getElementById('hdnIdEstudianteAct').value = '';
 
-    // 2. Limpiar dispositivos, autorizaciones y centro de procedencia
-    document.querySelectorAll('.chk-disp-act, .chk-aut-act').forEach(chk => chk.checked = false);
-    document.querySelectorAll('.txt-obs-disp-act, .txt-obs-aut-act').forEach(inp => inp.value = '');
+    // 2. Limpiar documentos, dispositivos, autorizaciones y centro de procedencia
+    document.querySelectorAll('.chk-doc-act, .chk-doc-pend-act, .chk-disp-act, .chk-aut-act')
+        .forEach(chk => chk.checked = false);
+    document.querySelectorAll('.txt-obs-doc-act, .txt-obs-disp-act, .txt-obs-aut-act')
+        .forEach(inp => inp.value = '');
+
+    ['txtCedulaEstAct', 'txtPasaporteEstAct', 'txtCedulaTutorAct', 'txtPasaporteTutorAct'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+    });
 
     const cmbCentroAct = document.getElementById('cmbCentroProcedenciaEstAct');
     if (cmbCentroAct) {
@@ -751,17 +760,16 @@ function resetearPantallaActualizarEstudiante() {
     document.getElementById('contenedorResultadosAct').classList.add('d-none');
     document.getElementById('tbodyResultadosAct').innerHTML = '';
 
-    // 4. Limpiar cuadro de búsqueda y devolverle el foco
+    // 4. Dejar seleccionada la primera pestaña para la próxima consulta
+    cambiarPestanaActEst('tab-est-act-btn');
+
+    // 5. Limpiar cuadro de búsqueda y devolverle el foco
     const inpBuscar = document.getElementById('txtBuscarEstudianteAct');
     if (inpBuscar) {
         inpBuscar.value = '';
-        setTimeout(() => inpBuscar.focus(), 100);
+        setTimeout(() => inpBuscar.focus(), 250);
     }
-
-    // 5. Dejar seleccionada la primera pestaña para la próxima consulta
-    cambiarPestanaActEst('tab-est-act-btn');
 }
-
 
 async function cargarCatalogosRecursosAct() {
     const [dispositivos, autorizaciones] = await Promise.all([
