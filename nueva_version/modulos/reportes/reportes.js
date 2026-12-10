@@ -9,13 +9,15 @@ async function abrirModalReporte(tipoReporte) {
     const titulos = {
         listado_estudiantes: 'Listado Oficial de Estudiantes',
         estadistica_sexo: 'Estadística de Matrícula por Sexo (Hembras / Varones)',
-        estadistica_nacionalidad: 'Distribución de Estudiantes por Nacionalidad'
+        estadistica_nacionalidad: 'Distribución de Estudiantes por Nacionalidad',
+        estadistica_edades: 'Edades de Estudiantes por Grado y Sección',
+        documentos_pendientes: 'Listado de Estudiantes con Documentos Pendientes'
     };
 
     document.getElementById('tituloModalReporte').textContent = titulos[tipoReporte] || 'Reporte';
     document.getElementById('areaImpresionReporte').innerHTML = '<p class="text-muted text-center my-4">Seleccione los filtros y pulse <strong>Generar</strong>.</p>';
 
-        if (!filtrosBaseReportesCargados) {
+    if (!filtrosBaseReportesCargados) {
         const [filtros, todosAnos] = await Promise.all([
             obtenerFiltrosBaseCalificaciones(),
             obtenerTodosAnosEscolaresReporte()
@@ -32,29 +34,17 @@ async function abrirModalReporte(tipoReporte) {
         cmbSec.innerHTML = '<option value="">Todas las secciones</option>';
         filtros.secciones.forEach(s => cmbSec.innerHTML += `<option value="${s.id_seccion}">${s.seccion}</option>`);
 
-        const titulos = {
-            listado_general: 'Listado General de Estudiantes',
-            estadistica_nacionalidad: 'Estadística por Nacionalidad y Sexo',
-            estadistica_edades: 'Edades de Estudiantes por Grado y Sección' // <-- Agregar esta línea
-        };
-
-
         cmbAno.addEventListener('change', cargarOfertasReporte);
         document.getElementById('btnGenerarReporte').addEventListener('click', ejecutarGeneracionReporte);
         filtrosBaseReportesCargados = true;
-
-
     }
 
-
-    // Reiniciar todos los filtros cada vez que se abre el modal
     document.getElementById('cmbRepAno').value = '';
     document.getElementById('cmbRepOferta').innerHTML = '<option value="">Todos los grados / ofertas</option>';
     document.getElementById('cmbRepSeccion').value = '';
 
     modal.show();
 }
-
 
 async function cargarOfertasReporte() {
     const idAno = Number(document.getElementById('cmbRepAno').value);
@@ -83,8 +73,12 @@ async function ejecutarGeneracionReporte() {
     area.innerHTML = '<p class="text-center my-3">Cargando datos...</p>';
 
     try {
+        const promesaDatos = (tipoReporteActual === 'documentos_pendientes')
+            ? obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion })
+            : obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion });
+
         const [datos, centro] = await Promise.all([
-            obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }),
+            promesaDatos,
             obtenerEncabezadoCentroReporte()
         ]);
 
@@ -95,12 +89,14 @@ async function ejecutarGeneracionReporte() {
 
         if (!datos.length) {
             const cabeceraVacia = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, ofertaTxt, secTxt);
-            area.innerHTML = `${cabeceraVacia}<p class="text-center text-muted my-3">No se encontraron estudiantes activos con los filtros seleccionados.</p>`;
+            area.innerHTML = `${cabeceraVacia}<p class="text-center text-muted my-3">No se encontraron registros con los filtros seleccionados.</p>`;
             return;
         }
 
         if (tipoReporteActual === 'listado_estudiantes') {
             area.innerHTML = renderListadoEstudiantesHtml(datos, centro, tituloRep, anoTxt);
+        } else if (tipoReporteActual === 'documentos_pendientes') {
+            area.innerHTML = renderDocumentosPendientesHtml(datos, centro, tituloRep, anoTxt);
         } else if (tipoReporteActual === 'estadistica_edades') {
             area.innerHTML = renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt);
         } else {
@@ -113,7 +109,6 @@ async function ejecutarGeneracionReporte() {
         mensajeError('Error al generar el reporte.');
     }
 }
-
 
 function armarCabeceraReporteHtml(centro, titulo, ano, oferta, seccion) {
     const logoCentro = centro?.logo_centro_url || '';
@@ -623,7 +618,81 @@ function renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt) {
     }).join('');
 }
 
+function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
+    const grupos = new Map();
 
+    datos.forEach(item => {
+        const g = item.grados_tabla?.grado || 'Sin Grado';
+        const m = item.modalidades_tabla?.modalidad || '';
+        const t = item.titulo_tabla?.titulo || '';
+        const s = item.secciones_tabla?.seccion || 'Sin Sección';
+        const clave = `${g}|${m}|${t}|${s}`;
+
+        if (!grupos.has(clave)) {
+            grupos.set(clave, {
+                oferta: [g, m, t].filter(Boolean).join(' - '),
+                seccion: s,
+                filas: []
+            });
+        }
+
+        const e = item.estudiantes_tabla || {};
+        const apellidos = [e.primer_apellido, e.segundo_apellido].filter(Boolean).join(' ');
+        const nombres = [e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
+        const nombreCompleto = [apellidos, nombres].filter(Boolean).join(', ');
+
+        (e.documentos_depositados_tabla || []).forEach(doc => {
+            if (doc.pendiente) {
+                grupos.get(clave).filas.push({
+                    noOrden: item.numero_orden || '',
+                    sigerd: e.codigo_sigerd || '',
+                    nombre: nombreCompleto,
+                    documento: doc.catalogo_documentos_tabla?.nombre_documento || 'Documento',
+                    obligatorio: doc.catalogo_documentos_tabla?.obligatorio ? 'Obligatorio' : 'Opcional',
+                    observacion: doc.observacion || ''
+                });
+            }
+        });
+    });
+
+    const bloques = Array.from(grupos.values()).filter(b => b.filas.length > 0);
+
+    return bloques.map((grupo, idxGrupo) => {
+        const esUltimo = idxGrupo === bloques.length - 1;
+        const estiloSalto = esUltimo ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
+        const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
+
+        const filasHtml = grupo.filas.map((f, idx) => `
+            <tr>
+                <td class="text-center">${f.noOrden || idx + 1}</td>
+                <td class="text-center">${f.sigerd}</td>
+                <td>${f.nombre}</td>
+                <td class="fw-semibold">${f.documento}</td>
+                <td class="text-center">${f.obligatorio}</td>
+                <td class="small">${f.observacion}</td>
+            </tr>
+        `).join('');
+
+        return `
+            <div class="bloque-reporte-curso" style="${estiloSalto}">
+                ${cabecera}
+                <table class="table table-sm table-bordered" style="font-size: 0.82rem;">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th style="width: 45px;">No.</th>
+                            <th style="width: 120px;">Código SIGERD</th>
+                            <th>Estudiante</th>
+                            <th>Documento Pendiente</th>
+                            <th style="width: 95px;">Requisito</th>
+                            <th>Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody>${filasHtml}</tbody>
+                </table>
+                <div class="small text-end text-muted mt-1">Total documentos pendientes en esta sección: <strong>${grupo.filas.length}</strong></div>
+            </div>`;
+    }).join('');
+}
 
 window.abrirModalReporte = abrirModalReporte;
 window.imprimirReporteModal = imprimirReporteModal;

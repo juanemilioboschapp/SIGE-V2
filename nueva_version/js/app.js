@@ -764,6 +764,35 @@ async function cargarModulo(nombreModulo) {
         }
     }
 
+    if (nombreModulo === 'cat-dispositivos') {
+        if (!window.catDispositivosCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-dispositivos.js';
+            script.onload = () => {
+                if (typeof inicializarCatDispositivos === 'function') inicializarCatDispositivos();
+            };
+            document.body.appendChild(script);
+            window.catDispositivosCargado = true;
+        } else if (typeof inicializarCatDispositivos === 'function') {
+            inicializarCatDispositivos();
+        }
+    }
+
+    if (nombreModulo === 'cat-autorizaciones') {
+        if (!window.catAutorizacionesCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-autorizaciones.js';
+            script.onload = () => {
+                if (typeof inicializarCatAutorizaciones === 'function') inicializarCatAutorizaciones();
+            };
+            document.body.appendChild(script);
+            window.catAutorizacionesCargado = true;
+        } else if (typeof inicializarCatAutorizaciones === 'function') {
+            inicializarCatAutorizaciones();
+        }
+    }
+
+
 
 
 }

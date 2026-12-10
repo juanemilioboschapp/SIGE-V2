@@ -1,0 +1,46 @@
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-laptop me-2 text-primary"></i>Catálogo de Dispositivos Electrónicos</h4>
+            <small class="text-muted">Administre los equipos disponibles que se muestran en Inscripción, Reinscripción y Actualización</small>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Agregar Nuevo Dispositivo</div>
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label for="txtNombreDispositivoCat" class="form-label small fw-semibold">Nombre del Dispositivo *</label>
+                    <input type="text" class="form-control form-control-sm" id="txtNombreDispositivoCat" placeholder="Ej. Chromebook, PC de Escritorio, Internet Hogar...">
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-primary btn-sm w-100" id="btnGuardarDispositivoCat">
+                        <i class="bi bi-plus-circle me-1"></i> Agregar Dispositivo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">Dispositivos Registrados</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70px;">ID</th>
+                            <th>Nombre del Dispositivo</th>
+                            <th class="text-center" style="width: 150px;">Estado</th>
+                            <th class="text-center" style="width: 130px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatDispositivos">
+                        <tr><td colspan="4" class="text-center text-muted py-3">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

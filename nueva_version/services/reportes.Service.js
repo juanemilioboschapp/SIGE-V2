@@ -111,6 +111,69 @@ async function obtenerOfertasMatriculadasPorAnoReporte(id_ano) {
     return Array.from(mapaUnico.values()).sort((a, b) => (a.id_grado || 0) - (b.id_grado || 0));
 }
 
+async function obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
+    // 1. Obtener matrícula filtrada usando la misma relación ya probada
+    let queryMat = supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_inscripcion, numero_orden,
+            grados_tabla ( id_grado, grado ),
+            secciones_tabla ( id_seccion, seccion ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo ),
+            estudiantes_tabla!inner (
+                id_estudiante, codigo_sigerd, primer_nombre, segundo_nombre,
+                primer_apellido, segundo_apellido, sexo
+            )
+        `)
+        .eq('id_ano', id_ano)
+        .eq('activo', true)
+        .eq('estudiantes_tabla.activo', true)
+        .order('id_grado', { ascending: true })
+        .order('id_seccion', { ascending: true })
+        .order('numero_orden', { ascending: true, nullsFirst: false });
+
+    if (id_grado) queryMat = queryMat.eq('id_grado', id_grado);
+    if (id_modalidad) queryMat = queryMat.eq('id_modalidad', id_modalidad);
+    if (id_titulo) queryMat = queryMat.eq('id_titulo', id_titulo);
+    if (id_seccion) queryMat = queryMat.eq('id_seccion', id_seccion);
+
+    const { data: matriculas, error: errMat } = await queryMat;
+    if (errMat) throw errMat;
+    if (!matriculas || matriculas.length === 0) return [];
+
+    // 2. Consultar documentos pendientes de esos estudiantes
+    const idsEstudiantes = matriculas.map(m => m.estudiantes_tabla.id_estudiante);
+    const { data: docsPendientes, error: errDocs } = await supabaseClient
+        .from('documentos_depositados_tabla')
+        .select(`
+            id_documento, id_estudiante, id_tipo_documento, pendiente, observacion,
+            catalogo_documentos_tabla ( id_tipo_documento, nombre_documento, obligatorio )
+        `)
+        .eq('pendiente', true)
+        .in('id_estudiante', idsEstudiantes);
+
+    if (errDocs) throw errDocs;
+    if (!docsPendientes || docsPendientes.length === 0) return [];
+
+    // 3. Agrupar documentos por id_estudiante y devolver solo quienes tienen pendientes
+    const mapaDocs = new Map();
+    docsPendientes.forEach(d => {
+        if (!mapaDocs.has(d.id_estudiante)) mapaDocs.set(d.id_estudiante, []);
+        mapaDocs.get(d.id_estudiante).push(d);
+    });
+
+    return matriculas
+        .filter(m => mapaDocs.has(m.estudiantes_tabla.id_estudiante))
+        .map(m => ({
+            ...m,
+            estudiantes_tabla: {
+                ...m.estudiantes_tabla,
+                documentos_depositados_tabla: mapaDocs.get(m.estudiantes_tabla.id_estudiante)
+            }
+        }));
+}
+
 window.obtenerOfertasMatriculadasPorAnoReporte = obtenerOfertasMatriculadasPorAnoReporte;
 window.obtenerTodosAnosEscolaresReporte = obtenerTodosAnosEscolaresReporte;
-
+window.obtenerDatosReporteDocumentosPendientes = obtenerDatosReporteDocumentosPendientes;

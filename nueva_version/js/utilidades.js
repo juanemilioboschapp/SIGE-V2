@@ -561,7 +561,11 @@ function hacerSelectBuscableRemoto(idSelect, fnBusquedaRemota, placeholder = 'Es
                     lista.innerHTML = '<div class="list-group-item list-group-item-light small text-muted py-1">Sin coincidencias</div>';
                 } else {
                     resultados.forEach(c => {
-                        const etiqueta = `${c.codigo_sigerd} - ${c.nombre}`;
+                        const nomDistrito = c.distritos_educativos_tabla?.nombre_distrito || '';
+                        const etiqueta = nomDistrito
+                            ? `${c.codigo_sigerd} - ${c.nombre} - ${nomDistrito}`
+                            : `${c.codigo_sigerd} - ${c.nombre}`;
+
                         const item = document.createElement('button');
                         item.type = 'button';
                         item.className = 'list-group-item list-group-item-action py-1 px-2 small';
@@ -576,6 +580,8 @@ function hacerSelectBuscableRemoto(idSelect, fnBusquedaRemota, placeholder = 'Es
                         });
                         lista.appendChild(item);
                     });
+
+
                 }
             } catch (err) {
                 console.error(err);

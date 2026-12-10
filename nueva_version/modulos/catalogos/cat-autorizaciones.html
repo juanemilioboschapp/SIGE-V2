@@ -1,0 +1,51 @@
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2 text-success"></i>Catálogo de Autorizaciones y Consentimientos</h4>
+            <small class="text-muted">Configure los consentimientos informados que firman los padres o tutores</small>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Agregar Nueva Autorización</div>
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="txtNombreAutorizacionCat" class="form-label small fw-semibold">Título de la Autorización *</label>
+                    <input type="text" class="form-control form-control-sm" id="txtNombreAutorizacionCat" placeholder="Ej. Salidas Pedagógicas y Excursiones">
+                </div>
+                <div class="col-md-5">
+                    <label for="txtDescAutorizacionCat" class="form-label small fw-semibold">Texto / Descripción del Consentimiento</label>
+                    <input type="text" class="form-control form-control-sm" id="txtDescAutorizacionCat" placeholder="Detalle legal o explicativo para el padre...">
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-success btn-sm w-100" id="btnGuardarAutorizacionCat">
+                        <i class="bi bi-plus-circle me-1"></i> Agregar Autorización
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">Autorizaciones Configuradas</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Título</th>
+                            <th>Descripción</th>
+                            <th class="text-center" style="width: 150px;">Estado</th>
+                            <th class="text-center" style="width: 130px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatAutorizaciones">
+                        <tr><td colspan="5" class="text-center text-muted py-3">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -22,7 +22,6 @@ async function buscarEstudiantesGeneralAct(termino) {
     return data || [];
 }
 
-
 async function obtenerFichaCompletaEstudianteAct(idEstudiante) {
     const [resEst, resTutores, resDocs, resVacunas, resEnfermedades] = await Promise.all([
         supabaseClient
@@ -66,7 +65,6 @@ async function obtenerFichaCompletaEstudianteAct(idEstudiante) {
     };
 }
 
-
 async function buscarTutoresExistentesAct(termino) {
     const q = termino.trim();
     const { data, error } = await supabaseClient
@@ -79,7 +77,6 @@ async function buscarTutoresExistentesAct(termino) {
     if (error) throw error;
     return data || [];
 }
-
 
 async function guardarActualizacionEstudianteBD({
     idEstudiante,
@@ -169,7 +166,7 @@ async function guardarActualizacionEstudianteBD({
         }
     }
 
-    // 4. Sincronizar documentos depositados
+   // 4. Sincronizar documentos depositados
     const { error: errDelDocs } = await supabaseClient
         .from('documentos_depositados_tabla')
         .delete()
@@ -181,6 +178,7 @@ async function guardarActualizacionEstudianteBD({
         const filasDocs = documentosSeleccionados.map(doc => ({
             id_estudiante: idEstudiante,
             id_tipo_documento: doc.id_tipo_documento,
+            pendiente: !!doc.pendiente,
             observacion: doc.observacion || null,
             fecha_creacion: ahora
         }));

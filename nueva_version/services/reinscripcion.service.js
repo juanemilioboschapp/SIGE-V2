@@ -169,6 +169,7 @@ async function procesarReinscripcionCompletaBD({
             return {
                 id_estudiante: idEstudiante,
                 id_tipo_documento: doc.id_tipo_documento,
+                pendiente: !!doc.pendiente,
                 observacion: doc.observacion || null,
                 fecha_creacion: ahora
             };
@@ -181,7 +182,8 @@ async function procesarReinscripcionCompletaBD({
         if (errInsDocs) throw errInsDocs;
     }
 
-        // 4.1. Sincronizar vacunas del estudiante
+
+    // 4.1. Sincronizar vacunas del estudiante
     const { error: errDelVac } = await supabaseClient
         .from('estudiantes_vacunas_tabla')
         .delete()

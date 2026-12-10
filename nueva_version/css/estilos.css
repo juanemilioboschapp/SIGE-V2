@@ -453,7 +453,13 @@ html, body, .app-layout {
 #tbodyDocumentosActCol1 td,
 #tbodyDocumentosActCol2 td,
 #tbodyVacunasAct td,
-#tbodyEnfermedadesAct td {
+#tbodyEnfermedadesAct td,
+#tbodyDispositivosIns td,
+#tbodyAutorizacionesIns td,
+#tbodyDispositivosReins td,
+#tbodyAutorizacionesReins td,
+#tbodyDispositivosAct td,
+#tbodyAutorizacionesAct td {
     padding: 3px 6px !important;
     font-size: 14px !important;
     line-height: 1.2 !important;
@@ -471,7 +477,13 @@ html, body, .app-layout {
 #tbodyDocumentosActCol1 input[type="text"],
 #tbodyDocumentosActCol2 input[type="text"],
 #tbodyVacunasAct input[type="text"],
-#tbodyEnfermedadesAct input[type="text"] {
+#tbodyEnfermedadesAct input[type="text"],
+#tbodyDispositivosIns input[type="text"],
+#tbodyAutorizacionesIns input[type="text"],
+#tbodyDispositivosReins input[type="text"],
+#tbodyAutorizacionesReins input[type="text"],
+#tbodyDispositivosAct input[type="text"],
+#tbodyAutorizacionesAct input[type="text"] {
     padding: 1px 6px !important;
     height: 24px !important;
     min-height: 24px !important;
@@ -489,7 +501,13 @@ html, body, .app-layout {
 #tbodyDocumentosActCol1 input[type="checkbox"],
 #tbodyDocumentosActCol2 input[type="checkbox"],
 #tbodyVacunasAct input[type="checkbox"],
-#tbodyEnfermedadesAct input[type="checkbox"] {
+#tbodyEnfermedadesAct input[type="checkbox"],
+#tbodyDispositivosIns input[type="checkbox"],
+#tbodyAutorizacionesIns input[type="checkbox"],
+#tbodyDispositivosReins input[type="checkbox"],
+#tbodyAutorizacionesReins input[type="checkbox"],
+#tbodyDispositivosAct input[type="checkbox"],
+#tbodyAutorizacionesAct input[type="checkbox"] {
     width: 15px !important;
     height: 15px !important;
     margin-top: 0 !important;
@@ -504,4 +522,5 @@ html, body, .app-layout {
     padding: 2px 6px !important;
     font-size: 12px !important;
 }
+
 

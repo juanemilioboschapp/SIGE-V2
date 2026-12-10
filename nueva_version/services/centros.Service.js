@@ -57,29 +57,35 @@ const centrosService = {
 };
 
 async function buscarCentrosEducativosRapido(termino) {
-  const q = (termino || '').trim();
-  if (q.length < 2) return [];
+    const q = (termino || '').trim();
+    if (q.length < 2) return [];
 
-  const { data, error } = await supabaseClient
-    .from('centros_educativos')
-    .select('id_centro, codigo_sigerd, nombre')
-    .eq('activo', true)
-    .or(`nombre.ilike.%${q}%,codigo_sigerd.ilike.%${q}%`)
-    .order('nombre', { ascending: true })
-    .limit(25);
+    const { data, error } = await supabaseClient
+        .from('centros_educativos')
+        .select(`
+            id_centro, codigo_sigerd, nombre,
+            distritos_educativos_tabla ( nombre_distrito )
+        `)
+        .eq('activo', true)
+        .or(`nombre.ilike.%${q}%,codigo_sigerd.ilike.%${q}%`)
+        .order('nombre', { ascending: true })
+        .limit(25);
 
-  if (error) {
-    console.error('Error buscando centros educativos:', error);
-    return [];
-  }
-  return data || [];
+    if (error) {
+        console.error('Error buscando centros educativos:', error);
+        return [];
+    }
+    return data || [];
 }
 
 async function obtenerCentroEducativoPorId(idCentro) {
     if (!idCentro) return null;
     const { data, error } = await supabaseClient
         .from('centros_educativos')
-        .select('id_centro, codigo_sigerd, nombre')
+        .select(`
+            id_centro, codigo_sigerd, nombre,
+            distritos_educativos_tabla ( nombre_distrito )
+        `)
         .eq('id_centro', idCentro)
         .maybeSingle();
 
@@ -89,4 +95,6 @@ async function obtenerCentroEducativoPorId(idCentro) {
     }
     return data;
 }
+
+
 

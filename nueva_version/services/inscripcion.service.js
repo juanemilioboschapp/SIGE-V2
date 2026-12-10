@@ -204,8 +204,11 @@ async function registrarInscripcionCompletaBD({
     documentosSeleccionados,
     vacunasSeleccionadas,
     enfermedadesSeleccionadas,
+    dispositivosSeleccionados,
+    autorizacionesSeleccionadas,
     datosMatricula
 }) {
+    
     const idUsuario = await obtenerIdUsuarioActual();
     const ahora = new Date().toISOString();
 
@@ -272,11 +275,12 @@ async function registrarInscripcionCompletaBD({
     // C) Registrar documentos depositados
     if (documentosSeleccionados && documentosSeleccionados.length > 0) {
         const filasDocs = documentosSeleccionados.map(doc => ({
-            id_estudiante: idEstudiante,
-            id_tipo_documento: doc.id_tipo_documento,
-            observacion: doc.observacion || null,
-            fecha_creacion: ahora
-        }));
+          id_estudiante: idEstudiante,
+          id_tipo_documento: doc.id_tipo_documento,
+          pendiente: !!doc.pendiente,
+          observacion: doc.observacion || null,
+          fecha_creacion: ahora
+      }));
 
         const { error: errDocs } = await supabaseClient
             .from('documentos_depositados_tabla')
@@ -321,6 +325,36 @@ async function registrarInscripcionCompletaBD({
         if (errEnf) throw errEnf;
     }
 
+    // C.3) Registrar dispositivos electrónicos
+    if (dispositivosSeleccionados && dispositivosSeleccionados.length > 0) {
+        const filasDisp = dispositivosSeleccionados.map(d => ({
+            id_estudiante: idEstudiante,
+            id_dispositivo: Number(d.id_dispositivo),
+            observacion: d.observacion || null
+        }));
+
+        const { error: errDisp } = await supabaseClient
+            .from('estudiantes_dispositivos_tabla')
+            .insert(filasDisp);
+
+        if (errDisp) throw errDisp;
+    }
+
+    // C.4) Registrar autorizaciones y consentimientos
+    if (autorizacionesSeleccionadas && autorizacionesSeleccionadas.length > 0) {
+        const filasAut = autorizacionesSeleccionadas.map(a => ({
+            id_estudiante: idEstudiante,
+            id_autorizacion: Number(a.id_autorizacion),
+            autorizado: !!a.autorizado,
+            observacion: a.observacion || null
+        }));
+
+        const { error: errAut } = await supabaseClient
+            .from('estudiantes_autorizaciones_tabla')
+            .insert(filasAut);
+
+        if (errAut) throw errAut;
+    }
 
     // D) Registrar matrícula en estudiantes_inscritos_tabla
     const { data: matriculaCreada, error: errMat } = await supabaseClient

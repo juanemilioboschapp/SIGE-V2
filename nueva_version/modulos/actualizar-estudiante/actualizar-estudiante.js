@@ -37,6 +37,7 @@ async function inicializarActualizarEstudiante() {
             cargarCatalogosTutoresAct(),
             cargarCatalogoDocumentosAct(),
             cargarCatalogosSaludAct(),
+            cargarCatalogosRecursosAct()
         ]);
 
         [
@@ -255,14 +256,20 @@ async function seleccionarEstudianteAct(idEstudiante) {
 
         const cmbCentroAct = document.getElementById('cmbCentroProcedenciaEstAct');
         if (cmbCentroAct) {
-            if (e.id_centro_procedencia) {
+                if (e.id_centro_procedencia) {
                 const centro = await obtenerCentroEducativoPorId(e.id_centro_procedencia);
                 if (centro) {
-                    const etiqueta = `${centro.codigo_sigerd} - ${centro.nombre}`;
+                    const nomDistrito = centro.distritos_educativos_tabla?.nombre_distrito || '';
+                    const etiqueta = nomDistrito
+                        ? `${centro.codigo_sigerd} - ${centro.nombre} - ${nomDistrito}`
+                        : `${centro.codigo_sigerd} - ${centro.nombre}`;
+
                     cmbCentroAct.innerHTML = `<option value="${centro.id_centro}" selected>${etiqueta}</option>`;
                     cmbCentroAct.value = centro.id_centro;
                 }
-            } else {
+
+            }
+             else {
                 cmbCentroAct.innerHTML = '<option value="">Seleccione...</option>';
                 cmbCentroAct.value = '';
             }
@@ -287,6 +294,26 @@ async function seleccionarEstudianteAct(idEstudiante) {
         // Renderizar documentos y salud
         await renderizarTablaDocumentosAct(ficha.documentos || []);
         renderizarTablasSaludAct(ficha.vacunas || [], ficha.enfermedades || []);
+
+        // Cargar y marcar Dispositivos Electrónicos y Autorizaciones
+        const recursosEst = await obtenerDispositivosYAutorizacionesEstudiante(e.id_estudiante);
+        document.querySelectorAll('.chk-disp-act').forEach(chk => {
+            const idDisp = Number(chk.dataset.id);
+            const reg = recursosEst.dispositivos.find(d => Number(d.id_dispositivo) === idDisp);
+            chk.checked = !!reg;
+            const obs = document.querySelector(`.txt-obs-disp-act[data-id="${idDisp}"]`);
+            if (obs) obs.value = reg?.observacion || '';
+        });
+
+        document.querySelectorAll('.chk-aut-act').forEach(chk => {
+            const idAut = Number(chk.dataset.id);
+            const reg = recursosEst.autorizaciones.find(a => Number(a.id_autorizacion) === idAut);
+            chk.checked = !!(reg && reg.autorizado);
+            const obs = document.querySelector(`.txt-obs-aut-act[data-id="${idAut}"]`);
+            if (obs) obs.value = reg?.observacion || '';
+        });
+
+
         cambiarPestanaActEst('tab-est-act-btn');
     } catch (err) {
         console.error(err);
@@ -519,7 +546,6 @@ function guardarTutorEnFichaAct() {
     renderizarTablaTutoresAct();
 }
 
-
 function renderizarTablaDocumentosAct(docsDepositados) {
     const col1 = document.getElementById('tbodyDocumentosActCol1');
     const col2 = document.getElementById('tbodyDocumentosActCol2');
@@ -528,8 +554,18 @@ function renderizarTablaDocumentosAct(docsDepositados) {
     const mitad = Math.ceil(catalogoDocumentosAct.length / 2);
     const crearFilas = (lista) => lista.map(doc => {
         const previo = docsDepositados.find(d => String(d.id_tipo_documento) === String(doc.id_tipo_documento));
+        const estaEntregado = previo && !previo.pendiente;
+        const estaPendiente = previo && !!previo.pendiente;
+
         return `<tr data-id-doc="${doc.id_tipo_documento}">
-            <td class="text-center"><input type="checkbox" class="form-check-input chk-doc-act" ${previo ? 'checked' : ''}></td>
+            <td class="text-center">
+                <input type="checkbox" class="form-check-input chk-doc-act" ${estaEntregado ? 'checked' : ''}
+                    onchange="if(this.checked) this.closest('tr').querySelector('.chk-doc-pend-act').checked = false;">
+            </td>
+            <td class="text-center">
+                <input type="checkbox" class="form-check-input border-warning chk-doc-pend-act" ${estaPendiente ? 'checked' : ''}
+                    onchange="if(this.checked) this.closest('tr').querySelector('.chk-doc-act').checked = false;">
+            </td>
             <td class="small">${doc.nombre_documento}</td>
             <td><span class="badge ${doc.obligatorio ? 'bg-danger' : 'bg-secondary'}">${doc.obligatorio ? 'Obligatorio' : 'Opcional'}</span></td>
             <td><input type="text" class="form-control form-control-sm txt-obs-doc-act" value="${previo?.observacion || ''}"></td>
@@ -539,7 +575,6 @@ function renderizarTablaDocumentosAct(docsDepositados) {
     col1.innerHTML = crearFilas(catalogoDocumentosAct.slice(0, mitad));
     col2.innerHTML = crearFilas(catalogoDocumentosAct.slice(mitad));
 }
-
 
 function renderizarTablasSaludAct(vacunasEst, enfermedadesEst) {
     const tbodyVac = document.getElementById('tbodyVacunasAct');
@@ -602,16 +637,21 @@ async function guardarCambiosFichaAct() {
         activo: document.getElementById('chkEstudianteActivoAct').checked
     };
 
-        const documentosSeleccionados = [];
+    const documentosSeleccionados = [];
     document.querySelectorAll('#pane-doc-act tr[data-id-doc]').forEach(tr => {
-        if (tr.querySelector('.chk-doc-act').checked) {
+        const chkEnt = tr.querySelector('.chk-doc-act');
+        const chkPend = tr.querySelector('.chk-doc-pend-act');
+        const esEntregado = chkEnt ? chkEnt.checked : false;
+        const esPendiente = chkPend ? chkPend.checked : false;
+
+        if (esEntregado || esPendiente) {
             documentosSeleccionados.push({
                 id_tipo_documento: tr.dataset.idDoc,
+                pendiente: esPendiente,
                 observacion: tr.querySelector('.txt-obs-doc-act').value.trim() || null
             });
         }
     });
-
 
         const vacunasSeleccionadas = [];
     document.querySelectorAll('#tbodyVacunasAct tr[data-id-vac]').forEach(tr => {
@@ -643,6 +683,35 @@ async function guardarCambiosFichaAct() {
             vacunasSeleccionadas,
             enfermedadesSeleccionadas
         });
+
+        const dispositivosSeleccionados = [];
+        document.querySelectorAll('.chk-disp-act:checked').forEach(chk => {
+            const idDisp = Number(chk.dataset.id);
+            const obs = document.querySelector(`.txt-obs-disp-act[data-id="${idDisp}"]`);
+            dispositivosSeleccionados.push({
+                id_dispositivo: idDisp,
+                observacion: obs ? obs.value.trim() : null
+            });
+        });
+
+        const autorizacionesSeleccionadas = [];
+        document.querySelectorAll('.chk-aut-act').forEach(chk => {
+            const idAut = Number(chk.dataset.id);
+            const obs = document.querySelector(`.txt-obs-aut-act[data-id="${idAut}"]`);
+            autorizacionesSeleccionadas.push({
+                id_autorizacion: idAut,
+                autorizado: chk.checked,
+                observacion: obs ? obs.value.trim() : null
+            });
+        });
+
+        await guardarDispositivosYAutorizacionesEstudianteBD(
+            Number(idEstudiante),
+            dispositivosSeleccionados,
+            autorizacionesSeleccionadas
+        );
+
+
         await Swal.fire('Actualizado', 'La ficha del estudiante, tutores, documentos y salud se actualizaron correctamente.', 'success');
         resetearPantallaActualizarEstudiante();
     } catch (err) {
@@ -666,20 +735,73 @@ function resetearPantallaActualizarEstudiante() {
     tutoresFichaAct = [];
     document.getElementById('hdnIdEstudianteAct').value = '';
 
-    // 2. Ocultar ficha y tabla de resultados
+    // 2. Limpiar dispositivos, autorizaciones y centro de procedencia
+    document.querySelectorAll('.chk-disp-act, .chk-aut-act').forEach(chk => chk.checked = false);
+    document.querySelectorAll('.txt-obs-disp-act, .txt-obs-aut-act').forEach(inp => inp.value = '');
+
+    const cmbCentroAct = document.getElementById('cmbCentroProcedenciaEstAct');
+    if (cmbCentroAct) {
+        cmbCentroAct.innerHTML = '<option value="">Seleccione...</option>';
+        cmbCentroAct.value = '';
+        cmbCentroAct.dispatchEvent(new Event('change'));
+    }
+
+    // 3. Ocultar ficha y tabla de resultados
     document.getElementById('contenedorFichaAct').classList.add('d-none');
     document.getElementById('contenedorResultadosAct').classList.add('d-none');
     document.getElementById('tbodyResultadosAct').innerHTML = '';
 
-    // 3. Limpiar cuadro de búsqueda y devolverle el foco
+    // 4. Limpiar cuadro de búsqueda y devolverle el foco
     const inpBuscar = document.getElementById('txtBuscarEstudianteAct');
     if (inpBuscar) {
         inpBuscar.value = '';
         setTimeout(() => inpBuscar.focus(), 100);
     }
 
-    // 4. Dejar seleccionada la primera pestaña para la próxima consulta
+    // 5. Dejar seleccionada la primera pestaña para la próxima consulta
     cambiarPestanaActEst('tab-est-act-btn');
 }
 
+
+async function cargarCatalogosRecursosAct() {
+    const [dispositivos, autorizaciones] = await Promise.all([
+        obtenerCatalogoDispositivosActivos(),
+        obtenerCatalogoAutorizacionesActivas()
+    ]);
+
+    const tbodyDisp = document.getElementById('tbodyDispositivosAct');
+    if (tbodyDisp) {
+        tbodyDisp.innerHTML = dispositivos.map(d => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-disp-act" data-id="${d.id_dispositivo}">
+                </td>
+                <td>${d.nombre_dispositivo}</td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-disp-act"
+                        data-id="${d.id_dispositivo}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    const tbodyAut = document.getElementById('tbodyAutorizacionesAct');
+    if (tbodyAut) {
+        tbodyAut.innerHTML = autorizaciones.map(a => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-aut-act" data-id="${a.id_autorizacion}">
+                </td>
+                <td>
+                    <div class="fw-semibold">${a.nombre_autorizacion}</div>
+                    ${a.descripcion ? `<div class="text-muted" style="font-size: 0.72rem; line-height: 1.1;">${a.descripcion}</div>` : ''}
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-aut-act"
+                        data-id="${a.id_autorizacion}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+}
 

@@ -19,7 +19,8 @@ async function inicializarInscripcion() {
         cargarCatalogosTutoresIns(),
         cargarCatalogoDocumentosIns(),
         cargarCatalogosSaludIns(),
-        cargarCatalogosAcademicosIns()
+        cargarCatalogosAcademicosIns(),
+        cargarCatalogosRecursosIns()
 
     ]);
 
@@ -274,25 +275,33 @@ async function cargarCatalogoDocumentosIns() {
     const mitad = Math.ceil(catalogoDocumentosIns.length / 2);
 
     const crearFilaDocHtml = (doc) => `
-        <tr>
-            <td class="text-center">
-                <input type="checkbox" class="form-check-input chk-doc-ins"
-                    data-id="${doc.id_tipo_documento}"
-                    data-obligatorio="${doc.obligatorio}"
-                    data-nombre="${doc.nombre_documento}">
-            </td>
-            <td>${doc.nombre_documento}</td>
-            <td>
-                ${doc.obligatorio
-                    ? '<span class="badge bg-danger">Obligatorio</span>'
-                    : '<span class="badge bg-secondary">Opcional</span>'}
-            </td>
-            <td>
-                <input type="text" class="form-control form-control-sm txt-obs-doc-ins"
-                    data-id="${doc.id_tipo_documento}" placeholder="Observación opcional...">
-            </td>
-        </tr>
-    `;
+    <tr>
+        <td class="text-center">
+            <input type="checkbox" class="form-check-input chk-doc-ins"
+                data-id="${doc.id_tipo_documento}"
+                data-obligatorio="${doc.obligatorio}"
+                data-nombre="${doc.nombre_documento}"
+                onchange="if(this.checked) this.closest('tr').querySelector('.chk-doc-pend-ins').checked = false;">
+        </td>
+        <td class="text-center">
+            <input type="checkbox" class="form-check-input border-warning chk-doc-pend-ins"
+                data-id="${doc.id_tipo_documento}"
+                data-nombre="${doc.nombre_documento}"
+                onchange="if(this.checked) this.closest('tr').querySelector('.chk-doc-ins').checked = false;">
+        </td>
+        <td>${doc.nombre_documento}</td>
+        <td>
+            ${doc.obligatorio
+                ? '<span class="badge bg-danger">Obligatorio</span>'
+                : '<span class="badge bg-secondary">Opcional</span>'}
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm txt-obs-doc-ins"
+                data-id="${doc.id_tipo_documento}" placeholder="Observación opcional...">
+        </td>
+    </tr>
+`;
+
 
     catalogoDocumentosIns.slice(0, mitad).forEach(doc => {
         tbody1.innerHTML += crearFilaDocHtml(doc);
@@ -674,8 +683,16 @@ function limpiarCamposTutorIns() {
     });
 
     document.getElementById('lblEstadoTutor').textContent = 'Listo para agregar otro tutor si es necesario.';
-}
+    
+    const inpCed = document.getElementById('txtCedulaTutor');
+    const inpPass = document.getElementById('txtPasaporteTutor');
+    if (inpCed) inpCed.disabled = false;
+    if (inpPass) inpPass.disabled = false;
 
+    setTimeout(() => {
+        if (inpCed) inpCed.focus();
+    }, 100);
+}
 
     // ---------------------------------------------------------
     // GUARDAR INSCRIPCIÓN COMPLETA
@@ -727,25 +744,28 @@ async function guardarInscripcionCompleta() {
         }
 
         const documentosSeleccionados = [];
-        const checksDocs = document.querySelectorAll('.chk-doc-ins');
+        const checksEntregados = document.querySelectorAll('.chk-doc-ins');
 
-        for (let i = 0; i < checksDocs.length; i++) {
-            const chk = checksDocs[i];
+        for (let i = 0; i < checksEntregados.length; i++) {
+            const chk = checksEntregados[i];
             const idTipo = Number(chk.dataset.id);
             const obligatorio = chk.dataset.obligatorio === 'true';
             const nombreDoc = chk.dataset.nombre;
+            const chkPend = document.querySelector(`.chk-doc-pend-ins[data-id="${idTipo}"]`);
+            const esPendiente = chkPend ? chkPend.checked : false;
+            const obsInput = document.querySelector(`.txt-obs-doc-ins[data-id="${idTipo}"]`);
 
-            if (chk.checked) {
-                const obsInput = document.querySelector('.txt-obs-doc-ins[data-id="' + idTipo + '"]');
+            if (chk.checked || esPendiente) {
                 documentosSeleccionados.push({
                     id_tipo_documento: idTipo,
+                    pendiente: esPendiente,
                     observacion: obsInput ? obsInput.value.trim() : null
                 });
             } else if (obligatorio) {
                 cambiarPestanaInscripcion('tab-documentos-btn');
                 const confirmar = await Swal.fire({
-                    title: 'Documento obligatorio pendiente',
-                    text: 'Falta marcar "' + nombreDoc + '". ¿Desea continuar la inscripción con documento pendiente?',
+                    title: 'Documento obligatorio sin marcar',
+                    text: `Falta marcar "${nombreDoc}" como Entregó o Pendiente. ¿Desea continuar de todos modos?`,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: 'Sí, continuar',
@@ -754,6 +774,7 @@ async function guardarInscripcionCompleta() {
                 if (!confirmar.isConfirmed) return;
             }
         }
+
 
         const vacunasSeleccionadas = [];
         document.querySelectorAll('.chk-vacuna-ins:checked').forEach(chk => {
@@ -812,13 +833,40 @@ async function guardarInscripcionCompleta() {
             id_condicion_academica: null
         };
 
+        const dispositivosSeleccionados = [];
+        document.querySelectorAll('.chk-disp-ins:checked').forEach(chk => {
+        const idDisp = Number(chk.dataset.id);
+        const obsInput = document.querySelector(`.txt-obs-disp-ins[data-id="${idDisp}"]`);
+            dispositivosSeleccionados.push({
+                id_dispositivo: idDisp,
+                observacion: obsInput ? obsInput.value.trim() : null
+            });
+        });
+
+        // Guardamos todas las autorizaciones (marcadas como true o false) para dejar constancia expresa
+        const autorizacionesSeleccionadas = [];
+        document.querySelectorAll('.chk-aut-ins').forEach(chk => {
+        const idAut = Number(chk.dataset.id);
+        const obsInput = document.querySelector(`.txt-obs-aut-ins[data-id="${idAut}"]`);
+            autorizacionesSeleccionadas.push({
+                id_autorizacion: idAut,
+                autorizado: chk.checked,
+                observacion: obsInput ? obsInput.value.trim() : null
+            });
+        });
+
+
         await registrarInscripcionCompletaBD({
             datosEstudiante: datosEstudiante,
             listaTutores: tutoresAgregadosIns,
             documentosSeleccionados: documentosSeleccionados,
             vacunasSeleccionadas: vacunasSeleccionadas,
             enfermedadesSeleccionadas: enfermedadesSeleccionadas,
-            datosMatricula: datosMatricula
+            datosMatricula: datosMatricula,
+            dispositivosSeleccionados,
+            autorizacionesSeleccionadas,
+            datosMatricula
+
         });
 
         await Swal.fire({
@@ -851,7 +899,7 @@ function limpiarFormularioInscripcion() {
         cmbCentro.dispatchEvent(new Event('change'));
     }
 
-    document.querySelectorAll('.chk-doc-ins, .chk-vacuna-ins, .chk-enfermedad-ins')
+    document.querySelectorAll('.chk-doc-ins, .chk-vacuna-ins, .chk-enfermedad-ins, .chk-disp-ins, .chk-aut-ins')
         .forEach(chk => chk.checked = false);
 
     tutoresAgregadosIns = [];
@@ -973,4 +1021,45 @@ function configurarExclusionDocumentoTutorIns() {
     inpPass.addEventListener('input', sincronizarEstado);
 }
 
+async function cargarCatalogosRecursosIns() {
+    const [dispositivos, autorizaciones] = await Promise.all([
+        obtenerCatalogoDispositivosActivos(),
+        obtenerCatalogoAutorizacionesActivas()
+    ]);
+
+    const tbodyDisp = document.getElementById('tbodyDispositivosIns');
+    if (tbodyDisp) {
+        tbodyDisp.innerHTML = dispositivos.map(d => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-disp-ins" data-id="${d.id_dispositivo}">
+                </td>
+                <td>${d.nombre_dispositivo}</td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-disp-ins"
+                        data-id="${d.id_dispositivo}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    const tbodyAut = document.getElementById('tbodyAutorizacionesIns');
+    if (tbodyAut) {
+        tbodyAut.innerHTML = autorizaciones.map(a => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-aut-ins" data-id="${a.id_autorizacion}">
+                </td>
+                <td>
+                    <div class="fw-semibold">${a.nombre_autorizacion}</div>
+                    ${a.descripcion ? `<div class="text-muted" style="font-size: 0.72rem; line-height: 1.1;">${a.descripcion}</div>` : ''}
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-aut-ins"
+                        data-id="${a.id_autorizacion}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+}
 

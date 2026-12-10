@@ -42,7 +42,8 @@ async function inicializarReinscripcion() {
             cargarCatalogosTutoresReins(),
             cargarCatalogoDocumentosReins(),
             cargarCatalogosSaludReins(),
-            cargarCatalogosAcademicosReins()
+            cargarCatalogosAcademicosReins(),
+            cargarCatalogosRecursosReins()
         ]);
                 [
             'cmbNacionalidadEstReins',
@@ -163,7 +164,14 @@ async function cargarCatalogoDocumentosReins() {
                 '<input type="checkbox" class="form-check-input chk-doc-reins"' +
                     ' data-id="' + doc.id_tipo_documento + '"' +
                     ' data-obligatorio="' + doc.obligatorio + '"' +
-                    ' data-nombre="' + doc.nombre_documento + '">' +
+                    ' data-nombre="' + doc.nombre_documento + '"' +
+                    ' onchange="if(this.checked) this.closest(\'tr\').querySelector(\'.chk-doc-pend-reins\').checked = false;">' +
+            '</td>' +
+            '<td class="text-center">' +
+                '<input type="checkbox" class="form-check-input border-warning chk-doc-pend-reins"' +
+                    ' data-id="' + doc.id_tipo_documento + '"' +
+                    ' data-nombre="' + doc.nombre_documento + '"' +
+                    ' onchange="if(this.checked) this.closest(\'tr\').querySelector(\'.chk-doc-reins\').checked = false;">' +
             '</td>' +
             '<td>' + doc.nombre_documento + '</td>' +
             '<td>' + badgeReq + '</td>' +
@@ -183,6 +191,23 @@ async function cargarCatalogoDocumentosReins() {
     });
 }
 
+function marcarDocumentosEnFichaReins(docsDepositados) {
+    document.querySelectorAll('.chk-doc-reins, .chk-doc-pend-reins').forEach(function (chk) { chk.checked = false; });
+    document.querySelectorAll('.txt-obs-doc-reins').forEach(function (txt) { txt.value = ''; });
+
+    (docsDepositados || []).forEach(function (doc) {
+        const chkEnt = document.querySelector('.chk-doc-reins[data-id="' + doc.id_tipo_documento + '"]');
+        const chkPend = document.querySelector('.chk-doc-pend-reins[data-id="' + doc.id_tipo_documento + '"]');
+        const txt = document.querySelector('.txt-obs-doc-reins[data-id="' + doc.id_tipo_documento + '"]');
+
+        if (doc.pendiente) {
+            if (chkPend) chkPend.checked = true;
+        } else {
+            if (chkEnt) chkEnt.checked = true;
+        }
+        if (txt) txt.value = doc.observacion || '';
+    });
+}
 
 async function cargarCatalogosSaludReins() {
     const [vacunas, enfermedades] = await Promise.all([
@@ -356,6 +381,25 @@ async function seleccionarEstudianteReins(indice) {
         document.getElementById('txtOtrasVacunasReins').value = est.otras_vacunas || '';
         document.getElementById('txtOtrasEnfermedadesReins').value = est.otras_enfermedades || '';
         renderizarTablasSaludReins(ficha.vacunas, ficha.enfermedades);
+
+        // Cargar y marcar Dispositivos Electrónicos y Autorizaciones del estudiante
+        const recursosEst = await obtenerDispositivosYAutorizacionesEstudiante(est.id_estudiante);
+        document.querySelectorAll('.chk-disp-reins').forEach(chk => {
+            const idDisp = Number(chk.dataset.id);
+            const reg = recursosEst.dispositivos.find(d => Number(d.id_dispositivo) === idDisp);
+            chk.checked = !!reg;
+            const obs = document.querySelector(`.txt-obs-disp-reins[data-id="${idDisp}"]`);
+            if (obs) obs.value = reg?.observacion || '';
+        });
+
+        document.querySelectorAll('.chk-aut-reins').forEach(chk => {
+            const idAut = Number(chk.dataset.id);
+            const reg = recursosEst.autorizaciones.find(a => Number(a.id_autorizacion) === idAut);
+            chk.checked = !!(reg && reg.autorizado);
+            const obs = document.querySelector(`.txt-obs-aut-reins[data-id="${idAut}"]`);
+            if (obs) obs.value = reg?.observacion || '';
+        });
+
 
         document.getElementById('cmbAnoEscolarReins').value = '';
         document.getElementById('cmbGradoReins').value = '';
@@ -723,18 +767,6 @@ function limpiarCamposTutorReins() {
 
 }
 
-function marcarDocumentosEnFichaReins(docsDepositados) {
-    document.querySelectorAll('.chk-doc-reins').forEach(function (chk) { chk.checked = false; });
-    document.querySelectorAll('.txt-obs-doc-reins').forEach(function (txt) { txt.value = ''; });
-
-    (docsDepositados || []).forEach(function (doc) {
-        const chk = document.querySelector('.chk-doc-reins[data-id="' + doc.id_tipo_documento + '"]');
-        const txt = document.querySelector('.txt-obs-doc-reins[data-id="' + doc.id_tipo_documento + '"]');
-        if (chk) chk.checked = true;
-        if (txt) txt.value = doc.observacion || '';
-    });
-}
-
 async function guardarReinscripcionCompleta() {
     try {
         const idEstudiante = document.getElementById('hdnIdEstudianteReins').value;
@@ -803,15 +835,20 @@ async function guardarReinscripcionCompleta() {
 
         const documentosSeleccionados = [];
         document.querySelectorAll('.chk-doc-reins').forEach(function (chk) {
-            if (chk.checked) {
-                const idTipo = Number(chk.dataset.id);
+            const idTipo = Number(chk.dataset.id);
+            const chkPend = document.querySelector('.chk-doc-pend-reins[data-id="' + idTipo + '"]');
+            const esPendiente = chkPend ? chkPend.checked : false;
+
+            if (chk.checked || esPendiente) {
                 const obs = document.querySelector('.txt-obs-doc-reins[data-id="' + idTipo + '"]');
                 documentosSeleccionados.push({
                     id_tipo_documento: idTipo,
+                    pendiente: esPendiente,
                     observacion: obs ? obs.value.trim() : null
                 });
             }
         });
+
 
         const datosEstudiante = {
             codigo_sigerd: codigoSigerd,
@@ -857,6 +894,32 @@ async function guardarReinscripcionCompleta() {
             datosMatricula: datosMatricula
         });
 
+        const dispositivosSeleccionados = [];
+        document.querySelectorAll('.chk-disp-reins:checked').forEach(chk => {
+            const idDisp = Number(chk.dataset.id);
+            const obs = document.querySelector(`.txt-obs-disp-reins[data-id="${idDisp}"]`);
+            dispositivosSeleccionados.push({
+                id_dispositivo: idDisp,
+                observacion: obs ? obs.value.trim() : null
+            });
+        });
+
+        const autorizacionesSeleccionadas = [];
+        document.querySelectorAll('.chk-aut-reins').forEach(chk => {
+            const idAut = Number(chk.dataset.id);
+            const obs = document.querySelector(`.txt-obs-aut-reins[data-id="${idAut}"]`);
+            autorizacionesSeleccionadas.push({
+                id_autorizacion: idAut,
+                autorizado: chk.checked,
+                observacion: obs ? obs.value.trim() : null
+            });
+        });
+
+        await guardarDispositivosYAutorizacionesEstudianteBD(
+            Number(idEstudiante),
+            dispositivosSeleccionados,
+            autorizacionesSeleccionadas
+        );
 
         await Swal.fire({
             title: 'Reinscripción Exitosa',
@@ -876,9 +939,22 @@ function limpiarReinscripcion() {
     document.getElementById('hdnIdEstudianteReins').value = '';
     document.getElementById('contenedorResultadosReins').classList.add('d-none');
     document.getElementById('contenedorFichaReins').classList.add('d-none');
+
+    // Limpiar checkboxes y observaciones de documentos, dispositivos y autorizaciones
+    document.querySelectorAll('.chk-doc-reins, .chk-doc-pend-reins, .chk-disp-reins, .chk-aut-reins')
+        .forEach(function (chk) { chk.checked = false; });
+    document.querySelectorAll('.txt-obs-doc-reins, .txt-obs-disp-reins, .txt-obs-aut-reins')
+        .forEach(function (inp) { inp.value = ''; });
+
     tutoresFichaReins = [];
     limpiarCamposTutorReins();
+
+    setTimeout(function () {
+        const inpBuscar = document.getElementById('txtBuscarEstudianteReins');
+        if (inpBuscar) inpBuscar.focus();
+    }, 100);
 }
+
 
 function sincronizarCombosBuscablesReins(listaIds) {
     (listaIds || []).forEach(function (id) {
@@ -891,3 +967,44 @@ function sincronizarCombosBuscablesReins(listaIds) {
     });
 }
 
+async function cargarCatalogosRecursosReins() {
+    const [dispositivos, autorizaciones] = await Promise.all([
+        obtenerCatalogoDispositivosActivos(),
+        obtenerCatalogoAutorizacionesActivas()
+    ]);
+
+    const tbodyDisp = document.getElementById('tbodyDispositivosReins');
+    if (tbodyDisp) {
+        tbodyDisp.innerHTML = dispositivos.map(d => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-disp-reins" data-id="${d.id_dispositivo}">
+                </td>
+                <td>${d.nombre_dispositivo}</td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-disp-reins"
+                        data-id="${d.id_dispositivo}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    const tbodyAut = document.getElementById('tbodyAutorizacionesReins');
+    if (tbodyAut) {
+        tbodyAut.innerHTML = autorizaciones.map(a => `
+            <tr>
+                <td class="text-center">
+                    <input type="checkbox" class="form-check-input chk-aut-reins" data-id="${a.id_autorizacion}">
+                </td>
+                <td>
+                    <div class="fw-semibold">${a.nombre_autorizacion}</div>
+                    ${a.descripcion ? `<div class="text-muted" style="font-size: 0.72rem; line-height: 1.1;">${a.descripcion}</div>` : ''}
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm txt-obs-aut-reins"
+                        data-id="${a.id_autorizacion}" placeholder="Opcional...">
+                </td>
+            </tr>
+        `).join('');
+    }
+}
