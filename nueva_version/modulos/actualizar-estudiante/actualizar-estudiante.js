@@ -538,8 +538,8 @@ function guardarTutorEnFichaAct() {
     const pNom = document.getElementById('txtPrimerNombreTutorAct').value.trim();
     const pApe = document.getElementById('txtPrimerApellidoTutorAct').value.trim();
     const cedLimpia = limpiarSoloDigitos(document.getElementById('txtCedulaTutorAct').value);
-    const celLimpio = limpiarSoloDigitos(document.getElementById('txtCelularTutorAct').value);
-    const telTrabLimpio = limpiarSoloDigitos(document.getElementById('txtTelTrabajoTutorAct').value);
+    const celLimpio = limpiarSoloDigitos(document.getElementById('txtCelularTutorAct').value) || null;
+    const telTrabLimpio = limpiarSoloDigitos(document.getElementById('txtTelTrabajoTutorAct').value) || null;
 
     const cmbSector = document.getElementById('cmbSectorTutorAct');
     const idSector = cmbSector?.value || null;
@@ -547,8 +547,8 @@ function guardarTutorEnFichaAct() {
         ? cmbSector.options[cmbSector.selectedIndex].text
         : null;
 
-    if (!selPar.value || !pNom || !pApe || !celLimpio) {
-        return Swal.fire('Atención', 'Complete Parentesco, Primer Nombre, Primer Apellido y Celular.', 'warning');
+    if (!selPar.value || !pNom || !pApe) {
+        return Swal.fire('Atención', 'Complete Parentesco, Primer Nombre y Primer Apellido.', 'warning');
     }
 
     if (cedLimpia && cedLimpia.length !== 11) {
@@ -569,7 +569,7 @@ function guardarTutorEnFichaAct() {
             segundo_nombre: document.getElementById('txtSegundoNombreTutorAct').value.trim() || null,
             primer_apellido: pApe,
             segundo_apellido: document.getElementById('txtSegundoApellidoTutorAct').value.trim() || null,
-            cedula: cedLimpia,
+            cedula: cedLimpia || null,
             pasaporte: document.getElementById('txtPasaporteTutorAct').value.trim() || null,
             telefono_celular: celLimpio,
             telefono_trabajo: telTrabLimpio,
