@@ -136,3 +136,5 @@ async function actualizarAutorizacionCat(idAutorizacion, campos) {
         .eq('id_autorizacion', idAutorizacion);
     if (error) throw error;
 }
+
+

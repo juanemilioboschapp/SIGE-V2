@@ -282,13 +282,14 @@ function habilitarSelectBuscable(selector, habilitar) {
 }
 
 function hacerSelectBuscable(idSelect) {
-    
     const select = document.getElementById(idSelect);
     if (!select || select.dataset.buscableActivo === 'true') return;
     select.dataset.buscableActivo = 'true';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'position-relative';
+    wrapper.style.width = select.parentElement?.classList.contains('input-group') ? '1%' : '100%';
+    wrapper.style.flex = '1 1 auto';
     select.parentNode.insertBefore(wrapper, select);
     wrapper.appendChild(select);
     select.style.display = 'none';

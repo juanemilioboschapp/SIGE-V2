@@ -6,11 +6,8 @@ async function inicializarInscripcion() {
     tutoresAgregadosIns = [];
     document.getElementById('txtFechaInscripcion').value = obtenerFechaHoyDMY();
 
-    // Cédulas (Estudiante y Tutor)
     aplicarMascaraCedula(document.getElementById('txtCedulaEst'));
     aplicarMascaraCedula(document.getElementById('txtCedulaTutor'));
-
-    // Teléfonos y Celulares del Tutor
     aplicarMascaraTelefono(document.getElementById('txtCelularTutor'));
     aplicarMascaraTelefono(document.getElementById('txtTelTrabajoTutor'));
 
@@ -20,11 +17,12 @@ async function inicializarInscripcion() {
         cargarCatalogoDocumentosIns(),
         cargarCatalogosSaludIns(),
         cargarCatalogosAcademicosIns(),
-        cargarCatalogosRecursosIns()
+        cargarCatalogosRecursosIns(),
+        cargarSectoresTutorIns()
     ]);
 
     configurarEventosInscripcion();
-     activarFormatoNombrePropio([
+    activarFormatoNombrePropio([
         'txtPrimerNombreEst',
         'txtSegundoNombreEst',
         'txtPrimerApellidoEst',
@@ -33,11 +31,9 @@ async function inicializarInscripcion() {
         'txtSegundoNombreTutor',
         'txtPrimerApellidoTutor',
         'txtSegundoApellidoTutor',
-        'txtBarrioTutor',
         'txtCalleTutor'
     ]);
 
-        // Activar filtrado rápido mientras se escribe en combos largos
     [
         'cmbNacionalidadEst',
         'cmbProvinciaNacEst',
@@ -45,6 +41,7 @@ async function inicializarInscripcion() {
         'cmbOficialiaEst',
         'cmbProvinciaTutor',
         'cmbMunicipioTutor',
+        'cmbSectorTutor',
         'cmbSexoEstudiante',
         'cmbSituacionFamiliarEst',
         'cmbParentescoTutor',
@@ -57,16 +54,14 @@ async function inicializarInscripcion() {
         'cmbSeccionIns'
     ].forEach(id => hacerSelectBuscable(id));
 
-     // Buscador remoto en Supabase para los 10,000+ centros educativos
     hacerSelectBuscableRemoto('cmbCentroProcedenciaEst', buscarCentrosEducativosRapido);
 
     setTimeout(() => {
-    const inpSigerd = document.getElementById('txtCodigoSigerd');
-    if (inpSigerd) inpSigerd.focus();
+        const inpSigerd = document.getElementById('txtCodigoSigerd');
+        if (inpSigerd) inpSigerd.focus();
     }, 150);
-
-
 }
+
 
 function configurarEventosInscripcion() {
     document.getElementById('btnVerificarSigerd')
@@ -90,6 +85,18 @@ function configurarEventosInscripcion() {
     document.getElementById('txtCedulaEst')
         .addEventListener('blur', verificarCedulaEstudianteAlSalirIns);
 
+    document.getElementById('cmbProvinciaTutor')
+        .addEventListener('change', async () => {
+            await cargarMunicipiosSelect('cmbProvinciaTutor', 'cmbMunicipioTutor');
+            await cargarSectoresTutorIns();
+        });
+    document.getElementById('cmbMunicipioTutor')
+        .addEventListener('change', () => cargarSectoresTutorIns());
+    
+    document.getElementById('btnNuevoSectorTutorIns')
+        .addEventListener('click', abrirModalNuevoSectorTutorIns);
+
+
     const inpCedTutor = document.getElementById('txtCedulaTutor');
     inpCedTutor.addEventListener('blur', verificarCedulaTutorAlDigitar);
     inpCedTutor.addEventListener('input', () => {
@@ -101,10 +108,32 @@ function configurarEventosInscripcion() {
     document.getElementById('txtPasaporteTutor')
         .addEventListener('blur', verificarPasaporteTutorAlDigitar);
 
+    // Foco automático al cambiar a cualquier pestaña (clic directo o botón Siguiente/Anterior)
+    const focoPorPestana = {
+        'tab-estudiante-btn': 'txtCodigoSigerd',
+        'tab-tutores-btn': 'txtCedulaTutor',
+        'tab-matricula-btn': 'cmbAnoEscolarIns'
+    };
+
+    Object.entries(focoPorPestana).forEach(([idTab, idCampo]) => {
+        const btnTab = document.getElementById(idTab);
+        if (btnTab) {
+            btnTab.addEventListener('shown.bs.tab', () => {
+                const el = document.getElementById(idCampo);
+                if (!el) return;
+                const target = (el.tagName === 'SELECT')
+                    ? (el.parentElement?.querySelector('input[type="text"]') || el)
+                    : el;
+                if (!target.disabled) target.focus();
+            });
+        }
+    });
+
     activarMascaraFechaDMY();
     configurarExclusionDocumentoEstudianteIns();
     configurarExclusionDocumentoTutorIns();
 }
+
 
 async function verificarCedulaTutorAlDigitar() {
     const inpCed = document.getElementById('txtCedulaTutor');
@@ -460,7 +489,14 @@ async function buscarTutorExistenteIns() {
             document.getElementById('cmbMunicipioTutor').innerHTML = '<option value="">Seleccione...</option>';
         }
 
-        ['cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor'].forEach(id => {
+        await cargarSectoresTutorIns(tutor.id_sector || null);
+        if (!tutor.id_sector && tutor.barrio) {
+            const cmbSec = document.getElementById('cmbSectorTutor');
+            const optCoincide = Array.from(cmbSec.options).find(o => o.text.toLowerCase() === tutor.barrio.trim().toLowerCase());
+            if (optCoincide) cmbSec.value = optCoincide.value;
+        }
+
+        ['cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor', 'cmbSectorTutor'].forEach(id => {
             const sel = document.getElementById(id);
             const inp = sel?.parentElement?.querySelector('input[type="text"]');
             if (sel && inp) {
@@ -469,7 +505,6 @@ async function buscarTutorExistenteIns() {
             }
         });
 
-        document.getElementById('txtBarrioTutor').value = tutor.barrio || '';
         document.getElementById('txtCalleTutor').value = tutor.calle || '';
         document.getElementById('txtNoCasaTutor').value = tutor.no_casa || '';
 
@@ -487,6 +522,12 @@ function agregarTutorAListaIns() {
     const nombreParentesco = cmbParentesco.options[cmbParentesco.selectedIndex]?.text || '';
     const primerNombre = document.getElementById('txtPrimerNombreTutor').value.trim();
     const primerApellido = document.getElementById('txtPrimerApellidoTutor').value.trim();
+
+    const cmbSector = document.getElementById('cmbSectorTutor');
+    const idSector = cmbSector?.value || null;
+    const nombreSector = (idSector && cmbSector.selectedIndex > 0)
+        ? cmbSector.options[cmbSector.selectedIndex].text
+        : null;
 
     // Limpiar guiones y paréntesis para guardar solo dígitos en Supabase
     const cedula = limpiarSoloDigitos(document.getElementById('txtCedulaTutor').value);
@@ -549,7 +590,8 @@ function agregarTutorAListaIns() {
             id_nivel_academico: document.getElementById('cmbNivelAcademicoTutor').value || null,
             id_provincia: document.getElementById('cmbProvinciaTutor').value || null,
             id_municipio: document.getElementById('cmbMunicipioTutor').value || null,
-            barrio: document.getElementById('txtBarrioTutor').value.trim() || null,
+            id_sector: idSector ? Number(idSector) : null,
+            barrio: nombreSector,
             calle: document.getElementById('txtCalleTutor').value.trim() || null,
             no_casa: document.getElementById('txtNoCasaTutor').value.trim() || null
         }
@@ -648,7 +690,7 @@ function limpiarCamposTutorIns() {
     document.getElementById('cmbNivelAcademicoTutor').value = '';
     document.getElementById('cmbProvinciaTutor').value = '';
     document.getElementById('cmbMunicipioTutor').innerHTML = '<option value="">Seleccione...</option>';
-    document.getElementById('txtBarrioTutor').value = '';
+    document.getElementById('cmbSectorTutor').value = '';
     document.getElementById('txtCalleTutor').value = '';
     document.getElementById('txtNoCasaTutor').value = '';
     
@@ -659,8 +701,8 @@ function limpiarCamposTutorIns() {
     document.getElementById('chkTutorFallecido').checked = false;
     document.getElementById('chkTutorFallecido').dispatchEvent(new Event('change'));
 
-    // Paso 3: Limpiar visualmente los inputs generados por hacerSelectBuscable()
-    ['cmbParentescoTutor', 'cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor'].forEach(id => {
+    // Limpiar visualmente los inputs generados por hacerSelectBuscable()
+    ['cmbParentescoTutor', 'cmbOcupacionTutor', 'cmbNivelAcademicoTutor', 'cmbProvinciaTutor', 'cmbMunicipioTutor', 'cmbSectorTutor'].forEach(id => {
         const sel = document.getElementById(id);
         const inp = sel?.parentElement?.querySelector('input[type="text"]');
         if (inp) inp.value = '';
@@ -1118,3 +1160,62 @@ async function cargarCatalogosRecursosIns() {
     }
 }
 
+async function cargarSectoresTutorIns(idSectorSeleccionar = null) {
+    const idMunicipio = document.getElementById('cmbMunicipioTutor').value || null;
+    const cmbSector = document.getElementById('cmbSectorTutor');
+    if (!cmbSector) return;
+
+    const sectores = await obtenerSectoresActivosPorMunicipio(idMunicipio);
+    llenarSelect('cmbSectorTutor', sectores, 'id_sector', 'sector');
+
+    if (idSectorSeleccionar) {
+        cmbSector.value = String(idSectorSeleccionar);
+    }
+
+    const inpVisual = cmbSector.parentElement?.querySelector('input[type="text"]');
+    if (inpVisual) {
+        const opt = cmbSector.options[cmbSector.selectedIndex];
+        inpVisual.value = (opt && opt.value) ? opt.text : '';
+    }
+}
+
+async function abrirModalNuevoSectorTutorIns() {
+    const cmbMun = document.getElementById('cmbMunicipioTutor');
+    const idMunicipio = cmbMun?.value || null;
+    if (!idMunicipio) {
+        return mensajeError('Primero debe seleccionar la Provincia y el Municipio del tutor.');
+    }
+
+    const nombreMun = cmbMun.options[cmbMun.selectedIndex]?.text || '';
+
+    const { value: nombreSector } = await Swal.fire({
+        title: 'Nuevo Barrio / Sector',
+        html: `
+            <div class="text-muted small mb-2">Municipio: <strong>${nombreMun}</strong></div>
+            <input id="swalNuevoSectorIns" class="form-control" placeholder="Ej. Barrio Nuevo, Villa Progreso, El Canal...">
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Guardar',
+        cancelButtonText: 'Cancelar',
+        didOpen: () => document.getElementById('swalNuevoSectorIns')?.focus(),
+        preConfirm: () => {
+            const val = document.getElementById('swalNuevoSectorIns').value.trim();
+            if (!val) {
+                Swal.showValidationMessage('Escriba el nombre del barrio o sector.');
+                return false;
+            }
+            return val;
+        }
+    });
+
+    if (nombreSector) {
+        try {
+            const creado = await crearSectorRapidoBD(idMunicipio, nombreSector);
+            await cargarSectoresTutorIns(creado.id_sector);
+            Swal.fire({ icon: 'success', title: 'Sector agregado', showConfirmButton: false, timer: 1300 });
+        } catch (err) {
+            console.error(err);
+            mensajeError('No se pudo agregar el sector (puede que ya exista en este municipio).');
+        }
+    }
+}

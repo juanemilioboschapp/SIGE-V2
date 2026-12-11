@@ -27,7 +27,6 @@ async function inicializarActualizarEstudiante() {
         'txtSegundoNombreTutorAct',
         'txtPrimerApellidoTutorAct',
         'txtSegundoApellidoTutorAct',
-        'txtBarrioTutorAct',
         'txtCalleTutorAct'
     ]);
 
@@ -47,7 +46,8 @@ async function inicializarActualizarEstudiante() {
             'cmbOficialiaEstAct',
             'cmbOcupacionTutorAct',
             'cmbProvinciaTutorAct',
-            'cmbMunicipioTutorAct'
+            'cmbMunicipioTutorAct',
+            'cmbSectorTutorAct'
         ].forEach(id => hacerSelectBuscable(id));
 
         hacerSelectBuscableRemoto('cmbCentroProcedenciaEstAct', buscarCentrosEducativosRapido);
@@ -56,8 +56,13 @@ async function inicializarActualizarEstudiante() {
         console.error('Error cargando catálogos:', error);
         if (typeof mensajeError === 'function') mensajeError('Error cargando los catálogos.');
     }
-}
 
+    // Posicionar el cursor automáticamente en el cuadro de búsqueda al entrar al módulo
+    setTimeout(() => {
+        const inpBuscar = document.getElementById('txtBuscarEstudianteAct');
+        if (inpBuscar) inpBuscar.focus();
+    }, 150);
+}
 
 function cambiarPestanaActEst(idBotonTab) {
     const boton = document.getElementById(idBotonTab);
@@ -78,9 +83,16 @@ function configurarEventosActEst() {
         cargarMunicipiosAct('cmbProvinciaNacEstAct', 'cmbMunicipioNacEstAct');
     });
 
-    document.getElementById('cmbProvinciaTutorAct')?.addEventListener('change', () => {
-        cargarMunicipiosAct('cmbProvinciaTutorAct', 'cmbMunicipioTutorAct');
+    document.getElementById('cmbProvinciaTutorAct')?.addEventListener('change', async () => {
+        await cargarMunicipiosAct('cmbProvinciaTutorAct', 'cmbMunicipioTutorAct');
+        await cargarSectoresTutorAct();
     });
+
+    document.getElementById('cmbMunicipioTutorAct')?.addEventListener('change', () => {
+        cargarSectoresTutorAct();
+    });
+
+    document.getElementById('btnNuevoSectorTutorAct')?.addEventListener('click', abrirModalNuevoSectorTutorAct);
 
     document.getElementById('btnBuscarTutorAct')?.addEventListener('click', buscarTutorExistenteAct);
     document.getElementById('btnNuevoTutorFormAct')?.addEventListener('click', limpiarFormularioTutorAct);
@@ -93,6 +105,25 @@ function configurarEventosActEst() {
         btnCancelar.addEventListener('click', resetearPantallaActualizarEstudiante);
     }
 
+    // Foco automático al cambiar de pestaña en Actualizar Estudiante
+    const focoPorPestanaAct = {
+        'tab-est-act-btn': 'txtCodigoSigerdAct',
+        'tab-tut-act-btn': 'txtCedulaTutorAct'
+    };
+
+    Object.entries(focoPorPestanaAct).forEach(([idTab, idCampo]) => {
+        const btnTab = document.getElementById(idTab);
+        if (btnTab) {
+            btnTab.addEventListener('shown.bs.tab', () => {
+                const el = document.getElementById(idCampo);
+                if (!el) return;
+                const target = (el.tagName === 'SELECT')
+                    ? (el.parentElement?.querySelector('input[type="text"]') || el)
+                    : el;
+                if (!target.disabled) target.focus();
+            });
+        }
+    });
 }
 
 function llenarSelectAct(idSelect, datos, valKey, txtKey) {
@@ -423,11 +454,17 @@ async function llenarCamposFormularioTutorAct(d) {
         document.getElementById('cmbMunicipioTutorAct').innerHTML = '<option value="">Seleccione...</option>';
     }
 
-    document.getElementById('txtBarrioTutorAct').value = d.barrio || '';
+    await cargarSectoresTutorAct(d.id_sector || null);
+    if (!d.id_sector && d.barrio) {
+        const cmbSec = document.getElementById('cmbSectorTutorAct');
+        const optCoincide = Array.from(cmbSec.options).find(o => o.text.toLowerCase() === d.barrio.trim().toLowerCase());
+        if (optCoincide) cmbSec.value = optCoincide.value;
+    }
+
     document.getElementById('txtCalleTutorAct').value = d.calle || '';
     document.getElementById('txtNoCasaTutorAct').value = d.no_casa || '';
 
-    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct'].forEach(id => {
+    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'cmbSectorTutorAct'].forEach(id => {
         const sel = document.getElementById(id);
         const inp = sel?.parentElement?.querySelector('input[type="text"]');
         if (sel && inp) {
@@ -471,7 +508,7 @@ function limpiarFormularioTutorAct() {
     ['cmbParentescoTutorAct', 'txtPrimerNombreTutorAct', 'txtSegundoNombreTutorAct', 'txtPrimerApellidoTutorAct',
      'txtSegundoApellidoTutorAct', 'txtCedulaTutorAct', 'txtPasaporteTutorAct', 'txtCelularTutorAct',
      'txtTelTrabajoTutorAct', 'txtCorreoTutorAct', 'cmbOcupacionTutorAct', 'cmbNivelAcademicoTutorAct',
-     'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'txtBarrioTutorAct', 'txtCalleTutorAct', 'txtNoCasaTutorAct'
+     'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'cmbSectorTutorAct', 'txtCalleTutorAct', 'txtNoCasaTutorAct'
     ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -480,13 +517,16 @@ function limpiarFormularioTutorAct() {
     const cmbMun = document.getElementById('cmbMunicipioTutorAct');
     if (cmbMun) cmbMun.innerHTML = '<option value="">Seleccione...</option>';
 
+    const cmbSec = document.getElementById('cmbSectorTutorAct');
+    if (cmbSec) cmbSec.innerHTML = '<option value="">Seleccione...</option>';
+
     ['chkContactoPrincipalAct', 'chkViveConEstudianteAct', 'chkTutorLegalAct', 'chkTutorFallecidoAct']
         .forEach(id => {
             const chk = document.getElementById(id);
             if (chk) chk.checked = false;
         });
 
-    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct'].forEach(id => {
+    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'cmbSectorTutorAct'].forEach(id => {
         const sel = document.getElementById(id);
         const inp = sel?.parentElement?.querySelector('input[type="text"]');
         if (inp) inp.value = '';
@@ -500,6 +540,12 @@ function guardarTutorEnFichaAct() {
     const cedLimpia = limpiarSoloDigitos(document.getElementById('txtCedulaTutorAct').value);
     const celLimpio = limpiarSoloDigitos(document.getElementById('txtCelularTutorAct').value);
     const telTrabLimpio = limpiarSoloDigitos(document.getElementById('txtTelTrabajoTutorAct').value);
+
+    const cmbSector = document.getElementById('cmbSectorTutorAct');
+    const idSector = cmbSector?.value || null;
+    const nombreSector = (idSector && cmbSector.selectedIndex > 0)
+        ? cmbSector.options[cmbSector.selectedIndex].text
+        : null;
 
     if (!selPar.value || !pNom || !pApe || !celLimpio) {
         return Swal.fire('Atención', 'Complete Parentesco, Primer Nombre, Primer Apellido y Celular.', 'warning');
@@ -532,7 +578,8 @@ function guardarTutorEnFichaAct() {
             id_nivel_academico: document.getElementById('cmbNivelAcademicoTutorAct').value || null,
             id_provincia: document.getElementById('cmbProvinciaTutorAct').value || null,
             id_municipio: document.getElementById('cmbMunicipioTutorAct').value || null,
-            barrio: document.getElementById('txtBarrioTutorAct').value.trim() || null,
+            id_sector: idSector ? Number(idSector) : null,
+            barrio: nombreSector,
             calle: document.getElementById('txtCalleTutorAct').value.trim() || null,
             no_casa: document.getElementById('txtNoCasaTutorAct').value.trim() || null
         }
@@ -813,3 +860,65 @@ async function cargarCatalogosRecursosAct() {
     }
 }
 
+async function cargarSectoresTutorAct(idSectorSeleccionar = null) {
+    const idMunicipio = document.getElementById('cmbMunicipioTutorAct')?.value || null;
+    const cmbSector = document.getElementById('cmbSectorTutorAct');
+    if (!cmbSector) return;
+
+    const sectores = await obtenerSectoresActivosPorMunicipio(idMunicipio);
+    cmbSector.innerHTML = '<option value="">Seleccione...</option>';
+    (sectores || []).forEach(s => {
+        cmbSector.innerHTML += `<option value="${s.id_sector}">${s.sector}</option>`;
+    });
+
+    if (idSectorSeleccionar) {
+        cmbSector.value = String(idSectorSeleccionar);
+    }
+
+    const inpVisual = cmbSector.parentElement?.querySelector('input[type="text"]');
+    if (inpVisual) {
+        const opt = cmbSector.options[cmbSector.selectedIndex];
+        inpVisual.value = (opt && opt.value) ? opt.text : '';
+    }
+}
+
+async function abrirModalNuevoSectorTutorAct() {
+    const cmbMun = document.getElementById('cmbMunicipioTutorAct');
+    const idMunicipio = cmbMun?.value || null;
+    if (!idMunicipio) {
+        return mensajeError('Primero debe seleccionar la Provincia y el Municipio del tutor.');
+    }
+
+    const nombreMun = cmbMun.options[cmbMun.selectedIndex]?.text || '';
+
+    const { value: nombreSector } = await Swal.fire({
+        title: 'Nuevo Barrio / Sector',
+        html: `
+            <div class="text-muted small mb-2">Municipio: <strong>${nombreMun}</strong></div>
+            <input id="swalNuevoSectorAct" class="form-control" placeholder="Ej. Barrio Nuevo, Villa Progreso, El Canal...">
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Guardar',
+        cancelButtonText: 'Cancelar',
+        didOpen: () => document.getElementById('swalNuevoSectorAct')?.focus(),
+        preConfirm: () => {
+            const val = document.getElementById('swalNuevoSectorAct').value.trim();
+            if (!val) {
+                Swal.showValidationMessage('Escriba el nombre del barrio o sector.');
+                return false;
+            }
+            return val;
+        }
+    });
+
+    if (nombreSector) {
+        try {
+            const creado = await crearSectorRapidoBD(idMunicipio, nombreSector);
+            await cargarSectoresTutorAct(creado.id_sector);
+            Swal.fire({ icon: 'success', title: 'Sector agregado', showConfirmButton: false, timer: 1300 });
+        } catch (err) {
+            console.error(err);
+            mensajeError('No se pudo agregar el sector (puede que ya exista en este municipio).');
+        }
+    }
+}

@@ -79,14 +79,15 @@
 
             <div class="tab-content" id="tabsReinscripcionContent">
 
-                <!-- PESTAÑA 1: ESTUDIANTE, ACTA E HISTORIAL -->
+               <!-- PESTAÑA 1: ESTUDIANTE, ACTA E HISTORIAL -->
                 <div class="tab-pane fade show active" id="pane-est-reins" role="tabpanel">
                     <div class="row g-2">
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 15%;">
                             <label class="form-label form-label-sm mb-1">Código SIGERD <span class="text-danger">*</span></label>
                             <input type="text" id="txtCodigoSigerdReins" class="form-control form-control-sm" required>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 10%;">
                             <label class="form-label form-label-sm mb-1">Sexo <span class="text-danger">*</span></label>
                             <select id="cmbSexoEstReins" class="form-select form-select-sm" required>
                                 <option value="">Seleccione...</option>
@@ -94,75 +95,86 @@
                                 <option value="F">Femenino</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12%;">
                             <label class="form-label form-label-sm mb-1">Fecha Nacimiento <span class="text-danger">*</span></label>
                             <input type="text" id="txtFechaNacEstReins" class="form-control form-control-sm fecha-dmy" placeholder="dd/mm/yyyy" maxlength="10" required>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12%;">
                             <label class="form-label form-label-sm mb-1">Nacionalidad <span class="text-danger">*</span></label>
                             <select id="cmbNacionalidadEstReins" class="form-select form-select-sm" required>
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Primer Nombre <span class="text-danger">*</span></label>
                             <input type="text" id="txtPrimerNombreEstReins" class="form-control form-control-sm" required>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Segundo Nombre</label>
                             <input type="text" id="txtSegundoNombreEstReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Primer Apellido <span class="text-danger">*</span></label>
                             <input type="text" id="txtPrimerApellidoEstReins" class="form-control form-control-sm" required>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Segundo Apellido</label>
                             <input type="text" id="txtSegundoApellidoEstReins" class="form-control form-control-sm">
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12%;">
                             <label class="form-label form-label-sm mb-1">Cédula</label>
                             <input type="text" id="txtCedulaEstReins" class="form-control form-control-sm" placeholder="000-0000000-0">
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 12%;">
                             <label class="form-label form-label-sm mb-1">Pasaporte</label>
                             <input type="text" id="txtPasaporteEstReins" class="form-control form-control-sm" placeholder="000000000">
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 20%;">
                             <label class="form-label form-label-sm mb-1">Provincia Nacimiento</label>
                             <select id="cmbProvinciaNacEstReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-auto" style="width: 20%;">
                             <label class="form-label form-label-sm mb-1">Municipio Nacimiento</label>
                             <select id="cmbMunicipioNacEstReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-auto" style="width: 7%;">
                             <label class="form-label form-label-sm mb-1">Oficialía</label>
                             <select id="cmbOficialiaEstReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
+
+                        <div class="col-auto" style="width: 7%;">
                             <label class="form-label form-label-sm mb-1">Libro</label>
                             <input type="text" id="txtLibroActaReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-2">
+
+                        <div class="col-auto" style="width: 7%;">
                             <label class="form-label form-label-sm mb-1">Folio</label>
                             <input type="text" id="txtFolioActaReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-2">
+
+                        <div class="col-auto" style="width: 7%;">
                             <label class="form-label form-label-sm mb-1">No. Acta</label>
                             <input type="text" id="txtNoActaReins" class="form-control form-control-sm">
                         </div>
-                        
-                        <div class="col-md-2">
+
+                        <div class="col-auto" style="width: 7%;">
                             <label class="form-label form-label-sm mb-1">Año Acta</label>
                             <input type="text" id="txtAnoActaReins" class="form-control form-control-sm" maxlength="4">
                         </div>
@@ -173,11 +185,13 @@
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
+
                         <div class="col-md-8">
                             <label class="form-label form-label-sm mb-1">Observación Familiar</label>
                             <input type="text" id="txtObservacionFamiliarEstReins" class="form-control form-control-sm">
                         </div>
                     </div>
+
 
                     <!-- SECCIÓN INFERIOR PESTAÑA 1: DISPOSITIVOS Y AUTORIZACIONES -->
                     <div class="row g-3 mt-2 pt-2 border-top">
@@ -243,8 +257,8 @@
                             <label class="form-label form-label-sm mb-1">Buscar Otro Tutor (Cédula / Pasaporte)</label>
                             <div class="input-group input-group-sm">
                                 <input type="text" id="txtBuscarDocTutorReins" class="form-control" placeholder="Documento del tutor">
-                                <button id="btnBuscarTutorReins" class="btn btn-secondary" type="button">
-                                    <i class="bi bi-search"></i> Buscar
+                                <button id="btnBuscarTutorReins" class="btn btn-primary" type="button">
+                                    <i class="bi bi-search me-1"></i> Buscar
                                 </button>
                             </div>
                         </div>
@@ -256,86 +270,91 @@
                     </div>
 
                     <div class="row g-2">
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12%;">
+                            <label class="form-label form-label-sm mb-1">Cédula</label>
+                            <input type="text" id="txtCedulaTutorReins" class="form-control form-control-sm" placeholder="000-0000000-0">
+                        </div>
+                        <div class="col-auto" style="width: 12%;">
+                            <label class="form-label form-label-sm mb-1">Pasaporte</label>
+                            <input type="text" id="txtPasaporteTutorReins" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-auto" style="width: 12%;">
                             <label class="form-label form-label-sm mb-1">Parentesco <span class="text-danger">*</span></label>
                             <select id="cmbParentescoTutorReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Primer Nombre <span class="text-danger">*</span></label>
                             <input type="text" id="txtPrimerNombreTutorReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Segundo Nombre</label>
                             <input type="text" id="txtSegundoNombreTutorReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Primer Apellido <span class="text-danger">*</span></label>
                             <input type="text" id="txtPrimerApellidoTutorReins" class="form-control form-control-sm">
                         </div>
-
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Segundo Apellido</label>
                             <input type="text" id="txtSegundoApellidoTutorReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label form-label-sm mb-1">Cédula</label>
-                            <input type="text" id="txtCedulaTutorReins" class="form-control form-control-sm">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label form-label-sm mb-1">Pasaporte</label>
-                            <input type="text" id="txtPasaporteTutorReins" class="form-control form-control-sm">
-                        </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Teléfono Celular <span class="text-danger">*</span></label>
-                            <input type="text" id="txtCelularTutorReins" class="form-control form-control-sm">
+                            <input type="text" id="txtCelularTutorReins" class="form-control form-control-sm" placeholder="000-000-0000">
                         </div>
-
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Teléfono Trabajo</label>
-                            <input type="text" id="txtTelTrabajoTutorReins" class="form-control form-control-sm">
+                            <input type="text" id="txtTelTrabajoTutorReins" class="form-control form-control-sm" placeholder="000-000-0000">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 20%;">
                             <label class="form-label form-label-sm mb-1">Correo Electrónico</label>
                             <input type="email" id="txtCorreoTutorReins" class="form-control form-control-sm">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Ocupación</label>
                             <select id="cmbOcupacionTutorReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 12.5%;">
                             <label class="form-label form-label-sm mb-1">Nivel Académico</label>
                             <select id="cmbNivelAcademicoTutorReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 20%;">
                             <label class="form-label form-label-sm mb-1">Provincia</label>
                             <select id="cmbProvinciaTutorReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 20%;">
                             <label class="form-label form-label-sm mb-1">Municipio</label>
                             <select id="cmbMunicipioTutorReins" class="form-select form-select-sm">
                                 <option value="">Seleccione...</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label form-label-sm mb-1">Barrio / Sector</label>
-                            <input type="text" id="txtBarrioTutorReins" class="form-control form-control-sm">
+                        <div class="col-auto" style="width: 45%;">
+                            <label for="cmbSectorTutorReins" class="form-label form-label-sm mb-1">Barrio / Sector</label>
+                            <div class="input-group input-group-sm">
+                                <select id="cmbSectorTutorReins" class="form-select form-select-sm">
+                                    <option value="">Seleccione...</option>
+                                </select>
+                                <button type="button" class="btn btn-outline-primary" id="btnNuevoSectorTutorReins" title="Agregar nuevo barrio o sector">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-auto" style="width: 35%;">
                             <label class="form-label form-label-sm mb-1">Calle y No. Casa</label>
                             <div class="input-group input-group-sm">
                                 <input type="text" id="txtCalleTutorReins" class="form-control" placeholder="Calle">
-                                <input type="text" id="txtNoCasaTutorReins" class="form-control" placeholder="No." style="max-width: 70px;">
+                                <input type="text" id="txtNoCasaTutorReins" class="form-control" placeholder="No." style="max-width: 65px;">
                             </div>
                         </div>
+                    </div>
 
                         <div class="col-md-9 d-flex flex-wrap align-items-center gap-3 mt-2">
                             <div class="form-check form-check-inline mb-0">

@@ -792,8 +792,19 @@ async function cargarModulo(nombreModulo) {
         }
     }
 
-
-
+    if (nombreModulo === 'cat-territorio') {
+        if (!window.catTerritorioCargado) {
+            const script = document.createElement('script');
+            script.src = 'modulos/catalogos/cat-territorio.js';
+            script.onload = () => {
+                if (typeof inicializarCatTerritorio === 'function') inicializarCatTerritorio();
+            };
+            document.body.appendChild(script);
+            window.catTerritorioCargado = true;
+        } else if (typeof inicializarCatTerritorio === 'function') {
+            inicializarCatTerritorio();
+        }
+    }
 
 }
 

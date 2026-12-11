@@ -62,7 +62,7 @@ async function procesarReinscripcionCompletaBD({
     vacunasSeleccionadas,
     enfermedadesSeleccionadas,
     datosMatricula
-}) {
+    }) {
 
     const idUsuario = await obtenerIdUsuarioActual();
     const ahora = new Date().toISOString();
