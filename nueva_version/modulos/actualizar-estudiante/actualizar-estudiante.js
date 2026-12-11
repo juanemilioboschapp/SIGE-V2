@@ -44,7 +44,10 @@ async function inicializarActualizarEstudiante() {
             'cmbProvinciaNacEstAct',
             'cmbMunicipioNacEstAct',
             'cmbOficialiaEstAct',
+            'cmbSituacionFamiliarEstAct',
+            'cmbParentescoTutorAct',
             'cmbOcupacionTutorAct',
+            'cmbNivelAcademicoTutorAct',
             'cmbProvinciaTutorAct',
             'cmbMunicipioTutorAct',
             'cmbSectorTutorAct'
