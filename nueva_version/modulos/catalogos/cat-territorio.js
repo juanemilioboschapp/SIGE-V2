@@ -369,10 +369,11 @@ async function agregarSectorTerr() {
             inp.value = '';
             await cargarSectoresTerr();
             inp.focus();
-        } catch (err) {
+                } catch (err) {
             console.error(err);
-            mensajeError('No se pudo agregar el sector (puede que ya exista en este municipio).');
+            mensajeError('No se pudo agregar el sector: ' + (err.message || 'Verifique los datos.'));
         }
+
     }, 'Guardando...');
 }
 

@@ -44,12 +44,9 @@ async function cargarOfertasTraslado() {
     if (!idAno) return;
 
     try {
-        const ofertas = await obtenerOfertasConfiguradasPorAno(idAno);
+        const ofertas = await obtenerOfertasMatriculadasPorAnoTraslado(idAno);
         ofertas.forEach(o => {
-            const g = o.grados_tabla?.grado || '';
-            const m = o.modalidades_tabla?.modalidad || '';
-            const t = o.titulo_tabla?.titulo || o.titulo_tabla?.nombre || '';
-            cmb.innerHTML += `<option value="${o.id_grado}|${o.id_modalidad}|${o.id_titulo}">${g} - ${m} - ${t}</option>`;
+            cmb.innerHTML += `<option value="${o.clave}">${o.etiqueta}</option>`;
         });
     } catch (e) {
         console.error(e);

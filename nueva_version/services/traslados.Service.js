@@ -44,3 +44,36 @@ async function actualizarNovedadInscripcion(id_inscripcion, datos) {
         .eq('id_inscripcion', id_inscripcion);
     if (error) throw error;
 }
+
+async function obtenerOfertasMatriculadasPorAnoTraslado(id_ano) {
+    const { data, error } = await supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_grado, id_modalidad, id_titulo,
+            grados_tabla ( id_grado, grado ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo )
+        `)
+        .eq('id_ano', Number(id_ano))
+        .order('id_grado', { ascending: true });
+
+    if (error) throw error;
+
+    const mapa = new Map();
+    (data || []).forEach(item => {
+        if (!item.id_grado || !item.id_modalidad || !item.id_titulo) return;
+        const clave = `${item.id_grado}|${item.id_modalidad}|${item.id_titulo}`;
+        if (!mapa.has(clave)) {
+            const g = item.grados_tabla?.grado || '';
+            const m = item.modalidades_tabla?.modalidad || '';
+            const t = item.titulo_tabla?.titulo || '';
+            mapa.set(clave, {
+                clave,
+                etiqueta: [g, m, t].filter(Boolean).join(' - ')
+            });
+        }
+    });
+
+    return Array.from(mapa.values());
+}
+

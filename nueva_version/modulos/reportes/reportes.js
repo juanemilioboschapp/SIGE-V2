@@ -207,18 +207,18 @@ function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
                 <td>${nombre}</td>
                 <td class="text-center">${(e.sexo || '').toUpperCase()}</td>
                 <td class="text-center">${cond}</td>
-                <td class="small">${obs}</td>
+                <td>${obs}</td>
             </tr>`;
         }).join('');
 
         return `
             <div class="bloque-reporte-curso" style="${estiloSalto}">
                 ${cabecera}
-                <table class="table table-sm table-bordered" style="font-size: 0.82rem;">
+                <table class="table table-sm table-bordered" style="font-size: 0.92rem;">
                     <thead class="table-light text-center">
                         <tr>
                             <th style="width: 45px;">No.</th>
-                            <th style="width: 125px;">Código SIGERD</th>
+                            <th style="width: 130px;">Código SIGERD</th>
                             <th>Nombre Completo</th>
                             <th style="width: 55px;">Sexo</th>
                             <th style="width: 115px;">Condición</th>
@@ -227,11 +227,10 @@ function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
                     </thead>
                     <tbody>${filas}</tbody>
                 </table>
-                <div class="small text-end text-muted mt-1">Total estudiantes en esta sección: <strong>${grupo.lista.length}</strong></div>
+                <div class="text-end text-muted mt-1" style="font-size: 0.85rem;">Total estudiantes en esta sección: <strong>${grupo.lista.length}</strong></div>
             </div>`;
     }).join('');
 }
-
 
 function renderEstadisticaSexoHtml(datos) {
     const grupos = new Map();
@@ -424,11 +423,11 @@ function imprimirReporteModal() {
                         width: auto !important;
                     }
                     table {
-                        font-size: 0.68rem !important;
-                        line-height: 1.05 !important;
+                        font-size: 0.78rem !important;
+                        line-height: 1.15 !important;
                     }
                     th, td {
-                        padding: 1px 4px !important;
+                        padding: 2px 5px !important;
                     }
                 }
 
