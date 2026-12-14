@@ -1,5 +1,6 @@
-// modulos/calificaciones/ordenanzas-evaluacion.js
+// modulos/ordenanzas-evaluacion/ordenanzas-evaluacion.js
 let listaAnosOeg = [];
+let listaOrdEvalOeg = [];
 
 async function inicializarOrdenanzasEvaluacion() {
     try {
@@ -10,6 +11,8 @@ async function inicializarOrdenanzasEvaluacion() {
         ]);
 
         listaAnosOeg = filtros.anos;
+        listaOrdEvalOeg = ordEvaluacion;
+
         llenarComboOeg('cmbOegAno', filtros.anos, 'id_ano', 'ano_escolar');
         llenarComboOeg('cmbOegModalidad', filtros.modalidades, 'id_modalidad', 'modalidad');
         llenarComboOeg('cmbOegTitulo', filtros.titulos, 'id_titulo', t => t.titulo || t.nombre || '');
@@ -17,7 +20,11 @@ async function inicializarOrdenanzasEvaluacion() {
         llenarComboOeg('cmbOegOrdCurricular', ordCurriculares, 'id_ordenanza', 'ordenanza');
         llenarComboOeg('cmbOegOrdenanza', ordEvaluacion, 'id_ordenanza', o => `${o.ordenanza} (${o.formas_evaluacion_tabla?.forma_evaluacion || ''})`);
 
-        document.getElementById('cmbOegAno').addEventListener('change', cargarTablaOeg);
+        document.getElementById('cmbOegAno').addEventListener('change', () => {
+            sugerirMinimoAprobatorioOeg();
+            cargarTablaOeg();
+        });
+        document.getElementById('cmbOegOrdenanza').addEventListener('change', sugerirMinimoAprobatorioOeg);
         document.getElementById('btnGuardarOeg').addEventListener('click', guardarAsignacionOeg);
         document.getElementById('btnCopiarAnoAnteriorOeg').addEventListener('click', copiarConfigAnoAnteriorOeg);
 
@@ -26,6 +33,23 @@ async function inicializarOrdenanzasEvaluacion() {
         console.error(e);
         mensajeError('Error al inicializar Ordenanzas por Año Escolar.');
     }
+}
+
+function sugerirMinimoAprobatorioOeg() {
+    const cmbAno = document.getElementById('cmbOegAno');
+    const txtAno = cmbAno.options[cmbAno.selectedIndex]?.text || '';
+    const idOrd = Number(document.getElementById('cmbOegOrdenanza').value);
+    const inpMin = document.getElementById('txtOegMinimo');
+    if (!inpMin) return;
+
+    // Caso transitorio MINERD: Año escolar 2016-2017 con mínimo aprobatorio de 65
+    if (txtAno.includes('2016-2017')) {
+        inpMin.value = 65;
+        return;
+    }
+
+    const ord = listaOrdEvalOeg.find(o => Number(o.id_ordenanza) === idOrd);
+    inpMin.value = ord?.minimo_aprobatorio ?? 70;
 }
 
 function llenarComboOeg(id, lista, campoId, campoTexto) {
@@ -48,6 +72,8 @@ async function cargarTablaOeg() {
             const titulo = row.titulo_tabla?.titulo || row.titulo_tabla?.nombre || '';
             const ordEval = row.ord_eval || {};
             const ordCurr = row.ord_curr || {};
+            const minimoMostrar = row.minimo_aprobatorio ?? ordEval.minimo_aprobatorio ?? '-';
+
             tbody.innerHTML += `
                 <tr>
                     <td>${row.ano_escolar_tabla?.ano_escolar || ''}</td>
@@ -57,7 +83,7 @@ async function cargarTablaOeg() {
                     <td>${ordCurr.ordenanza || '-'}</td>
                     <td class="fw-bold">${ordEval.ordenanza || ''}</td>
                     <td>${ordEval.formas_evaluacion_tabla?.forma_evaluacion || ''}</td>
-                    <td>${ordEval.minimo_aprobatorio ?? '-'}</td>
+                    <td class="text-center fw-bold">${minimoMostrar}</td>
                     <td>
                         <button class="btn btn-sm btn-outline-danger btnEliminarOeg" data-id="${row.id_asignacion_ordenanza}" title="Eliminar">
                             <i class="bi bi-trash-fill"></i>
@@ -76,6 +102,7 @@ async function cargarTablaOeg() {
 }
 
 async function guardarAsignacionOeg() {
+    const minimoVal = Number(document.getElementById('txtOegMinimo').value);
     const datos = {
         id_ano: Number(document.getElementById('cmbOegAno').value) || null,
         id_modalidad: Number(document.getElementById('cmbOegModalidad').value) || null,
@@ -83,11 +110,17 @@ async function guardarAsignacionOeg() {
         id_grado: Number(document.getElementById('cmbOegGrado').value) || null,
         id_ordenanza_curricular: Number(document.getElementById('cmbOegOrdCurricular').value) || null,
         id_ordenanza: Number(document.getElementById('cmbOegOrdenanza').value) || null,
+        minimo_aprobatorio: minimoVal || 70,
         activo: true
     };
 
     if (!datos.id_ano || !datos.id_modalidad || !datos.id_titulo || !datos.id_grado || !datos.id_ordenanza_curricular || !datos.id_ordenanza) {
         mensajeError('Debe completar todos los campos (incluyendo ambas ordenanzas).');
+        return;
+    }
+
+    if (minimoVal < 1 || minimoVal > 100) {
+        mensajeError('El mínimo aprobatorio debe estar entre 1 y 100.');
         return;
     }
 
@@ -126,6 +159,7 @@ async function copiarConfigAnoAnteriorOeg() {
             id_grado: p.id_grado,
             id_ordenanza_curricular: p.id_ordenanza_curricular,
             id_ordenanza: p.id_ordenanza,
+            minimo_aprobatorio: p.minimo_aprobatorio ?? 70,
             activo: true
         }));
         const { error } = await supabaseClient.from('ordenanzas_evaluacion_grado_tabla').upsert(registros, 

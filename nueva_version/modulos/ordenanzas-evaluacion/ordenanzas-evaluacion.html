@@ -28,9 +28,13 @@
                 <label class="form-label form-label-sm mb-1">Ord. Curricular</label>
                 <select id="cmbOegOrdCurricular" class="form-select form-select-sm"></select>
             </div>
-            <div class="col-md-2">
-                <label class="form-label form-label-sm mb-1">Ord. Evaluación</label>
+            <div class="col-md-1">
+                <label class="form-label form-label-sm mb-1">Ord. Eval.</label>
                 <select id="cmbOegOrdenanza" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label form-label-sm mb-1">Mín. Aprob.</label>
+                <input type="number" id="txtOegMinimo" class="form-control form-control-sm text-center fw-bold" value="70" min="1" max="100" step="1">
             </div>
             <div class="col-md-1">
                 <button id="btnGuardarOeg" class="btn btn-primary btn-sm w-100">
@@ -54,7 +58,7 @@
                         <th>Ord. Curricular</th>
                         <th>Ord. Evaluación</th>
                         <th>Método</th>
-                        <th>Mín.</th>
+                        <th class="text-center">Mín.</th>
                         <th width="65">Acción</th>
                     </tr>
                 </thead>

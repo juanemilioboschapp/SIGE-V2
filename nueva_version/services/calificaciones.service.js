@@ -61,7 +61,7 @@ async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo
     const { data, error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
         .select(`
-            id_ordenanza, id_ordenanza_curricular,
+            id_ordenanza, id_ordenanza_curricular, minimo_aprobatorio,
             ordenanzas_tabla!fk_oeg_ordenanza (
                 id_ordenanza, ordenanza, descripcion, id_forma_evaluacion, minimo_aprobatorio,
                 formas_evaluacion_tabla ( id_forma_evaluacion, forma_evaluacion )
@@ -74,10 +74,17 @@ async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo
     if (!data?.length) return null;
 
     const base = data[0].ordenanzas_tabla;
+    const minimoFinal = data[0].minimo_aprobatorio ?? base.minimo_aprobatorio ?? 70;
+    const evaluaciones = [...new Set(data.map(d => d.ordenanzas_tabla?.ordenanza).filter(Boolean))];
     const curriculares = [...new Set(data.map(d => d.ord_curr?.ordenanza).filter(Boolean))];
-    return { ...base, ordenanzas_curriculares_texto: curriculares.join(' / ') };
-}
 
+    return {
+        ...base,
+        ordenanza: evaluaciones.join(' / '),
+        minimo_aprobatorio: Number(minimoFinal),
+        ordenanzas_curriculares_texto: curriculares.join(' / ')
+    };
+}
 
 async function obtenerPlantillaYControlCalif({ id_ano, id_forma_evaluacion }) {
     const [resCampos, resControl] = await Promise.all([
@@ -220,24 +227,31 @@ async function obtenerOrdenanzasPorTipo(palabraClave) {
         .select(`
             id_ordenanza, ordenanza, descripcion, minimo_aprobatorio,
             formas_evaluacion_tabla(forma_evaluacion),
-            ordenanzas_tipos_tabla(tipos_ordenanza_tabla(tipo_ordenanza))
+            ordenanzas_tipos_tabla(id_tipo_ordenanza, tipos_ordenanza_tabla(tipo_ordenanza))
         `)
         .eq('activo', true)
         .order('ordenanza');
 
     if (error) throw error;
-    return (data || []).filter(o =>
+
+    const clave = String(palabraClave || '').toUpperCase().trim();
+    const idBuscado = clave.includes('CURRICULAR') ? 1 : (clave.includes('EVALU') ? 2 : null);
+
+    const filtradas = (data || []).filter(o =>
         o.ordenanzas_tipos_tabla?.some(r =>
-            r.tipos_ordenanza_tabla?.tipo_ordenanza?.toUpperCase().includes(palabraClave)
+            (idBuscado && Number(r.id_tipo_ordenanza) === idBuscado) ||
+            r.tipos_ordenanza_tabla?.tipo_ordenanza?.toUpperCase().includes(clave)
         )
     );
+
+    return filtradas.length > 0 ? filtradas : (data || []);
 }
 
 async function obtenerAsignacionesOrdenanzaEval(id_ano) {
     let query = supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
         .select(`
-            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado, id_ordenanza, id_ordenanza_curricular,
+            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado, id_ordenanza, id_ordenanza_curricular, minimo_aprobatorio,
             ano_escolar_tabla(ano_escolar),
             modalidades_tabla(modalidad),
             titulo_tabla(*),

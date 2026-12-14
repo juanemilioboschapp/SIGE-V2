@@ -229,77 +229,43 @@ async function cambiarEstadoOrdenanzaClick() {
 
 }
 
-function abrirEditarOrdenanza() {
+async function abrirEditarOrdenanza() {
+    const id = Number(this.dataset.id);
+    const ordenanza = ordenanzasOriginales.find(item => Number(item.id_ordenanza) === id);
+    if (!ordenanza) return;
 
-    const id =
-        Number(
-            this.dataset.id
-        );
-
-    const ordenanza =
-        ordenanzasOriginales.find(
-            item =>
-                item.id_ordenanza === id
-        );
-
-    if (!ordenanza) {
-        return;
+    // Asegurar que los checkboxes de tipos estén cargados en el DOM
+    if (document.querySelectorAll('.chkTipoOrdenanza').length === 0 && typeof cargarTiposOrdenanzaCheckboxes === 'function') {
+        await cargarTiposOrdenanzaCheckboxes();
     }
 
     ordenanzaEditando = ordenanza;
 
-    document.getElementById(
-        'tituloModalOrdenanza'
-    ).textContent =
-        'Editar Ordenanza';
-
-    document.getElementById(
-        'txtOrdenanza'
-    ).value =
-        ordenanza.ordenanza;
-
-    document.getElementById(
-        'txtDescripcionOrdenanza'
-    ).value =
-        ordenanza.descripcion;
+    document.getElementById('tituloModalOrdenanza').textContent = 'Editar Ordenanza';
+    document.getElementById('txtOrdenanza').value = ordenanza.ordenanza || '';
+    document.getElementById('txtDescripcionOrdenanza').value = ordenanza.descripcion || '';
 
     // Limpiar todos los checks
+    document.querySelectorAll('.chkTipoOrdenanza').forEach(check => {
+        check.checked = false;
+    });
 
-    document
-        .querySelectorAll('.chkTipoOrdenanza')
-        .forEach(check => {
-            check.checked = false;
-        });
+    // Marcar los tipos asociados (buscando por ID o por value)
+    (ordenanza.ordenanzas_tipos_tabla || []).forEach(relacion => {
+        const idTipo = relacion.id_tipo_ordenanza;
+        const checkbox = document.getElementById(`tipo_${idTipo}`)
+            || document.querySelector(`.chkTipoOrdenanza[value="${idTipo}"]`);
+        if (checkbox) {
+            checkbox.checked = true;
+        }
+    });
 
-    // Marcar los tipos asociados
+    validarFormaEvaluacion();
 
-    ordenanza.ordenanzas_tipos_tabla
-        ?.forEach(relacion => {
+    document.getElementById('cmbFormaEvaluacion').value = ordenanza.id_forma_evaluacion || '';
+    document.getElementById('txtMinimoAprobatorio').value = ordenanza.minimo_aprobatorio ?? '';
 
-            const checkbox =
-                document.getElementById(
-                    `tipo_${relacion.id_tipo_ordenanza}`
-                );
-
-            if (checkbox) {
-                checkbox.checked = true;
-            }
-
-        });
-
-        validarFormaEvaluacion();
-
-        document.getElementById('cmbFormaEvaluacion').value = ordenanza.id_forma_evaluacion || '';
-        document.getElementById('txtMinimoAprobatorio').value = ordenanza.minimo_aprobatorio ?? '';
-
-
-        document.getElementById(
-            'cmbFormaEvaluacion'
-        ).value =
-            ordenanza.id_forma_evaluacion || '';
-    
-     modalOrdenanza.show();
-
+    modalOrdenanza.show();
 }
 
 async function cargarComboTiposOrdenanza() {

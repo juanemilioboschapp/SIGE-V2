@@ -1,5 +1,4 @@
 window.OrdenListadoService = {
-   
     async obtenerListado(filtros) {
         const { data, error } = await supabaseClient
             .from('estudiantes_inscritos_tabla')
@@ -68,6 +67,19 @@ window.OrdenListadoService = {
 
         await Promise.all(promesas);
         return pendientes.length;
+    },
+
+    async guardarOrdenManual(cambios) {
+        const promesas = cambios.map(c =>
+            supabaseClient
+                .from('estudiantes_inscritos_tabla')
+                .update({ numero_orden: c.numero_orden })
+                .eq('id_inscripcion', c.id_inscripcion)
+        );
+
+        const resultados = await Promise.all(promesas);
+        const conError = resultados.find(r => r.error);
+        if (conError) throw conError.error;
+        return cambios.length;
     }
 };
-
