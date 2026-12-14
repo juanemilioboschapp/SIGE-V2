@@ -361,6 +361,7 @@ function hacerSelectBuscable(idSelect) {
 
     select.addEventListener('change', sincronizarTexto);
     sincronizarTexto();
+    select._sincronizarVisual = sincronizarTexto;
 }
 
 function aplicarMascaraCedula(input) {
@@ -642,4 +643,17 @@ async function ejecutarConBloqueoBoton(botonOrId, accionAsync, textoCargando = '
     }
 }
 
+function actualizarTextoSelectBuscable(idSelect) {
+    const select = document.getElementById(idSelect);
+    if (!select) return;
+    if (typeof select._sincronizarVisual === 'function') {
+        select._sincronizarVisual();
+    } else {
+        const inp = select.parentElement?.querySelector('input[type="text"]');
+        if (inp) {
+            const opt = select.options[select.selectedIndex];
+            inp.value = (opt && opt.value) ? opt.text : '';
+        }
+    }
+}
 

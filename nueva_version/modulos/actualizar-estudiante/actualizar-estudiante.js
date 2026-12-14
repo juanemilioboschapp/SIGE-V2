@@ -205,12 +205,15 @@ async function cargarMunicipiosAct(idProv, idMun, valorSeleccionar = '') {
 }
 
 async function buscarEstudiantesAct() {
-    const termino = document.getElementById('txtBuscarEstudianteAct').value.trim();
+    const inpBuscar = document.getElementById('txtBuscarEstudianteAct');
+    const termino = inpBuscar.value.trim();
     if (termino.length < 2) {
         return Swal.fire('Atención', 'Escriba al menos 2 caracteres para buscar.', 'warning');
     }
 
     resultadosBusquedaAct = await buscarEstudiantesGeneralAct(termino);
+    inpBuscar.value = ''; // Limpia el cuadro de búsqueda tras realizar la consulta
+
     const cont = document.getElementById('contenedorResultadosAct');
     const tbody = document.getElementById('tbodyResultadosAct');
     cont.classList.remove('d-none');
@@ -223,12 +226,12 @@ async function buscarEstudiantesAct() {
     tbody.innerHTML = resultadosBusquedaAct.map(est => {
         const nom = `${est.primer_nombre} ${est.segundo_nombre || ''} ${est.primer_apellido} ${est.segundo_apellido || ''}`.replace(/\s+/g, ' ').trim();
         const badge = est.activo ? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-danger">Inactivo</span>';
-       const cedFormateada = est.cedula ? formatearCedulaVisual(est.cedula) : '-';
+        const cedFormateada = est.cedula ? formatearCedulaVisual(est.cedula) : '-';
         return `<tr>
             <td>${est.codigo_sigerd}</td>
             <td>${est.no_expediente || '-'}</td>
             <td>${nom}</td>
-           <td>${cedFormateada}</td>
+            <td>${cedFormateada}</td>
             <td class="text-center">${badge}</td>
             <td class="text-center">
                 <button type="button" class="btn btn-primary btn-sm py-0 px-2" onclick="seleccionarEstudianteAct(${est.id_estudiante})">
@@ -244,10 +247,11 @@ async function seleccionarEstudianteAct(idEstudiante) {
         const ficha = await obtenerFichaCompletaEstudianteAct(idEstudiante);
         const e = ficha.estudiante;
 
+        document.getElementById('contenedorBusquedaAct')?.classList.add('d-none');
         document.getElementById('contenedorResultadosAct').classList.add('d-none');
         document.getElementById('contenedorFichaAct').classList.remove('d-none');
-        document.getElementById('hdnIdEstudianteAct').value = e.id_estudiante;
 
+        document.getElementById('hdnIdEstudianteAct').value = e.id_estudiante;
         document.getElementById('txtCodigoSigerdAct').value = e.codigo_sigerd || '';
         document.getElementById('txtNoExpedienteAct').value = e.no_expediente || '';
         document.getElementById('cmbSexoEstAct').value = e.sexo || '';
@@ -275,8 +279,13 @@ async function seleccionarEstudianteAct(idEstudiante) {
         document.getElementById('cmbOficialiaEstAct').value = e.id_oficialia || '';
 
         // Sincronizar los textos visibles de los combos con buscador
-        ['cmbNacionalidadEstAct', 'cmbProvinciaNacEstAct', 'cmbMunicipioNacEstAct', 'cmbOficialiaEstAct']
-            .forEach(id => document.getElementById(id)?.dispatchEvent(new Event('change')));
+        [
+            'cmbNacionalidadEstAct',
+            'cmbProvinciaNacEstAct',
+            'cmbMunicipioNacEstAct',
+            'cmbOficialiaEstAct',
+            'cmbSituacionFamiliarEstAct'
+        ].forEach(id => actualizarTextoSelectBuscable(id));
 
         document.getElementById('txtLibroActaAct').value = e.libro || '';
         document.getElementById('txtFolioActaAct').value = e.folio || '';
@@ -310,6 +319,8 @@ async function seleccionarEstudianteAct(idEstudiante) {
             cmbCentroAct.dispatchEvent(new Event('change'));
         }
 
+        // Limpiar formulario de tutor antes de cargar los del estudiante actual
+        limpiarFormularioTutorAct();
 
         // Cargar tutores en memoria
         tutoresFichaAct = (ficha.tutores || []).map(rel => ({
@@ -426,6 +437,30 @@ async function buscarTutorExistenteAct() {
     }).join('');
 }
 
+async function cargarTutorEncontradoAct(idx) {
+    const t = window._cacheTutoresBusquedaAct[idx];
+    document.getElementById('contenedorResultadosTutorAct').classList.add('d-none');
+    document.getElementById('hdnIdTutorEditandoAct').value = t.id_tutor;
+    await llenarCamposFormularioTutorAct(t);
+    Swal.fire('Tutor cargado', 'Seleccione el parentesco y presione "Aplicar a Ficha".', 'info');
+}
+
+function quitarTutorListaAct(idx) {
+    tutoresFichaAct.splice(idx, 1);
+    renderizarTablaTutoresAct();
+}
+
+function sincronizarCombosBuscablesTutorAct() {
+    [
+        'cmbParentescoTutorAct',
+        'cmbOcupacionTutorAct',
+        'cmbNivelAcademicoTutorAct',
+        'cmbProvinciaTutorAct',
+        'cmbMunicipioTutorAct',
+        'cmbSectorTutorAct'
+    ].forEach(id => actualizarTextoSelectBuscable(id));
+}
+
 async function llenarCamposFormularioTutorAct(d) {
     document.getElementById('txtPrimerNombreTutorAct').value = d.primer_nombre || '';
     document.getElementById('txtSegundoNombreTutorAct').value = d.segundo_nombre || '';
@@ -458,31 +493,27 @@ async function llenarCamposFormularioTutorAct(d) {
     }
 
     await cargarSectoresTutorAct(d.id_sector || null);
-    if (!d.id_sector && d.barrio) {
-        const cmbSec = document.getElementById('cmbSectorTutorAct');
-        const optCoincide = Array.from(cmbSec.options).find(o => o.text.toLowerCase() === d.barrio.trim().toLowerCase());
-        if (optCoincide) cmbSec.value = optCoincide.value;
+
+    // Respaldo si el tutor tiene texto en 'barrio' pero no tiene 'id_sector' o no coincidió
+    const cmbSec = document.getElementById('cmbSectorTutorAct');
+    if (cmbSec && !cmbSec.value && d.barrio) {
+        const textoBarrio = d.barrio.trim().toLowerCase();
+        const optCoincide = Array.from(cmbSec.options).find(o => o.text.trim().toLowerCase() === textoBarrio);
+        if (optCoincide) {
+            cmbSec.value = optCoincide.value;
+        } else {
+            const optTemp = document.createElement('option');
+            optTemp.value = '';
+            optTemp.textContent = d.barrio.trim();
+            optTemp.selected = true;
+            cmbSec.appendChild(optTemp);
+        }
     }
 
     document.getElementById('txtCalleTutorAct').value = d.calle || '';
     document.getElementById('txtNoCasaTutorAct').value = d.no_casa || '';
 
-    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'cmbSectorTutorAct'].forEach(id => {
-        const sel = document.getElementById(id);
-        const inp = sel?.parentElement?.querySelector('input[type="text"]');
-        if (sel && inp) {
-            const opt = sel.options[sel.selectedIndex];
-            inp.value = (opt && opt.value) ? opt.text : '';
-        }
-    });
-}
-
-async function cargarTutorEncontradoAct(idx) {
-    const t = window._cacheTutoresBusquedaAct[idx];
-    document.getElementById('contenedorResultadosTutorAct').classList.add('d-none');
-    document.getElementById('hdnIdTutorEditandoAct').value = t.id_tutor;
-    await llenarCamposFormularioTutorAct(t);
-    Swal.fire('Tutor cargado', 'Seleccione el parentesco y presione "Aplicar a Ficha".', 'info');
+    sincronizarCombosBuscablesTutorAct();
 }
 
 async function editarTutorListaAct(idx) {
@@ -490,17 +521,16 @@ async function editarTutorListaAct(idx) {
     document.getElementById('hdnIndiceTutorEditandoAct').value = idx;
     document.getElementById('hdnIdTutorEditandoAct').value = item.id_tutor || '';
     document.getElementById('hdnIdEstTutorEditandoAct').value = item.id_estudiante_tutor || '';
+
+    await llenarCamposFormularioTutorAct(item.datosTutor);
+
     document.getElementById('cmbParentescoTutorAct').value = item.id_parentesco || '';
     document.getElementById('chkContactoPrincipalAct').checked = item.es_contacto_principal;
     document.getElementById('chkViveConEstudianteAct').checked = item.vive_con_estudiante;
     document.getElementById('chkTutorLegalAct').checked = item.es_tutor_legal;
     document.getElementById('chkTutorFallecidoAct').checked = item.fallecido;
-    await llenarCamposFormularioTutorAct(item.datosTutor);
-}
 
-function quitarTutorListaAct(idx) {
-    tutoresFichaAct.splice(idx, 1);
-    renderizarTablaTutoresAct();
+    sincronizarCombosBuscablesTutorAct();
 }
 
 function limpiarFormularioTutorAct() {
@@ -529,11 +559,7 @@ function limpiarFormularioTutorAct() {
             if (chk) chk.checked = false;
         });
 
-    ['cmbOcupacionTutorAct', 'cmbProvinciaTutorAct', 'cmbMunicipioTutorAct', 'cmbSectorTutorAct'].forEach(id => {
-        const sel = document.getElementById(id);
-        const inp = sel?.parentElement?.querySelector('input[type="text"]');
-        if (inp) inp.value = '';
-    });
+    sincronizarCombosBuscablesTutorAct();
 }
 
 function guardarTutorEnFichaAct() {
@@ -546,9 +572,9 @@ function guardarTutorEnFichaAct() {
 
     const cmbSector = document.getElementById('cmbSectorTutorAct');
     const idSector = cmbSector?.value || null;
-    const nombreSector = (idSector && cmbSector.selectedIndex > 0)
-        ? cmbSector.options[cmbSector.selectedIndex].text
-        : null;
+    const nombreSector = (cmbSector && cmbSector.selectedIndex > 0)
+    ? cmbSector.options[cmbSector.selectedIndex].text
+    : null;
 
     if (!selPar.value || !pNom || !pApe) {
         return Swal.fire('Atención', 'Complete Parentesco, Primer Nombre y Primer Apellido.', 'warning');
@@ -782,10 +808,17 @@ function limpiarModuloActEst() {
 }
 
 function resetearPantallaActualizarEstudiante() {
-    // 1. Limpiar variables en memoria
+    
+     // 1. Limpiar variables en memoria y formulario de tutor
     resultadosBusquedaAct = [];
     tutoresFichaAct = [];
     document.getElementById('hdnIdEstudianteAct').value = '';
+    limpiarFormularioTutorAct();
+
+    const inpBuscarTutor = document.getElementById('txtBuscarTutorAct');
+    if (inpBuscarTutor) inpBuscarTutor.value = '';
+    document.getElementById('contenedorResultadosTutorAct')?.classList.add('d-none');
+    document.getElementById('tbodyResultadosTutorAct').innerHTML = '';
 
     // 2. Limpiar documentos, dispositivos, autorizaciones y centro de procedencia
     document.querySelectorAll('.chk-doc-act, .chk-doc-pend-act, .chk-disp-act, .chk-aut-act')
@@ -805,10 +838,12 @@ function resetearPantallaActualizarEstudiante() {
         cmbCentroAct.dispatchEvent(new Event('change'));
     }
 
-    // 3. Ocultar ficha y tabla de resultados
+    // 3. Ocultar ficha y tabla de resultados, y mostrar barra de búsqueda
     document.getElementById('contenedorFichaAct').classList.add('d-none');
     document.getElementById('contenedorResultadosAct').classList.add('d-none');
+    document.getElementById('contenedorBusquedaAct')?.classList.remove('d-none');
     document.getElementById('tbodyResultadosAct').innerHTML = '';
+
 
     // 4. Dejar seleccionada la primera pestaña para la próxima consulta
     cambiarPestanaActEst('tab-est-act-btn');
