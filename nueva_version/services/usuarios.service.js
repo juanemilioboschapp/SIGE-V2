@@ -16,7 +16,6 @@ async function obtenerUsuarios() {
     return data || [];
 }
 
-
 async function obtenerPersonalActivoParaUsuario() {
     const { data, error } = await supabaseClient
         .from('personal_tabla')
@@ -94,10 +93,30 @@ async function cambiarClaveDirectaAdmin(email, nuevaPassword) {
     return { data, error };
 }
 
+async function cambiarEstadoUsuarioSistema(idUsuario, activo) {
+    const { data, error } = await supabaseClient
+        .from('usuarios_tabla')
+        .update({ activo: Boolean(activo) })
+        .eq('id_usuario', Number(idUsuario))
+        .select();
+
+    return { data, error };
+}
+
+async function enviarCorreoRestablecimientoClave(email) {
+    const urlRedireccion = `${window.location.origin}/SIGE-V2/nueva_version/restablecer-clave.html`;
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: urlRedireccion
+    });
+    return { error };
+}
+
+window.cambiarEstadoUsuarioSistema = cambiarEstadoUsuarioSistema;
+window.enviarCorreoRestablecimientoClave = enviarCorreoRestablecimientoClave;
+
+
 window.enviarCorreoRestablecimientoClave = enviarCorreoRestablecimientoClave;
 window.cambiarClaveDirectaAdmin = cambiarClaveDirectaAdmin;
-
-
 window.obtenerUsuarios = obtenerUsuarios;
 window.obtenerRolesActivos = obtenerRolesActivos;
 window.crearUsuarioSistema = crearUsuarioSistema;

@@ -95,13 +95,48 @@ function renderizarTablaUsuarios(lista) {
                     <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editarUsuario(${u.id_usuario})" title="Editar usuario / clave">
                         <i class="bi bi-pencil-square"></i>
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-warning" onclick="solicitarCorreoClave('${u.email}')" title="Enviar enlace de clave por correo">
+                    <button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="solicitarCorreoClave('${u.email}')" title="Enviar enlace de clave por correo">
                         <i class="bi bi-envelope-paper"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm ${u.activo ? 'btn-success' : 'btn-danger'}" onclick="alternarEstadoUsuario(${u.id_usuario})" title="${u.activo ? 'Usuario Activo (clic para desactivar)' : 'Usuario Inactivo (clic para activar)'}">
+                        <i class="bi bi-power"></i>
                     </button>
                 </td>
             </tr>
         `;
     }).join('');
+}
+
+async function alternarEstadoUsuario(idUsuario) {
+    const u = listaUsuariosCache.find(item => Number(item.id_usuario) === Number(idUsuario));
+    if (!u) return;
+
+    const nuevoEstado = !u.activo;
+    const accionTxt = nuevoEstado ? 'activar' : 'desactivar';
+
+    const conf = await Swal.fire({
+        title: `¿Desea ${accionTxt} este usuario?`,
+        text: `${u.primer_nombre} ${u.primer_apellido} (${u.email})`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: `Sí, ${accionTxt}`,
+        cancelButtonText: 'Cancelar'
+    });
+    if (!conf.isConfirmed) return;
+
+    const { error } = await cambiarEstadoUsuarioSistema(idUsuario, nuevoEstado);
+    if (error) {
+        Swal.fire('Error', error.message || 'No se pudo cambiar el estado del usuario.', 'error');
+        return;
+    }
+
+    Swal.fire({
+        icon: 'success',
+        title: nuevoEstado ? 'Usuario activado' : 'Usuario desactivado',
+        showConfirmButton: false,
+        timer: 1400
+    });
+    await cargarTablaUsuarios();
 }
 
 function filtrarTablaUsuarios() {
@@ -231,3 +266,4 @@ async function solicitarCorreoClave(email) {
 window.inicializarUsuarios = inicializarUsuarios;
 window.editarUsuario = editarUsuario;
 window.solicitarCorreoClave = solicitarCorreoClave;
+window.alternarEstadoUsuario = alternarEstadoUsuario;
