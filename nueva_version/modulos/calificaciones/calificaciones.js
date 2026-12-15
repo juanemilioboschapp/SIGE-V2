@@ -438,9 +438,6 @@ function recalcularFilaCompetencias(tr) {
     tr._valores = { ...valoresGuardar, CF: cf, CPC: cpc, CC: cc, CPEX: cpex, CEX: cex, CPES: cpes, CES: ces };
 }
 
-
-
-
 async function guardarCalificacionesMatriz() {
     const btn = document.getElementById('btnGuardarCalificaciones');
     const ctx = obtenerContextoFiltrosCalif();
@@ -450,29 +447,62 @@ async function guardarCalificacionesMatriz() {
 
     try {
         btn.disabled = true;
-        const payload = Array.from(document.querySelectorAll(`#${tbodyId} tr`)).map(tr => ({
-            encabezado: {
-                id_inscripcion: estudiantesNotasActual[Number(tr.dataset.idx)].id_inscripcion,
-                id_componente: ctx.id_componente,
-                id_ordenanza: ordenanzaActualCalif.id_ordenanza,
-                ciclo: ctx.ciclo,
-                ...tr._resumen,
-                fecha_actualizacion: new Date().toISOString()
-            },
-            valores: Object.entries(tr._valores)
-                .filter(([cod]) => mapaCampos.has(cod))
-                .map(([cod, valor]) => ({ id_campo: mapaCampos.get(cod), valor }))
-        }));
+
+        const filasConDatos = Array.from(document.querySelectorAll(`#${tbodyId} tr`)).filter(tr => {
+            const idx = Number(tr.dataset.idx);
+            const estActual = estudiantesNotasActual[idx];
+            const valoresObj = tr._valores || {};
+            const tieneAlgunaNota = Object.values(valoresObj).some(v => v !== null && v !== undefined && v !== '');
+            const teniaRegistroPrevio = !!(estActual?.registro && Object.keys(estActual.registro.valores || {}).length > 0);
+            return tieneAlgunaNota || teniaRegistroPrevio;
+        });
+
+        if (filasConDatos.length === 0) {
+            mensajeAdvertencia('No hay calificaciones digitadas para guardar.');
+            return;
+        }
+
+        const payload = filasConDatos.map(tr => {
+            const idx = Number(tr.dataset.idx);
+            const valoresObj = tr._valores || {};
+            const resumenObj = tr._resumen || { situacion_final: null };
+
+            return {
+                encabezado: {
+                    id_inscripcion: estudiantesNotasActual[idx].id_inscripcion,
+                    id_componente: ctx.id_componente,
+                    id_ordenanza: ordenanzaActualCalif.id_ordenanza,
+                    ciclo: ctx.ciclo,
+                    ...resumenObj,
+                    fecha_actualizacion: new Date().toISOString()
+                },
+                valores: Object.entries(valoresObj)
+                    .filter(([cod]) => mapaCampos.has(cod))
+                    .map(([cod, valor]) => ({ id_campo: mapaCampos.get(cod), valor }))
+            };
+        });
 
         await guardarNotasVerticalBD(payload);
-        mensajeExito('Calificaciones guardadas correctamente.');
+        mensajeExito(`Calificaciones guardadas correctamente (${payload.length} estudiante(s)).`);
+
+        // Limpiar campos y ocultar tabla después de guardar
+        ordenanzaActualCalif = null;
+        estudiantesNotasActual = [];
+        document.getElementById('cmbCalifAno').value = '';
+        document.getElementById('cmbCalifOferta').innerHTML = '<option value="">Seleccione año escolar...</option>';
+        document.getElementById('cmbCalifSeccion').value = '';
+        document.getElementById('cmbCalifComponente').innerHTML = '<option value="">Seleccione...</option>';
+        document.getElementById('lblInfoOrdenanza').textContent = 'Seleccione los filtros para detectar la ordenanza';
+        document.getElementById('badgeMinimoAprobatorio').textContent = 'Mínimo aprobatorio: --';
+        document.getElementById('barraSubfiltrosCalif').style.display = 'none';
+        ocultarTablasCalificaciones();
     } catch (e) {
         console.error(e);
         mensajeError(e.message || 'Error al guardar calificaciones.');
     } finally {
         btn.disabled = false;
+        document.getElementById('btnGuardarCalificaciones').disabled = true;
     }
 }
-
 
 window.inicializarCalificaciones = inicializarCalificaciones;
