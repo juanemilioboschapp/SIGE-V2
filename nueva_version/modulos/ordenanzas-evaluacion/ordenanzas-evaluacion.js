@@ -4,10 +4,11 @@ let listaOrdEvalOeg = [];
 
 async function inicializarOrdenanzasEvaluacion() {
     try {
-        const [filtros, ordCurriculares, ordEvaluacion] = await Promise.all([
+        const [filtros, ordCurriculares, ordEvaluacion, formasEval] = await Promise.all([
             obtenerFiltrosBaseCalificaciones(),
             obtenerOrdenanzasPorTipo('CURRICULAR'),
-            obtenerOrdenanzasPorTipo('EVALU')
+            obtenerOrdenanzasPorTipo('EVALU'),
+            obtenerFormasEvaluacionActivas()
         ]);
 
         listaAnosOeg = filtros.anos;
@@ -18,13 +19,14 @@ async function inicializarOrdenanzasEvaluacion() {
         llenarComboOeg('cmbOegTitulo', filtros.titulos, 'id_titulo', t => t.titulo || t.nombre || '');
         llenarComboOeg('cmbOegGrado', filtros.grados, 'id_grado', 'grado');
         llenarComboOeg('cmbOegOrdCurricular', ordCurriculares, 'id_ordenanza', 'ordenanza');
-        llenarComboOeg('cmbOegOrdenanza', ordEvaluacion, 'id_ordenanza', o => `${o.ordenanza} (${o.formas_evaluacion_tabla?.forma_evaluacion || ''})`);
+        llenarComboOeg('cmbOegOrdenanza', ordEvaluacion, 'id_ordenanza', 'ordenanza');
+        llenarComboOeg('cmbOegFormaEval', formasEval, 'id_forma_evaluacion', 'forma_evaluacion');
 
         document.getElementById('cmbOegAno').addEventListener('change', () => {
-            sugerirMinimoAprobatorioOeg();
+            sugerirDefaultsOrdenanzaOeg();
             cargarTablaOeg();
         });
-        document.getElementById('cmbOegOrdenanza').addEventListener('change', sugerirMinimoAprobatorioOeg);
+        document.getElementById('cmbOegOrdenanza').addEventListener('change', sugerirDefaultsOrdenanzaOeg);
         document.getElementById('btnGuardarOeg').addEventListener('click', guardarAsignacionOeg);
         document.getElementById('btnCopiarAnoAnteriorOeg').addEventListener('click', copiarConfigAnoAnteriorOeg);
 
@@ -35,27 +37,34 @@ async function inicializarOrdenanzasEvaluacion() {
     }
 }
 
-function sugerirMinimoAprobatorioOeg() {
+function sugerirDefaultsOrdenanzaOeg() {
     const cmbAno = document.getElementById('cmbOegAno');
     const txtAno = cmbAno.options[cmbAno.selectedIndex]?.text || '';
     const idOrd = Number(document.getElementById('cmbOegOrdenanza').value);
+    const ord = listaOrdEvalOeg.find(o => Number(o.id_ordenanza) === idOrd);
+
+    // Preseleccionar la forma de evaluación base de la ordenanza elegida
+    const cmbForma = document.getElementById('cmbOegFormaEval');
+    if (cmbForma && ord?.id_forma_evaluacion) {
+        cmbForma.value = String(ord.id_forma_evaluacion);
+    }
+
+    // Sugerir mínimo aprobatorio (65 transitorio para 2016-2017)
     const inpMin = document.getElementById('txtOegMinimo');
     if (!inpMin) return;
 
-    // Caso transitorio MINERD: Año escolar 2016-2017 con mínimo aprobatorio de 65
     if (txtAno.includes('2016-2017')) {
         inpMin.value = 65;
-        return;
+    } else {
+        inpMin.value = ord?.minimo_aprobatorio ?? 70;
     }
-
-    const ord = listaOrdEvalOeg.find(o => Number(o.id_ordenanza) === idOrd);
-    inpMin.value = ord?.minimo_aprobatorio ?? 70;
 }
 
 function llenarComboOeg(id, lista, campoId, campoTexto) {
     const cmb = document.getElementById(id);
+    if (!cmb) return;
     cmb.innerHTML = '<option value="">Seleccione...</option>';
-    lista.forEach(item => {
+    (lista || []).forEach(item => {
         const txt = typeof campoTexto === 'function' ? campoTexto(item) : item[campoTexto];
         cmb.innerHTML += `<option value="${item[campoId]}">${txt}</option>`;
     });
@@ -72,6 +81,9 @@ async function cargarTablaOeg() {
             const titulo = row.titulo_tabla?.titulo || row.titulo_tabla?.nombre || '';
             const ordEval = row.ord_eval || {};
             const ordCurr = row.ord_curr || {};
+            const metodoMostrar = row.formas_evaluacion_tabla?.forma_evaluacion
+                || ordEval.formas_evaluacion_tabla?.forma_evaluacion
+                || '-';
             const minimoMostrar = row.minimo_aprobatorio ?? ordEval.minimo_aprobatorio ?? '-';
 
             tbody.innerHTML += `
@@ -82,7 +94,7 @@ async function cargarTablaOeg() {
                     <td>${row.grados_tabla?.grado || ''}</td>
                     <td>${ordCurr.ordenanza || '-'}</td>
                     <td class="fw-bold">${ordEval.ordenanza || ''}</td>
-                    <td>${ordEval.formas_evaluacion_tabla?.forma_evaluacion || ''}</td>
+                    <td>${metodoMostrar}</td>
                     <td class="text-center fw-bold">${minimoMostrar}</td>
                     <td>
                         <button class="btn btn-sm btn-outline-danger btnEliminarOeg" data-id="${row.id_asignacion_ordenanza}" title="Eliminar">
@@ -110,12 +122,13 @@ async function guardarAsignacionOeg() {
         id_grado: Number(document.getElementById('cmbOegGrado').value) || null,
         id_ordenanza_curricular: Number(document.getElementById('cmbOegOrdCurricular').value) || null,
         id_ordenanza: Number(document.getElementById('cmbOegOrdenanza').value) || null,
+        id_forma_evaluacion: Number(document.getElementById('cmbOegFormaEval').value) || null,
         minimo_aprobatorio: minimoVal || 70,
         activo: true
     };
 
-    if (!datos.id_ano || !datos.id_modalidad || !datos.id_titulo || !datos.id_grado || !datos.id_ordenanza_curricular || !datos.id_ordenanza) {
-        mensajeError('Debe completar todos los campos (incluyendo ambas ordenanzas).');
+    if (!datos.id_ano || !datos.id_modalidad || !datos.id_titulo || !datos.id_grado || !datos.id_ordenanza_curricular || !datos.id_ordenanza || !datos.id_forma_evaluacion) {
+        mensajeError('Debe completar todos los campos (incluyendo ambas ordenanzas y el método de evaluación).');
         return;
     }
 
@@ -159,6 +172,7 @@ async function copiarConfigAnoAnteriorOeg() {
             id_grado: p.id_grado,
             id_ordenanza_curricular: p.id_ordenanza_curricular,
             id_ordenanza: p.id_ordenanza,
+            id_forma_evaluacion: p.id_forma_evaluacion ?? p.ord_eval?.id_forma_evaluacion ?? null,
             minimo_aprobatorio: p.minimo_aprobatorio ?? 70,
             activo: true
         }));

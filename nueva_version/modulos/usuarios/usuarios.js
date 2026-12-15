@@ -1,4 +1,5 @@
 let listaUsuariosCache = [];
+let listaPersonalUsuariosCache = [];
 let modalUsuarioInstancia = null;
 
 async function inicializarUsuarios() {
@@ -8,11 +9,46 @@ async function inicializarUsuarios() {
     document.getElementById('btnNuevoUsuario').addEventListener('click', abrirModalNuevoUsuario);
     document.getElementById('frmUsuario').addEventListener('submit', guardarUsuarioForm);
     document.getElementById('txtBuscarUsuario').addEventListener('input', filtrarTablaUsuarios);
+    document.getElementById('usrIdPersonal')?.addEventListener('change', autocompletarDatosDesdePersonal);
 
     await Promise.all([
         cargarTablaUsuarios(),
-        cargarSelectRolesUsuario()
+        cargarSelectRolesUsuario(),
+        cargarSelectPersonalUsuario()
     ]);
+
+    if (typeof hacerSelectBuscable === 'function') {
+        hacerSelectBuscable('usrIdPersonal');
+    }
+}
+
+async function cargarSelectPersonalUsuario() {
+    listaPersonalUsuariosCache = await obtenerPersonalActivoParaUsuario();
+    const cmb = document.getElementById('usrIdPersonal');
+    if (!cmb) return;
+    cmb.innerHTML = '<option value="">-- Usuario Externo / Sin vincular --</option>';
+    listaPersonalUsuariosCache.forEach(p => {
+        const nom = `${p.primer_apellido_empleado} ${p.segundo_apellido_empleado || ''}, ${p.primer_nombre_empleado} ${p.segundo_nombre_empleado || ''}`.replace(/\s+/g, ' ').trim();
+        cmb.innerHTML += `<option value="${p.id_personal}">${nom}</option>`;
+    });
+}
+
+function autocompletarDatosDesdePersonal() {
+    const idPersonal = Number(document.getElementById('usrIdPersonal').value);
+    if (!idPersonal) return;
+
+    const emp = listaPersonalUsuariosCache.find(p => Number(p.id_personal) === idPersonal);
+    if (!emp) return;
+
+    document.getElementById('usrPrimerNombre').value = emp.primer_nombre_empleado || '';
+    document.getElementById('usrSegundoNombre').value = emp.segundo_nombre_empleado || '';
+    document.getElementById('usrPrimerApellido').value = emp.primer_apellido_empleado || '';
+    document.getElementById('usrSegundoApellido').value = emp.segundo_apellido_empleado || '';
+
+    const inpEmail = document.getElementById('usrEmail');
+    if (!inpEmail.disabled && !inpEmail.value.trim()) {
+        inpEmail.value = emp.correo_institucional || emp.correo_personal || '';
+    }
 }
 
 async function cargarSelectRolesUsuario() {
@@ -40,6 +76,9 @@ function renderizarTablaUsuarios(lista) {
         const apellidos = [u.primer_apellido, u.segundo_apellido].filter(Boolean).join(' ');
         const nombres = [u.primer_nombre, u.segundo_nombre].filter(Boolean).join(' ');
         const nombreCompleto = `${apellidos}, ${nombres}`;
+        const badgeVinc = u.id_personal
+            ? ' <span class="badge bg-info text-dark ms-1" title="Vinculado a Personal"><i class="bi bi-person-check"></i> Personal</span>'
+            : '';
         const rolNombre = u.roles_tabla?.nombre_rol || 'Sin rol';
         const badgeEstado = u.activo
             ? '<span class="badge bg-success">Activo</span>'
@@ -48,7 +87,7 @@ function renderizarTablaUsuarios(lista) {
         return `
             <tr>
                 <td class="text-center">${idx + 1}</td>
-                <td class="fw-semibold">${nombreCompleto}</td>
+                <td class="fw-semibold">${nombreCompleto}${badgeVinc}</td>
                 <td>${u.email}</td>
                 <td>${rolNombre}</td>
                 <td class="text-center">${badgeEstado}</td>
@@ -77,6 +116,11 @@ function filtrarTablaUsuarios() {
 function abrirModalNuevoUsuario() {
     document.getElementById('frmUsuario').reset();
     document.getElementById('idUsuario').value = '';
+    const cmbPer = document.getElementById('usrIdPersonal');
+    if (cmbPer) {
+        cmbPer.value = '';
+        cmbPer.dispatchEvent(new Event('change'));
+    }
     document.getElementById('tituloModalUsuario').textContent = 'Nuevo Usuario';
     document.getElementById('usrEmail').disabled = false;
     document.getElementById('lblPasswordUsuario').textContent = 'Contraseña Inicial * (mín. 6 caracteres)';
@@ -92,6 +136,13 @@ function editarUsuario(idUsuario) {
 
     document.getElementById('idUsuario').value = u.id_usuario;
     document.getElementById('tituloModalUsuario').textContent = 'Editar Usuario';
+
+    const cmbPer = document.getElementById('usrIdPersonal');
+    if (cmbPer) {
+        cmbPer.value = u.id_personal || '';
+        cmbPer.dispatchEvent(new Event('change'));
+    }
+
     document.getElementById('usrPrimerNombre').value = u.primer_nombre;
     document.getElementById('usrSegundoNombre').value = u.segundo_nombre || '';
     document.getElementById('usrPrimerApellido').value = u.primer_apellido;
@@ -101,7 +152,6 @@ function editarUsuario(idUsuario) {
     document.getElementById('usrIdRol').value = u.id_rol;
     document.getElementById('usrActivo').checked = u.activo;
 
-    // Al editar, la contraseña es opcional para cambio directo
     document.getElementById('grupoPasswordUsuario').style.display = 'block';
     document.getElementById('usrPassword').value = '';
     document.getElementById('lblPasswordUsuario').textContent = 'Nueva Contraseña (opcional)';
@@ -117,8 +167,10 @@ async function guardarUsuarioForm(e) {
     const idUsuario = document.getElementById('idUsuario').value;
     const email = document.getElementById('usrEmail').value.trim().toLowerCase();
     const password = document.getElementById('usrPassword').value;
+    const idPersonalVal = document.getElementById('usrIdPersonal')?.value;
 
     const datos = {
+        id_personal: idPersonalVal ? parseInt(idPersonalVal, 10) : null,
         primer_nombre: document.getElementById('usrPrimerNombre').value.trim(),
         segundo_nombre: document.getElementById('usrSegundoNombre').value.trim() || null,
         primer_apellido: document.getElementById('usrPrimerApellido').value.trim(),
@@ -133,11 +185,10 @@ async function guardarUsuarioForm(e) {
             Swal.fire('Error', resUpdate.error.message || 'No se pudo actualizar el usuario.', 'error');
             return;
         }
-        // Si el administrador escribió una nueva clave, llamar a la Edge Function
         if (password && password.length >= 6) {
             const resClave = await cambiarClaveDirectaAdmin(email, password);
             if (resClave.error) {
-                Swal.fire('Aviso', 'Datos actualizados, pero no se pudo cambiar la clave directa (verifica la Edge Function en Supabase).', 'warning');
+                Swal.fire('Aviso', 'Datos actualizados, pero no se pudo cambiar la clave directa.', 'warning');
                 modalUsuarioInstancia.hide();
                 await cargarTablaUsuarios();
                 return;
@@ -173,6 +224,7 @@ async function solicitarCorreoClave(email) {
         Swal.fire('Error', error.message, 'error');
         return;
     }
+
     Swal.fire('Enviado', `Se envió el enlace de recuperación a ${email}.`, 'success');
 }
 

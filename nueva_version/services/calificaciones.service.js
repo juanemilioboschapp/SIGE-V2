@@ -1,6 +1,36 @@
 // services/calificaciones.service.js
+async function obtenerContextoDocenteLogueado() {
+    const { data: authData } = await supabaseClient.auth.getUser();
+    const email = authData?.user?.email;
+    if (!email) return { esDocenteRestringido: false, asignaciones: [] };
+
+    const { data: usuario } = await supabaseClient
+        .from('usuarios_tabla')
+        .select('id_usuario, id_personal, roles_tabla(nombre_rol)')
+        .eq('email', email)
+        .maybeSingle();
+
+    const nombreRol = (usuario?.roles_tabla?.nombre_rol || '').toUpperCase();
+    // Si tiene id_personal y su rol es Docente (no Admin/Director/Coordinador/Secretaría)
+    const esDocente = Boolean(usuario?.id_personal) && nombreRol.includes('DOCENTE');
+
+    if (!esDocente) {
+        return { esDocenteRestringido: false, asignaciones: [] };
+    }
+
+    const { data: asigs, error } = await supabaseClient
+        .from('asignacion_docentes_tabla')
+        .select('id_ano, id_modalidad, id_titulo, id_grado, id_seccion, id_componente')
+        .eq('id_personal', usuario.id_personal)
+        .eq('activo', true);
+
+    if (error) throw error;
+    return { esDocenteRestringido: true, id_personal: usuario.id_personal, asignaciones: asigs || [] };
+}
+
 async function obtenerFiltrosBaseCalificaciones() {
-    const [anos, modalidades, titulos, grados, secciones] = await Promise.all([
+    const [ctxDocente, anos, modalidades, titulos, grados, secciones] = await Promise.all([
+        obtenerContextoDocenteLogueado(),
         supabaseClient.from('ano_escolar_tabla').select('*').eq('activo', true).order('ano_escolar', { ascending: false }),
         supabaseClient.from('modalidades_tabla').select('*').eq('activo', true).order('modalidad'),
         supabaseClient.from('titulo_tabla').select('*').eq('activo', true),
@@ -14,16 +44,62 @@ async function obtenerFiltrosBaseCalificaciones() {
     if (grados.error) throw grados.error;
     if (secciones.error) throw secciones.error;
 
+    let listaAnos = anos.data || [];
+    let listaSecciones = secciones.data || [];
+
+    if (ctxDocente.esDocenteRestringido) {
+        const anosPermitidos = new Set(ctxDocente.asignaciones.map(a => Number(a.id_ano)));
+        const seccionesPermitidas = new Set(ctxDocente.asignaciones.map(a => Number(a.id_seccion)));
+        listaAnos = listaAnos.filter(a => anosPermitidos.has(Number(a.id_ano)));
+        listaSecciones = listaSecciones.filter(s => seccionesPermitidas.has(Number(s.id_seccion)));
+    }
+
     return {
-        anos: anos.data || [],
+        ctxDocente,
+        anos: listaAnos,
         modalidades: modalidades.data || [],
         titulos: titulos.data || [],
         grados: grados.data || [],
-        secciones: secciones.data || []
+        secciones: listaSecciones
     };
 }
 
-async function obtenerComponentesGrado({ id_ano, id_modalidad, id_titulo, id_grado, numero_semestre = null }) {
+async function obtenerOfertasConfiguradasPorAno(id_ano, ctxDocente = null) {
+    const { data, error } = await supabaseClient
+        .from('ordenanzas_evaluacion_grado_tabla')
+        .select(`
+            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado,
+            grados_tabla ( id_grado, grado ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( * )
+        `)
+        .match({ id_ano, activo: true })
+        .order('id_grado', { ascending: true });
+
+    if (error) throw error;
+
+    const ofertasUnicas = new Map();
+    (data || []).forEach(o => {
+        if (ctxDocente?.esDocenteRestringido) {
+            const tieneCurso = ctxDocente.asignaciones.some(a =>
+                Number(a.id_ano) === Number(id_ano) &&
+                Number(a.id_grado) === Number(o.id_grado) &&
+                Number(a.id_modalidad) === Number(o.id_modalidad) &&
+                Number(a.id_titulo || 0) === Number(o.id_titulo || 0)
+            );
+            if (!tieneCurso) return;
+        }
+
+        const clave = `${o.id_grado}|${o.id_modalidad}|${o.id_titulo}`;
+        if (!ofertasUnicas.has(clave)) {
+            ofertasUnicas.set(clave, o);
+        }
+    });
+
+    return Array.from(ofertasUnicas.values());
+}
+
+async function obtenerComponentesGrado({ id_ano, id_modalidad, id_titulo, id_grado, id_seccion = null, numero_semestre = null }, ctxDocente = null) {
     const { data: configs, error: errCfg } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
         .select('id_ordenanza_curricular')
@@ -49,19 +125,52 @@ async function obtenerComponentesGrado({ id_ano, id_modalidad, id_titulo, id_gra
     const { data, error } = await query.order('orden_presentacion', { ascending: true });
     if (error) throw error;
 
-    // Evitar duplicados si una misma asignatura aparece en ambas ordenanzas curriculares
     const unicos = new Map();
     (data || []).forEach(item => {
+        if (ctxDocente?.esDocenteRestringido) {
+            const tieneAsignatura = ctxDocente.asignaciones.some(a =>
+                Number(a.id_ano) === Number(id_ano) &&
+                Number(a.id_grado) === Number(id_grado) &&
+                Number(a.id_modalidad) === Number(id_modalidad) &&
+                Number(a.id_titulo || 0) === Number(id_titulo || 0) &&
+                (!id_seccion || Number(a.id_seccion) === Number(id_seccion)) &&
+                Number(a.id_componente) === Number(item.id_componente)
+            );
+            if (!tieneAsignatura) return;
+        }
+
         if (!unicos.has(item.id_componente)) unicos.set(item.id_componente, item);
     });
     return Array.from(unicos.values());
+}
+
+async function obtenerAsignacionesOrdenanzaEval(id_ano) {
+    let query = supabaseClient
+        .from('ordenanzas_evaluacion_grado_tabla')
+        .select(`
+            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado, id_ordenanza, id_ordenanza_curricular, id_forma_evaluacion, minimo_aprobatorio,
+            ano_escolar_tabla(ano_escolar),
+            modalidades_tabla(modalidad),
+            titulo_tabla(*),
+            grados_tabla(grado),
+            formas_evaluacion_tabla(id_forma_evaluacion, forma_evaluacion),
+            ord_eval:ordenanzas_tabla!fk_oeg_ordenanza(id_forma_evaluacion, ordenanza, minimo_aprobatorio, formas_evaluacion_tabla(forma_evaluacion)),
+            ord_curr:ordenanzas_tabla!fk_oeg_ordenanza_curricular(ordenanza)
+        `)
+        .eq('activo', true);
+
+    if (id_ano) query = query.eq('id_ano', id_ano);
+    const { data, error } = await query.order('id_asignacion_ordenanza', { ascending: false });
+    if (error) throw error;
+    return data || [];
 }
 
 async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo, id_grado }) {
     const { data, error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
         .select(`
-            id_ordenanza, id_ordenanza_curricular, minimo_aprobatorio,
+            id_ordenanza, id_ordenanza_curricular, id_forma_evaluacion, minimo_aprobatorio,
+            formas_evaluacion_tabla ( id_forma_evaluacion, forma_evaluacion ),
             ordenanzas_tabla!fk_oeg_ordenanza (
                 id_ordenanza, ordenanza, descripcion, id_forma_evaluacion, minimo_aprobatorio,
                 formas_evaluacion_tabla ( id_forma_evaluacion, forma_evaluacion )
@@ -74,13 +183,18 @@ async function obtenerOrdenanzaEvaluacionGrado({ id_ano, id_modalidad, id_titulo
     if (!data?.length) return null;
 
     const base = data[0].ordenanzas_tabla;
+    const idFormaFinal = data[0].id_forma_evaluacion ?? base.id_forma_evaluacion;
+    const formaObjFinal = data[0].formas_evaluacion_tabla || base.formas_evaluacion_tabla;
     const minimoFinal = data[0].minimo_aprobatorio ?? base.minimo_aprobatorio ?? 70;
+
     const evaluaciones = [...new Set(data.map(d => d.ordenanzas_tabla?.ordenanza).filter(Boolean))];
     const curriculares = [...new Set(data.map(d => d.ord_curr?.ordenanza).filter(Boolean))];
 
     return {
         ...base,
         ordenanza: evaluaciones.join(' / '),
+        id_forma_evaluacion: idFormaFinal,
+        formas_evaluacion_tabla: formaObjFinal,
         minimo_aprobatorio: Number(minimoFinal),
         ordenanzas_curriculares_texto: curriculares.join(' / ')
     };
@@ -152,7 +266,6 @@ async function obtenerEstudiantesYNotasVertical({ id_ano, id_modalidad, id_titul
     return inscritos.map(est => ({ ...est, registro: mapa.get(est.id_inscripcion) || null }));
 }
 
-
 async function guardarNotasVerticalBD(listaEstudiantes) {
     // 1. Guardar/actualizar encabezados
     const encabezadosPayload = listaEstudiantes.map(e => e.encabezado);
@@ -219,8 +332,6 @@ async function guardarNotasVerticalBD(listaEstudiantes) {
     }
 }
 
-
-
 async function obtenerOrdenanzasPorTipo(palabraClave) {
     const { data, error } = await supabaseClient
         .from('ordenanzas_tabla')
@@ -247,26 +358,6 @@ async function obtenerOrdenanzasPorTipo(palabraClave) {
     return filtradas.length > 0 ? filtradas : (data || []);
 }
 
-async function obtenerAsignacionesOrdenanzaEval(id_ano) {
-    let query = supabaseClient
-        .from('ordenanzas_evaluacion_grado_tabla')
-        .select(`
-            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado, id_ordenanza, id_ordenanza_curricular, minimo_aprobatorio,
-            ano_escolar_tabla(ano_escolar),
-            modalidades_tabla(modalidad),
-            titulo_tabla(*),
-            grados_tabla(grado),
-            ord_eval:ordenanzas_tabla!fk_oeg_ordenanza(ordenanza, minimo_aprobatorio, formas_evaluacion_tabla(forma_evaluacion)),
-            ord_curr:ordenanzas_tabla!fk_oeg_ordenanza_curricular(ordenanza)
-        `)
-        .eq('activo', true);
-
-    if (id_ano) query = query.eq('id_ano', id_ano);
-    const { data, error } = await query.order('id_asignacion_ordenanza', { ascending: false });
-    if (error) throw error;
-    return data || [];
-}
-
 async function guardarAsignacionOrdenanzaEvalBD(datos) {
     const { data, error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
@@ -277,7 +368,6 @@ async function guardarAsignacionOrdenanzaEvalBD(datos) {
     return data;
 }
 
-
 async function eliminarAsignacionOrdenanzaEvalBD(id) {
     const { error } = await supabaseClient
         .from('ordenanzas_evaluacion_grado_tabla')
@@ -286,32 +376,6 @@ async function eliminarAsignacionOrdenanzaEvalBD(id) {
 
     if (error) throw error;
 }
-
-async function obtenerOfertasConfiguradasPorAno(id_ano) {
-    const { data, error } = await supabaseClient
-        .from('ordenanzas_evaluacion_grado_tabla')
-        .select(`
-            id_asignacion_ordenanza, id_ano, id_modalidad, id_titulo, id_grado,
-            grados_tabla ( id_grado, grado ),
-            modalidades_tabla ( id_modalidad, modalidad ),
-            titulo_tabla ( * )
-        `)
-        .match({ id_ano, activo: true })
-        .order('id_grado', { ascending: true });
-
-    if (error) throw error;
-
-    const ofertasUnicas = new Map();
-    (data || []).forEach(o => {
-        const clave = `${o.id_grado}|${o.id_modalidad}|${o.id_titulo}`;
-        if (!ofertasUnicas.has(clave)) {
-            ofertasUnicas.set(clave, o);
-        }
-    });
-
-    return Array.from(ofertasUnicas.values());
-}
-
 
 // =====================================================
 // CONFIGURACIÓN: PLANTILLAS Y CONTROL DE PERÍODOS

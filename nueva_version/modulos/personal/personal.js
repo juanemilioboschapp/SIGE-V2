@@ -527,7 +527,22 @@ function configurarBuscadorCentroNombramiento() {
 
 async function inicializarPersonal() {
   configurarEventosPersonal();
+
+  if (typeof activarFormatoNombrePropio === 'function') {
+    activarFormatoNombrePropio([
+      'txtPrimerNombreEmp',
+      'txtSegundoNombreEmp',
+      'txtPrimerApellidoEmp',
+      'txtSegundoApellidoEmp',
+      'txtCalleEmp',
+      'txtCiudadFormacionEmp',
+      'txtInstitucionPostgrado',
+      'txtCiudadPostgrado'
+    ]);
+  }
+
   await cargarCatalogosPersonal();
   await cargarListadoPersonal();
 }
+
 

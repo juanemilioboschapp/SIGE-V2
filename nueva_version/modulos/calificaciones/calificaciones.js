@@ -1,11 +1,14 @@
 let ordenanzaActualCalif = null;
 let plantillaCamposCalif = [];
 let estudiantesNotasActual = [];
+let ctxDocenteCalif = null;
+let todasSeccionesCalif = [];
 
 function llenarComboCalif(id, lista, campoId, campoTexto) {
     const cmb = document.getElementById(id);
+    if (!cmb) return;
     cmb.innerHTML = '<option value="">Seleccione...</option>';
-    lista.forEach(item => {
+    (lista || []).forEach(item => {
         const texto = typeof campoTexto === 'function' ? campoTexto(item) : item[campoTexto];
         cmb.innerHTML += `<option value="${item[campoId]}">${texto}</option>`;
     });
@@ -14,19 +17,38 @@ function llenarComboCalif(id, lista, campoId, campoTexto) {
 async function inicializarCalificaciones() {
     try {
         const filtros = await obtenerFiltrosBaseCalificaciones();
+        ctxDocenteCalif = filtros.ctxDocente;
+        todasSeccionesCalif = filtros.secciones;
+
         llenarComboCalif('cmbCalifAno', filtros.anos, 'id_ano', 'ano_escolar');
         llenarComboCalif('cmbCalifSeccion', filtros.secciones, 'id_seccion', 'seccion');
 
         document.getElementById('cmbCalifAno').addEventListener('change', cargarOfertasDelAnoCalif);
         document.getElementById('cmbCalifOferta').addEventListener('change', manejarCambioContextoCalif);
-        document.getElementById('cmbCalifSeccion').addEventListener('change', cargarMatrizCalificaciones);
+        document.getElementById('cmbCalifSeccion').addEventListener('change', async () => {
+            const ctx = obtenerContextoFiltrosCalif();
+            if (ctx.id_ano && ctx.id_grado && ctx.id_modalidad && ctx.id_titulo) {
+                const componentes = await obtenerComponentesGrado(ctx, ctxDocenteCalif);
+                llenarComboCalif('cmbCalifComponente', componentes, 'id_componente', c => c.componentes_curriculares_tabla.componente);
+            }
+            await cargarMatrizCalificaciones();
+        });
         document.getElementById('cmbCalifComponente').addEventListener('change', cargarMatrizCalificaciones);
 
         document.getElementById('cmbCalifSemestre').addEventListener('change', async () => {
+            const cmbComp = document.getElementById('cmbCalifComponente');
+            const idComponentePrevio = cmbComp.value;
+
             const ctx = obtenerContextoFiltrosCalif();
-            const componentes = await obtenerComponentesGrado(ctx);
+            const componentes = await obtenerComponentesGrado(ctx, ctxDocenteCalif);
             llenarComboCalif('cmbCalifComponente', componentes, 'id_componente', c => c.componentes_curriculares_tabla.componente);
-            ocultarTablasCalificaciones();
+
+            if (idComponentePrevio && Array.from(cmbComp.options).some(opt => opt.value === idComponentePrevio)) {
+                cmbComp.value = idComponentePrevio;
+                await cargarMatrizCalificaciones();
+            } else {
+                ocultarTablasCalificaciones();
+            }
         });
 
         document.getElementById('btnGuardarCalificaciones').addEventListener('click', guardarCalificacionesMatriz);
@@ -51,7 +73,7 @@ async function cargarOfertasDelAnoCalif() {
     if (!idAno) return;
 
     try {
-        const ofertas = await obtenerOfertasConfiguradasPorAno(idAno);
+        const ofertas = await obtenerOfertasConfiguradasPorAno(idAno, ctxDocenteCalif);
         ofertas.forEach(o => {
             const grado = o.grados_tabla?.grado || '';
             const mod = o.modalidades_tabla?.modalidad || '';
@@ -64,33 +86,34 @@ async function cargarOfertasDelAnoCalif() {
     }
 }
 
-function obtenerContextoFiltrosCalif() {
-    const ofertaVal = document.getElementById('cmbCalifOferta').value || '';
-    const [id_grado, id_modalidad, id_titulo] = ofertaVal.split('|').map(Number);
-    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
-    const esSemestral = forma.includes('SEMEST');
-
-    return {
-        id_ano: Number(document.getElementById('cmbCalifAno').value) || null,
-        id_grado: id_grado || null,
-        id_modalidad: id_modalidad || null,
-        id_titulo: id_titulo || null,
-        id_seccion: Number(document.getElementById('cmbCalifSeccion').value) || null,
-        id_componente: Number(document.getElementById('cmbCalifComponente').value) || null,
-        numero_semestre: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : null,
-        ciclo: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : 0
-    };
-}
-
 async function manejarCambioContextoCalif() {
-
     ordenanzaActualCalif = null;
     const ctx = obtenerContextoFiltrosCalif();
     ocultarTablasCalificaciones();
-   document.getElementById('badgeMinimoAprobatorio').textContent = 'Mínimo aprobatorio: --';
-   
+    document.getElementById('badgeMinimoAprobatorio').textContent = 'Mínimo aprobatorio: --';
     document.getElementById('barraSubfiltrosCalif').style.display = 'none';
     document.getElementById('cmbCalifComponente').innerHTML = '<option value="">Seleccione...</option>';
+
+    // Filtrar secciones disponibles según el contexto del docente y el curso elegido
+    let seccionesDisponibles = todasSeccionesCalif;
+    if (ctxDocenteCalif?.esDocenteRestringido) {
+        if (ctx.id_ano && ctx.id_grado && ctx.id_modalidad && ctx.id_titulo) {
+            const idsSecCurso = new Set(
+                ctxDocenteCalif.asignaciones
+                    .filter(a =>
+                        Number(a.id_ano) === Number(ctx.id_ano) &&
+                        Number(a.id_grado) === Number(ctx.id_grado) &&
+                        Number(a.id_modalidad) === Number(ctx.id_modalidad) &&
+                        Number(a.id_titulo || 0) === Number(ctx.id_titulo || 0)
+                    )
+                    .map(a => Number(a.id_seccion))
+            );
+            seccionesDisponibles = todasSeccionesCalif.filter(s => idsSecCurso.has(Number(s.id_seccion)));
+        } else {
+            seccionesDisponibles = [];
+        }
+    }
+    llenarComboCalif('cmbCalifSeccion', seccionesDisponibles, 'id_seccion', 'seccion');
 
     if (!ctx.id_ano || !ctx.id_modalidad || !ctx.id_titulo || !ctx.id_grado) return;
 
@@ -121,12 +144,30 @@ async function manejarCambioContextoCalif() {
             ctxComp.numero_semestre = 1;
         }
 
-        const componentes = await obtenerComponentesGrado(ctxComp);
+        const componentes = await obtenerComponentesGrado(ctxComp, ctxDocenteCalif);
         llenarComboCalif('cmbCalifComponente', componentes, 'id_componente', c => c.componentes_curriculares_tabla.componente);
     } catch (e) {
         console.error(e);
         mensajeError('Error al consultar la ordenanza del grado.');
     }
+}
+
+function obtenerContextoFiltrosCalif() {
+    const ofertaVal = document.getElementById('cmbCalifOferta').value || '';
+    const [id_grado, id_modalidad, id_titulo] = ofertaVal.split('|').map(Number);
+    const forma = ordenanzaActualCalif?.formas_evaluacion_tabla?.forma_evaluacion?.toUpperCase() || '';
+    const esSemestral = forma.includes('SEMEST');
+
+    return {
+        id_ano: Number(document.getElementById('cmbCalifAno').value) || null,
+        id_grado: id_grado || null,
+        id_modalidad: id_modalidad || null,
+        id_titulo: id_titulo || null,
+        id_seccion: Number(document.getElementById('cmbCalifSeccion').value) || null,
+        id_componente: Number(document.getElementById('cmbCalifComponente').value) || null,
+        numero_semestre: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : null,
+        ciclo: esSemestral ? (Number(document.getElementById('cmbCalifSemestre').value) || 1) : 0
+    };
 }
 
 function recalcularFilaSemestral(tr) {

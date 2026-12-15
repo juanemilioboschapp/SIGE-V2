@@ -1,7 +1,12 @@
 async function obtenerUsuarios() {
     const { data, error } = await supabaseClient
         .from('usuarios_tabla')
-        .select('id_usuario, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, id_rol, activo, email, roles_tabla(nombre_rol)')
+        .select(`
+            id_usuario, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
+            id_rol, id_personal, activo, email,
+            roles_tabla ( nombre_rol ),
+            personal_tabla!usuarios_tabla_id_personal_fkey ( id_personal, primer_nombre_empleado, primer_apellido_empleado )
+        `)
         .order('primer_apellido', { ascending: true });
 
     if (error) {
@@ -11,6 +16,20 @@ async function obtenerUsuarios() {
     return data || [];
 }
 
+
+async function obtenerPersonalActivoParaUsuario() {
+    const { data, error } = await supabaseClient
+        .from('personal_tabla')
+        .select('id_personal, primer_nombre_empleado, segundo_nombre_empleado, primer_apellido_empleado, segundo_apellido_empleado, correo_institucional, correo_personal')
+        .eq('personal_activo', true)
+        .order('primer_apellido_empleado', { ascending: true });
+
+    if (error) {
+        console.error('Error al obtener personal:', error);
+        return [];
+    }
+    return data || [];
+}
 
 async function obtenerRolesActivos() {
     const { data, error } = await supabaseClient
@@ -83,3 +102,4 @@ window.obtenerUsuarios = obtenerUsuarios;
 window.obtenerRolesActivos = obtenerRolesActivos;
 window.crearUsuarioSistema = crearUsuarioSistema;
 window.actualizarUsuarioSistema = actualizarUsuarioSistema;
+window.obtenerPersonalActivoParaUsuario = obtenerPersonalActivoParaUsuario;
