@@ -1,0 +1,41 @@
+<div class="container-fluid py-2">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white py-2">
+            <h6 class="mb-0">
+                <i class="bi bi-list-check me-1"></i> Catálogo de Condición Académica
+            </h6>
+        </div>
+        <div class="card-body py-3">
+            <form id="formCatCondicion" class="row g-2 align-items-end bg-light p-2 rounded border mb-3">
+                <input type="hidden" id="catIdCondicionEdit">
+                <div class="col-md-6">
+                    <label for="catTxtCondicion" class="form-label small fw-bold mb-1">Condición Académica</label>
+                    <input type="text" id="catTxtCondicion" class="form-control form-control-sm" 
+                           placeholder="Ej. Promovido, Reprobado, Traslado..." required>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" id="btnCatGuardar" class="btn btn-primary btn-sm fw-bold">
+                        <i class="bi bi-plus-circle me-1"></i> Guardar
+                    </button>
+                    <button type="button" id="btnCatCancelar" class="btn btn-secondary btn-sm d-none">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+
+            <div class="table-responsive" style="max-height: 410px; overflow-y: auto;">
+                <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th style="width: 70px;" class="text-center">ID</th>
+                            <th>Condición Académica</th>
+                            <th style="width: 110px;" class="text-center">Estado</th>
+                            <th style="width: 120px;" class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCatCondicion"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
