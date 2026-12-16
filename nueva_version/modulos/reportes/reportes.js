@@ -11,7 +11,8 @@ async function abrirModalReporte(tipoReporte) {
         estadistica_sexo: 'Estadística de Matrícula por Sexo (Hembras / Varones)',
         estadistica_nacionalidad: 'Distribución de Estudiantes por Nacionalidad',
         estadistica_edades: 'Edades de Estudiantes por Grado y Sección',
-        documentos_pendientes: 'Listado de Estudiantes con Documentos Pendientes'
+        documentos_pendientes: 'Listado de Estudiantes con Documentos Pendientes',
+        registro_grado: 'Datos de los estudiantes para el registro de grado'
     };
 
     document.getElementById('tituloModalReporte').textContent = titulos[tipoReporte] || 'Reporte';
@@ -43,6 +44,20 @@ async function abrirModalReporte(tipoReporte) {
     document.getElementById('cmbRepOferta').innerHTML = '<option value="">Todos los grados / ofertas</option>';
     document.getElementById('cmbRepSeccion').value = '';
 
+    const dialog = modalEl.querySelector('.modal-dialog');
+
+    if (dialog) {
+        if (tipoReporte === 'registro_grado') {
+            dialog.classList.remove('modal-xl', 'modal-lg');
+            dialog.style.maxWidth = '98vw';
+            dialog.style.margin = '10px auto';
+        } else {
+            dialog.style.maxWidth = '';
+            dialog.style.margin = '';
+            dialog.classList.add('modal-xl');
+        }
+    }
+
     modal.show();
 }
 
@@ -68,14 +83,18 @@ async function ejecutarGeneracionReporte() {
     const ofertaVal = document.getElementById('cmbRepOferta').value;
     const [id_grado, id_modalidad, id_titulo] = ofertaVal ? ofertaVal.split('|').map(Number) : [null, null, null];
     const id_seccion = Number(document.getElementById('cmbRepSeccion').value) || null;
-
     const area = document.getElementById('areaImpresionReporte');
     area.innerHTML = '<p class="text-center my-3">Cargando datos...</p>';
 
-    try {
-        const promesaDatos = (tipoReporteActual === 'documentos_pendientes')
-            ? obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion })
-            : obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion });
+        try {
+        let promesaDatos;
+        if (tipoReporteActual === 'documentos_pendientes') {
+            promesaDatos = obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion });
+        } else if (tipoReporteActual === 'registro_grado') {
+            promesaDatos = obtenerDatosReporteRegistroGrado({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion });
+        } else {
+            promesaDatos = obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion });
+        }
 
         const [datos, centro] = await Promise.all([
             promesaDatos,
@@ -98,12 +117,16 @@ async function ejecutarGeneracionReporte() {
         } else if (tipoReporteActual === 'documentos_pendientes') {
             area.innerHTML = renderDocumentosPendientesHtml(datos, centro, tituloRep, anoTxt);
         } else if (tipoReporteActual === 'estadistica_edades') {
-            area.innerHTML = renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt);
+            area.innerHTML = renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt, secTxt);
+        } else if (tipoReporteActual === 'registro_grado') {
+            area.innerHTML = renderRegistroGradoHtml(datos, centro, tituloRep, anoTxt);
         } else {
             const cabeceraHtml = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, ofertaTxt, secTxt);
             if (tipoReporteActual === 'estadistica_sexo') area.innerHTML = cabeceraHtml + renderEstadisticaSexoHtml(datos);
             else if (tipoReporteActual === 'estadistica_nacionalidad') area.innerHTML = cabeceraHtml + renderEstadisticaNacionalidadHtml(datos);
         }
+
+
     } catch (e) {
         console.error(e);
         mensajeError('Error al generar el reporte.');
@@ -167,6 +190,26 @@ function armarCabeceraReporteHtml(centro, titulo, ano, oferta, seccion) {
         </div>`;
 }
 
+function ordenarPorNumeroOAlfa(lista, obtenerOrden, obtenerNombre) {
+    return [...lista].sort((a, b) => {
+        const valA = obtenerOrden(a);
+        const valB = obtenerOrden(b);
+        const ordA = valA !== null && valA !== undefined && valA !== '' ? Number(valA) : null;
+        const ordB = valB !== null && valB !== undefined && valB !== '' ? Number(valB) : null;
+
+        // 1. Ambos tienen número de lista asignado -> ordenar numéricamente
+        if (ordA !== null && ordB !== null && ordA !== ordB) {
+            return ordA - ordB;
+        }
+        // 2. El que sí tiene número va primero que el que no tiene
+        if (ordA !== null && ordB === null) return -1;
+        if (ordA === null && ordB !== null) return 1;
+
+        // 3. Si ninguno tiene número (o empatan), ordenar alfabéticamente
+        return obtenerNombre(a).localeCompare(obtenerNombre(b), 'es', { sensitivity: 'base' });
+    });
+}
+
 function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
     // Agrupar por Oferta (Modalidad + Título) + Grado + Sección
     const grupos = new Map();
@@ -194,7 +237,17 @@ function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
         const estiloSalto = esUltimo ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
         const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
 
-        const filas = grupo.lista.map((item, idx) => {
+                const listaOrdenada = ordenarPorNumeroOAlfa(
+            grupo.lista,
+            item => item.numero_orden,
+            item => {
+                const e = item.estudiantes_tabla || {};
+                return [e.primer_apellido, e.segundo_apellido, e.primer_nombre, e.segundo_nombre]
+                    .filter(Boolean).join(' ');
+            }
+        );
+
+        const filas = listaOrdenada.map((item, idx) => {
             const e = item.estudiantes_tabla || {};
             const apellidos = [e.primer_apellido, e.segundo_apellido].filter(Boolean).join(' ');
             const nombres = [e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
@@ -202,7 +255,7 @@ function renderListadoEstudiantesHtml(datos, centro, titulo, anoTxt) {
             const cond = item.condicion_academica_tabla?.condicion_academica || 'Activo';
             const obs = [item.fecha_novedad, item.motivo].filter(Boolean).join(' - ');
             return `<tr>
-                <td class="text-center">${item.numero_orden || idx + 1}</td>
+                <td class="text-center">${item.numero_orden ?? '-'}</td>
                 <td class="text-center">${e.codigo_sigerd || ''}</td>
                 <td>${nombre}</td>
                 <td class="text-center">${(e.sexo || '').toUpperCase()}</td>
@@ -253,18 +306,6 @@ function renderEstadisticaSexoHtml(datos) {
         <tbody>${filas}</tbody>
         <tfoot class="table-light fw-bold text-center"><tr><td class="text-end">TOTAL GENERAL</td><td>${totF}</td><td>${totM}</td><td>${totF + totM}</td></tr></tfoot>
     </table>`;
-}
-
-
-
-
-function validarContenidoReporteListo() {
-    const area = document.getElementById('areaImpresionReporte');
-    if (!area.querySelector('table')) {
-        mensajeAdvertencia('Primero seleccione los filtros y pulse "Generar" para cargar el reporte.');
-        return false;
-    }
-    return true;
 }
 
 function renderEstadisticaNacionalidadHtml(datos) {
@@ -367,6 +408,7 @@ function imprimirReporteModal() {
     if (!validarContenidoReporteListo()) return;
 
     const contenido = document.getElementById('areaImpresionReporte').innerHTML;
+    const tamanoHoja = (tipoReporteActual === 'registro_grado') ? 'legal landscape' : 'letter portrait';
     const ventana = window.open('', '_blank', 'width=980,height=720');
 
     ventana.document.write(`
@@ -400,6 +442,19 @@ function imprimirReporteModal() {
                 tr { page-break-inside: avoid; }
                
                 @media print {
+
+                    .tabla-registro-grado {
+                        min-width: 0 !important;
+                        font-size: 0.56rem !important;
+                        line-height: 1.08 !important;
+                    }
+
+
+                    .tabla-registro-grado th,
+                    .tabla-registro-grado td {
+                        padding: 1.5px 2.5px !important;
+                    }
+
                     * {
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
@@ -408,10 +463,11 @@ function imprimirReporteModal() {
                     .no-print { display: none !important; }
                     .hoja-papel { box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
 
-                    @page {
-                        size: letter portrait;
+                   @page {
+                        size: ${tamanoHoja};
                         margin: 6mm 8mm;
                     }
+
 
                     /* Compactación calibrada para 41+ filas en hoja Carta (11 pulgadas) */
                     .encabezado-institucional {
@@ -478,8 +534,19 @@ function exportarReporteExcel() {
 function exportarReporteWord() {
     if (!validarContenidoReporteListo()) return;
 
-    const esAncho = tipoReporteActual === 'estadistica_nacionalidad';
-    const orientacion = esAncho ? '11.0in 8.5in; mso-page-orientation: landscape;' : '8.5in 11.0in;';
+    let orientacion = '8.5in 11.0in;';
+    let margenWord = '0.45in 0.45in 0.45in 0.45in;';
+    let fuenteTablaWord = '9pt';
+    let paddingCeldaWord = '3px 5px';
+
+    if (tipoReporteActual === 'registro_grado') {
+        orientacion = '14.0in 8.5in; mso-page-orientation: landscape;';
+        margenWord = '0.25in 0.25in 0.25in 0.25in;';
+        fuenteTablaWord = '7pt';
+        paddingCeldaWord = '2px 3px';
+    } else if (tipoReporteActual === 'estadistica_nacionalidad') {
+        orientacion = '11.0in 8.5in; mso-page-orientation: landscape;';
+    }
 
     const contenido = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://w3.org">
@@ -488,14 +555,14 @@ function exportarReporteWord() {
             <style>
                 @page WordSection1 {
                     size: ${orientacion}
-                    margin: 0.45in 0.45in 0.45in 0.45in;
-                    mso-header-margin: 0.25in;
-                    mso-footer-margin: 0.25in;
+                    margin: ${margenWord}
+                    mso-header-margin: 0.20in;
+                    mso-footer-margin: 0.20in;
                 }
                 div.WordSection1 { page: WordSection1; }
                 body { font-family: Arial, sans-serif; font-size: 10pt; margin: 0; }
-                table { border-collapse: collapse; width: 100%; }
-                th, td { border: 1px solid #333333; padding: 3px 5px; font-size: 9pt; }
+                table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+                th, td { border: 1px solid #333333; padding: ${paddingCeldaWord}; font-size: ${fuenteTablaWord}; word-wrap: break-word; }
                 .encabezado-institucional table, .encabezado-institucional td { border: none !important; }
             </style>
         </head>
@@ -520,22 +587,39 @@ function descargarArchivoBlob(blob, nombre) {
 
 //Reporte de edades
 
-function calcularEdadAnios(fechaNacStr) {
+function obtenerAnoReferenciaEscolar(anoTxt) {
+    // Busca todos los años de 4 dígitos en "2016-2017" y toma el último (2017)
+    const coincidencias = String(anoTxt || '').match(/\d{4}/g);
+    if (coincidencias && coincidencias.length > 0) {
+        return Number(coincidencias[coincidencias.length - 1]);
+    }
+    return new Date().getFullYear();
+}
+
+function calcularEdadAnios(fechaNacStr, anoReferencia = null) {
     if (!fechaNacStr) return null;
-    const hoy = new Date();
     const nac = new Date(fechaNacStr + 'T00:00:00');
+    if (isNaN(nac.getTime())) return null;
+
+    if (anoReferencia) {
+        // Edad cumplida durante el año final del período escolar (ej. 2017 - 2003 = 14)
+        return anoReferencia - nac.getFullYear();
+    }
+
+    const hoy = new Date();
     let edad = hoy.getFullYear() - nac.getFullYear();
     const mes = hoy.getMonth() - nac.getMonth();
     if (mes < 0 || (mes === 0 && hoy.getDate() < nac.getDate())) edad--;
     return edad;
 }
 
-function agruparDatosEdades(datos) {
+
+function agruparDatosEdades(datos, anoReferencia) {
     const grupos = new Map();
 
     datos.forEach(reg => {
         const est = reg.estudiantes_tabla;
-        const edad = calcularEdadAnios(est?.fecha_nacimiento);
+        const edad = calcularEdadAnios(est?.fecha_nacimiento, anoReferencia);
         if (edad === null || edad < 0) return;
 
         const sexo = (est?.sexo || '').toUpperCase().startsWith('F') ? 'F' : 'M';
@@ -574,14 +658,15 @@ function agruparDatosEdades(datos) {
     return Array.from(grupos.values());
 }
 
-function renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt) {
-    const grupos = agruparDatosEdades(datos);
+function renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt, secTxt = 'Todas') {
+    const anoReferencia = obtenerAnoReferenciaEscolar(anoTxt);
+    const grupos = agruparDatosEdades(datos, anoReferencia);
     if (!grupos.length) return '<p class="text-center text-muted my-3">Sin fechas de nacimiento válidas.</p>';
 
     return grupos.map((g, idx) => {
         const edades = Array.from(g.edadesSet).sort((a, b) => a - b);
         const areaTxt = g.titulo && g.titulo !== g.modalidad ? `${g.modalidad} - ${g.titulo}` : g.modalidad;
-        const cabecera = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, `${g.grado} | ${areaTxt}`, 'Todas / Filtrada');
+        const cabecera = armarCabeceraReporteHtml(centro, tituloRep, anoTxt, `${g.grado} | ${areaTxt}`, secTxt);
         const salto = idx > 0 ? 'style="page-break-before: always; margin-top: 24px;"' : '';
 
         const filasSecciones = Array.from(g.secciones.entries())
@@ -625,73 +710,243 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
         const m = item.modalidades_tabla?.modalidad || '';
         const t = item.titulo_tabla?.titulo || '';
         const s = item.secciones_tabla?.seccion || 'Sin Sección';
-        const clave = `${g}|${m}|${t}|${s}`;
+        const claveCurso = `${g}|${m}|${t}|${s}`;
 
-        if (!grupos.has(clave)) {
-            grupos.set(clave, {
+        const e = item.estudiantes_tabla || {};
+        // Filtrar SOLO documentos pendientes que sean OBLIGATORIOS
+        const docsObligPendientes = (e.documentos_depositados_tabla || []).filter(
+            doc => doc.pendiente && doc.catalogo_documentos_tabla?.obligatorio === true
+        );
+
+        if (!docsObligPendientes.length) return;
+
+        if (!grupos.has(claveCurso)) {
+            grupos.set(claveCurso, {
                 oferta: [g, m, t].filter(Boolean).join(' - '),
                 seccion: s,
-                filas: []
+                columnasDocs: new Map(), // id_documento -> nombre_documento
+                estudiantes: []
             });
         }
 
-        const e = item.estudiantes_tabla || {};
+        const grupo = grupos.get(claveCurso);
         const apellidos = [e.primer_apellido, e.segundo_apellido].filter(Boolean).join(' ');
         const nombres = [e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
         const nombreCompleto = [apellidos, nombres].filter(Boolean).join(', ');
 
-        (e.documentos_depositados_tabla || []).forEach(doc => {
-            if (doc.pendiente) {
-                grupos.get(clave).filas.push({
-                    noOrden: item.numero_orden || '',
-                    sigerd: e.codigo_sigerd || '',
-                    nombre: nombreCompleto,
-                    documento: doc.catalogo_documentos_tabla?.nombre_documento || 'Documento',
-                    obligatorio: doc.catalogo_documentos_tabla?.obligatorio ? 'Obligatorio' : 'Opcional',
-                    observacion: doc.observacion || ''
-                });
-            }
+        const pendientesIds = new Set();
+        const observaciones = [];
+
+        docsObligPendientes.forEach(doc => {
+            const nomDoc = (doc.catalogo_documentos_tabla?.nombre_documento || 'Documento').trim();
+            const claveDoc = nomDoc.toLowerCase(); // Clave única por nombre de documento
+            grupo.columnasDocs.set(claveDoc, nomDoc);
+            pendientesIds.add(claveDoc);
+            if (doc.observacion) observaciones.push(`${nomDoc}: ${doc.observacion}`);
+        });
+
+
+        grupo.estudiantes.push({
+            noOrden: item.numero_orden,
+            sigerd: e.codigo_sigerd || '',
+            nombre: nombreCompleto,
+            pendientesIds,
+            observacion: observaciones.join(' | ')
         });
     });
 
-    const bloques = Array.from(grupos.values()).filter(b => b.filas.length > 0);
-
+    const bloques = Array.from(grupos.values()).filter(b => b.estudiantes.length > 0);
+    if (!bloques.length) {
+        return `${armarCabeceraReporteHtml(centro, titulo, anoTxt, 'Filtros seleccionados', '')}
+                <p class="text-center text-success fw-semibold my-4">No hay estudiantes con documentos obligatorios pendientes.</p>`;
+    }
     return bloques.map((grupo, idxGrupo) => {
         const esUltimo = idxGrupo === bloques.length - 1;
         const estiloSalto = esUltimo ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
         const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
 
-        const filasHtml = grupo.filas.map((f, idx) => `
-            <tr>
-                <td class="text-center">${f.noOrden || idx + 1}</td>
-                <td class="text-center">${f.sigerd}</td>
-                <td>${f.nombre}</td>
-                <td class="fw-semibold">${f.documento}</td>
-                <td class="text-center">${f.obligatorio}</td>
-                <td class="small">${f.observacion}</td>
-            </tr>
-        `).join('');
+        const listaCols = Array.from(grupo.columnasDocs.entries()); // [[idDoc, nomDoc], ...]
+        const estudiantesOrdenados = ordenarPorNumeroOAlfa(
+            grupo.estudiantes,
+            est => est.noOrden,
+            est => est.nombre
+        );
+
+        const thDocumentos = listaCols.map(([, nomDoc]) =>
+            `<th style="width: 110px; font-size: 0.76rem; line-height: 1.1;">${nomDoc}</th>`
+        ).join('');
+
+        const filasHtml = estudiantesOrdenados.map((est, idx) => {
+            const celdasDocs = listaCols.map(([idDoc]) => {
+                const falta = est.pendientesIds.has(idDoc);
+                return `<td class="text-center fw-bold ${falta ? 'text-danger' : ''}">${falta ? '✗' : ''}</td>`;
+            }).join('');
+
+            return `
+                <tr>
+                    <td class="text-center">${est.noOrden || idx + 1}</td>
+                    <td class="text-center">${est.sigerd}</td>
+                    <td>${est.nombre}</td>
+                    ${celdasDocs}
+                    <td class="text-center fw-bold">${est.pendientesIds.size}</td>
+                    <td class="small">${est.observacion}</td>
+                </tr>`;
+        }).join('');
 
         return `
             <div class="bloque-reporte-curso" style="${estiloSalto}">
                 ${cabecera}
-                <table class="table table-sm table-bordered" style="font-size: 0.82rem;">
+                <table class="table table-sm table-bordered align-middle" style="font-size: 0.82rem;">
                     <thead class="table-light text-center">
                         <tr>
-                            <th style="width: 45px;">No.</th>
-                            <th style="width: 120px;">Código SIGERD</th>
+                            <th style="width: 42px;">No.</th>
+                            <th style="width: 115px;">Código SIGERD</th>
                             <th>Estudiante</th>
-                            <th>Documento Pendiente</th>
-                            <th style="width: 95px;">Requisito</th>
+                            ${thDocumentos}
+                            <th style="width: 55px;">Faltan</th>
                             <th>Observación</th>
                         </tr>
                     </thead>
                     <tbody>${filasHtml}</tbody>
                 </table>
-                <div class="small text-end text-muted mt-1">Total documentos pendientes en esta sección: <strong>${grupo.filas.length}</strong></div>
+                <div class="small text-end text-muted mt-1">
+                    Estudiantes con documentos obligatorios pendientes: <strong>${estudiantesOrdenados.length}</strong>
+                </div>
             </div>`;
     }).join('');
 }
+
+function renderRegistroGradoHtml(datos, centro, titulo, anoTxt) {
+    const anoRef = obtenerAnoReferenciaEscolar(anoTxt);
+    const grupos = new Map();
+
+    datos.forEach(item => {
+        const g = item.grados_tabla?.grado || 'Sin Grado';
+        const m = item.modalidades_tabla?.modalidad || '';
+        const t = item.titulo_tabla?.titulo || '';
+        const s = item.secciones_tabla?.seccion || 'Sin Sección';
+        const clave = `${g}|${m}|${t}|${s}`;
+
+        if (!grupos.has(clave)) {
+            grupos.set(clave, { oferta: [g, m, t].filter(Boolean).join(' - '), seccion: s, lista: [] });
+        }
+        grupos.get(clave).lista.push(item);
+    });
+
+    const fmtTel = tel => {
+        const d = String(tel || '').replace(/\D/g, '');
+        return d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3') : (tel || '');
+    };
+    const fmtNombreTutor = t => t ? [t.primer_nombre, t.segundo_nombre, t.primer_apellido, t.segundo_apellido].filter(Boolean).join(' ') : '';
+
+    return Array.from(grupos.values()).map((grupo, idxGrupo, arr) => {
+        const estiloSalto = idxGrupo === arr.length - 1 ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
+        const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
+        const listaOrdenada = ordenarPorNumeroOAlfa(
+            grupo.lista,
+            item => item.numero_orden,
+            item => {
+                const e = item.estudiantes_tabla || {};
+                return [e.primer_apellido, e.segundo_apellido, e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
+            }
+        );
+
+            const filas = listaOrdenada.map((item, idx) => {
+            const e = item.estudiantes_tabla || {};
+            const apellidos = [e.primer_apellido, e.segundo_apellido].filter(Boolean).join(' ');
+            const nombres = [e.primer_nombre, e.segundo_nombre].filter(Boolean).join(' ');
+            const nombreEst = [apellidos, nombres].filter(Boolean).join(', ');
+            const fNac = e.fecha_nacimiento ? e.fecha_nacimiento.split('-').reverse().join('/') : '';
+            const edad = calcularEdadAnios(e.fecha_nacimiento, anoRef) ?? '';
+            const cedula = e.cedula ? e.cedula.replace(/(\d{3})(\d{7})(\d{1})/, '$1-$2-$3') : (e.pasaporte || '');
+
+            // Tutores y Dirección
+            const tuts = item.tutores_lista || [];
+            const relPadre = tuts.find(x => (x.parentesco_tabla?.parentesco || '').toLowerCase().includes('padre'));
+            const relMadre = tuts.find(x => (x.parentesco_tabla?.parentesco || '').toLowerCase().includes('madre'));
+            const relTutor = tuts.find(x => x.es_tutor_legal && x !== relPadre && x !== relMadre)
+                || tuts.find(x => x !== relPadre && x !== relMadre);
+            const relDir = tuts.find(x => x.es_contacto_principal) || relMadre || relPadre || tuts[0];
+            const td = relDir?.tutores_tabla;
+            const direccion = td ? [
+                td.calle ? `Calle ${td.calle}` : '',
+                td.no_casa ? `No. ${td.no_casa}` : '',
+                td.sectores_tabla?.sector || td.barrio || '',
+                td.municipios_tabla?.municipio || ''
+            ].filter(Boolean).join('. ') : '';
+
+            // Salud (SI / NO + Otro)
+            const enfs = item.enfermedades_lista || [];
+            const tieneEnf = clave => enfs.some(x => (x.enfermedades_tabla?.enfermedad || '').toLowerCase().includes(clave));
+            const otrasMarcadas = enfs
+                .filter(x => !['alerg', 'asma', 'hepatitis', 'falcemia'].some(k => (x.enfermedades_tabla?.enfermedad || '').toLowerCase().includes(k)))
+                .map(x => [x.enfermedades_tabla?.enfermedad, x.observacion].filter(Boolean).join(': '));
+            const otroSalud = [e.otras_enfermedades, ...otrasMarcadas].filter(Boolean).join('; ');
+
+            return `<tr>
+                <td class="text-center">${item.numero_orden || idx + 1}</td>
+                <td>${nombreEst}</td>
+                <td class="text-center">${(e.sexo || '').toUpperCase()}</td>
+                <td class="text-center">${fNac}</td>
+                <td class="text-center">${e.libro || ''}</td>
+                <td class="text-center">${e.folio || ''}</td>
+                <td class="text-center">${edad}</td>
+                <td class="text-center" style="white-space:nowrap;">${cedula}</td>
+                <td>${direccion}</td>
+                <td class="text-center">${tieneEnf('alerg') ? 'SI' : 'NO'}</td>
+                <td class="text-center">${tieneEnf('asma') ? 'SI' : 'NO'}</td>
+                <td class="text-center">${tieneEnf('hepatitis') ? 'SI' : 'NO'}</td>
+                <td class="text-center">${tieneEnf('falcemia') ? 'SI' : 'NO'}</td>
+                <td>${otroSalud}</td>
+                <td>${fmtNombreTutor(relPadre?.tutores_tabla)}</td>
+                <td style="white-space:nowrap;">${fmtTel(relPadre?.tutores_tabla?.telefono_celular)}</td>
+                <td>${fmtNombreTutor(relMadre?.tutores_tabla)}</td>
+                <td style="white-space:nowrap;">${fmtTel(relMadre?.tutores_tabla?.telefono_celular)}</td>
+                <td>${fmtNombreTutor(relTutor?.tutores_tabla)}</td>
+                <td style="white-space:nowrap;">${fmtTel(relTutor?.tutores_tabla?.telefono_celular)}</td>
+                <td class="fw-semibold">${item.condicion_anterior_resuelta}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+            <div class="bloque-reporte-curso" style="${estiloSalto}">
+                ${cabecera}
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle tabla-registro-grado" style="width: 100%; min-width: 1880px; table-layout: fixed; font-size: 0.72rem; line-height: 1.15; word-wrap: break-word;">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th style="width: 2.2%;">No</th>
+                                <th style="width: 10.5%;">Nombre</th>
+                                <th style="width: 2.3%;">Sexo</th>
+                                <th style="width: 5.0%;">Fecha Nac.</th>
+                                <th style="width: 3.4%;">Libro</th>
+                                <th style="width: 3.0%;">Folio</th>
+                                <th style="width: 2.4%;">Edad</th>
+                                <th style="width: 6.4%;">Cédula</th>
+                                <th style="width: 11.5%;">Dirección</th>
+                                <th style="width: 2.8%;">Alér.</th>
+                                <th style="width: 2.6%;">Asma</th>
+                                <th style="width: 3.0%;">Hep.</th>
+                                <th style="width: 2.8%;">Falc.</th>
+                                <th style="width: 5.2%;">Otro</th>
+                                <th style="width: 8.8%;">Nombre Padre</th>
+                                <th style="width: 5.8%;">Cel. Padre</th>
+                                <th style="width: 8.8%;">Nombre Madre</th>
+                                <th style="width: 5.8%;">Cel. Madre</th>
+                                <th style="width: 8.5%;">Nombre Tutor</th>
+                                <th style="width: 5.8%;">Cel. Tutor</th>
+                                <th style="width: 5.4%;">Cond. Final Ant.</th>
+                            </tr>
+                        </thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+
+
 
 window.abrirModalReporte = abrirModalReporte;
 window.imprimirReporteModal = imprimirReporteModal;

@@ -7,7 +7,7 @@ async function obtenerDatosReporteMatricula({ id_ano, id_grado, id_modalidad, id
             secciones_tabla ( id_seccion, seccion ),
             modalidades_tabla ( id_modalidad, modalidad ),
             titulo_tabla ( id_titulo, titulo ),
-            condicion_academica_tabla ( id_condicion_academica, condicion_academica ),
+            condicion_academica_tabla!estudiantes_inscritos_tabla_id_condicion_academica_fkey ( id_condicion_academica, condicion_academica ),
             estudiantes_tabla!inner (
                 id_estudiante, codigo_sigerd, no_expediente, primer_nombre, segundo_nombre,
                 primer_apellido, segundo_apellido, sexo, fecha_nacimiento, cedula,
@@ -174,6 +174,113 @@ async function obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_mo
         }));
 }
 
+async function obtenerDatosReporteRegistroGrado({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
+    let query = supabaseClient
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            id_inscripcion, numero_orden, id_estudiante, id_condicion_academica_anterior,
+            grados_tabla ( id_grado, grado ),
+            secciones_tabla ( id_seccion, seccion ),
+            modalidades_tabla ( id_modalidad, modalidad ),
+            titulo_tabla ( id_titulo, titulo ),
+            condicion_anterior:condicion_academica_tabla!id_condicion_academica_anterior ( condicion_academica ),
+            estudiantes_tabla!inner (
+                id_estudiante, codigo_sigerd, primer_nombre, segundo_nombre,
+                primer_apellido, segundo_apellido, sexo, fecha_nacimiento,
+                cedula, pasaporte, libro, folio, no_acta, ano_acta, otras_enfermedades
+            )
+        `)
+        .eq('id_ano', id_ano)
+        .eq('activo', true)
+        .eq('estudiantes_tabla.activo', true)
+        .order('id_grado', { ascending: true })
+        .order('id_seccion', { ascending: true })
+        .order('numero_orden', { ascending: true, nullsFirst: false });
+
+    if (id_grado) query = query.eq('id_grado', id_grado);
+    if (id_modalidad) query = query.eq('id_modalidad', id_modalidad);
+    if (id_titulo) query = query.eq('id_titulo', id_titulo);
+    if (id_seccion) query = query.eq('id_seccion', id_seccion);
+
+    const { data: actuales, error } = await query;
+    if (error) throw error;
+    if (!actuales || !actuales.length) return [];
+
+    const idsEst = actuales.map(r => r.id_estudiante);
+
+    // Consultar tutores, enfermedades y años escolares en paralelo
+    const [resTutores, resEnf, resAnos] = await Promise.all([
+        supabaseClient
+            .from('estudiantes_tutores_tabla')
+            .select(`
+                id_estudiante, es_contacto_principal, es_tutor_legal,
+                parentesco_tabla ( parentesco ),
+                tutores_tabla (
+                    primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
+                    telefono_celular, calle, no_casa, barrio,
+                    sectores_tabla ( sector ),
+                    municipios_tabla ( municipio )
+                )
+            `)
+            .eq('activo', true)
+            .in('id_estudiante', idsEst),
+        supabaseClient
+            .from('estudiantes_enfermedades_tabla')
+            .select('id_estudiante, observacion, enfermedades_tabla ( enfermedad )')
+            .eq('activo', true)
+            .in('id_estudiante', idsEst),
+        supabaseClient
+            .from('ano_escolar_tabla')
+            .select('id_ano, ano_escolar')
+            .order('ano_escolar', { ascending: false })
+    ]);
+
+    // Agrupar tutores por estudiante
+    const mapaTutores = new Map();
+    (resTutores.data || []).forEach(t => {
+        if (!mapaTutores.has(t.id_estudiante)) mapaTutores.set(t.id_estudiante, []);
+        mapaTutores.get(t.id_estudiante).push(t);
+    });
+
+    // Agrupar enfermedades por estudiante
+    const mapaEnf = new Map();
+    (resEnf.data || []).forEach(e => {
+        if (!mapaEnf.has(e.id_estudiante)) mapaEnf.set(e.id_estudiante, []);
+        mapaEnf.get(e.id_estudiante).push(e);
+    });
+
+    // Buscar año escolar anterior para reinscripciones
+    const anos = resAnos.data || [];
+    const idxActual = anos.findIndex(a => Number(a.id_ano) === Number(id_ano));
+    const idAnoAnterior = (idxActual > -1 && anos[idxActual + 1]) ? anos[idxActual + 1].id_ano : null;
+
+    const mapaCondPrev = new Map();
+    if (idAnoAnterior) {
+        const { data: prevs } = await supabaseClient
+            .from('estudiantes_inscritos_tabla')
+            .select('id_estudiante, cond_final:condicion_academica_tabla!id_condicion_academica ( condicion_academica )')
+            .eq('id_ano', idAnoAnterior)
+            .in('id_estudiante', idsEst);
+
+        (prevs || []).forEach(p => {
+            if (p.cond_final?.condicion_academica) {
+                mapaCondPrev.set(p.id_estudiante, p.cond_final.condicion_academica);
+            }
+        });
+    }
+
+    return actuales.map(reg => ({
+        ...reg,
+        tutores_lista: mapaTutores.get(reg.id_estudiante) || [],
+        enfermedades_lista: mapaEnf.get(reg.id_estudiante) || [],
+        condicion_anterior_resuelta:
+            mapaCondPrev.get(reg.id_estudiante) ||
+            reg.condicion_anterior?.condicion_academica ||
+            ''
+    }));
+}
+
+window.obtenerDatosReporteRegistroGrado = obtenerDatosReporteRegistroGrado;
 window.obtenerOfertasMatriculadasPorAnoReporte = obtenerOfertasMatriculadasPorAnoReporte;
 window.obtenerTodosAnosEscolaresReporte = obtenerTodosAnosEscolaresReporte;
 window.obtenerDatosReporteDocumentosPendientes = obtenerDatosReporteDocumentosPendientes;

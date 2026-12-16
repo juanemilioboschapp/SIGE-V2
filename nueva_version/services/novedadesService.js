@@ -4,7 +4,7 @@ async function obtenerInscritosParaNovedades({ id_ano, id_grado, id_modalidad, i
         .select(`
             id_inscripcion, numero_orden, activo, fecha_novedad, motivo, id_condicion_academica,
             estudiantes_tabla ( id_estudiante, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, cedula, codigo_estudiante ),
-            condicion_academica_tabla ( id_condicion_academica, condicion_academica )
+            condicion_academica_tabla!estudiantes_inscritos_tabla_id_condicion_academica_fkey ( id_condicion_academica, condicion_academica )
         `)
         .eq('id_ano', id_ano)
         .eq('id_grado', id_grado)

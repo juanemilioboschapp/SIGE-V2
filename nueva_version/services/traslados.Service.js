@@ -4,7 +4,7 @@ async function obtenerInscritosTraslados({ id_ano, id_grado, id_modalidad, id_ti
         .select(`
             id_inscripcion, id_estudiante, numero_orden, activo, fecha_novedad, motivo, id_condicion_academica,
             estudiantes_tabla ( id_estudiante, codigo_sigerd, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido ),
-            condicion_academica_tabla ( id_condicion_academica, condicion_academica )
+            condicion_academica_tabla!estudiantes_inscritos_tabla_id_condicion_academica_fkey ( id_condicion_academica, condicion_academica )
         `)
         .eq('id_ano', id_ano)
         .eq('id_grado', id_grado)

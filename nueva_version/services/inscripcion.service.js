@@ -388,14 +388,14 @@ async function obtenerHistorialInscripciones(idEstudiante) {
             secciones_tabla (id_seccion, seccion),
             modalidades_tabla (id_modalidad, modalidad),
             titulo_tabla (id_titulo, titulo),
-            condicion_academica_tabla (id_condicion_academica, condicion_academica)
+            condicion_academica_tabla!estudiantes_inscritos_tabla_id_condicion_academica_fkey (id_condicion_academica, condicion_academica)
         `)
         .eq('id_estudiante', idEstudiante)
         .eq('activo', true)
         .order('id_inscripcion', { ascending: false });
 
-        if (error) throw error;
-        return data;
+    if (error) throw error;
+    return data;
 }
 
 async function existeInscripcionEnAno(idEstudiante, idAno) {
@@ -439,10 +439,19 @@ async function actualizarInscripcionBD(idInscripcion, datosActualizados) {
 
 async function obtenerInscritosPorFiltros({ idAno, idModalidad, idTitulo, idGrado, idSeccion }) {
     let query = supabaseClient
-    .from('estudiantes_inscritos_tabla')
-    .select('*, estudiantes_tabla ( id_estudiante, codigo_sigerd, no_expediente, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, sexo ), grados_tabla (grado), secciones_tabla (seccion), modalidades_tabla (modalidad), titulo_tabla (titulo), condicion_academica_tabla (id_condicion_academica, condicion_academica)')
-    .eq('id_ano', idAno)
-    .eq('activo', true);
+        .from('estudiantes_inscritos_tabla')
+        .select(`
+            *,
+            estudiantes_tabla ( id_estudiante, codigo_sigerd, no_expediente, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, sexo ),
+            grados_tabla (grado),
+            secciones_tabla (seccion),
+            modalidades_tabla (modalidad),
+            titulo_tabla (titulo),
+            condicion_academica_tabla!estudiantes_inscritos_tabla_id_condicion_academica_fkey (id_condicion_academica, condicion_academica)
+        `)
+        .eq('id_ano', idAno)
+        .eq('activo', true);
+
     if (idModalidad) query = query.eq('id_modalidad', idModalidad);
     if (idTitulo) query = query.eq('id_titulo', idTitulo);
     if (idGrado) query = query.eq('id_grado', idGrado);

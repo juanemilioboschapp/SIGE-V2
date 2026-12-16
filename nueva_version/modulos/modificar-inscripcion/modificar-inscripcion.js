@@ -1,5 +1,6 @@
 let listaInscritosModIns = [];
 let anosModIns = [];
+let condicionesModIns = [];
 
 async function inicializarModificarInscripcion() {
     listaInscritosModIns = [];
@@ -31,14 +32,16 @@ function configurarEventosModIns() {
 }
 
 async function cargarCatalogosModIns() {
-    const [anos, grados, secciones, modalidades] = await Promise.all([
+    const [anos, grados, secciones, modalidades, condiciones] = await Promise.all([
         obtenerAnosEscolares(),
         obtenerGrados(),
         obtenerSecciones(),
-        obtenerModalidades()
+        obtenerModalidades(),
+        obtenerCondicionesAcademicasActivas()
     ]);
 
     anosModIns = anos || [];
+    condicionesModIns = condiciones || [];
     const anosActivos = anosModIns.filter(function (a) { return a.activo; });
     const gradosActivos = (grados || []).filter(function (g) { return g.activo; });
     const seccionesActivas = (secciones || []).filter(function (s) { return s.activo; });
@@ -51,6 +54,7 @@ async function cargarCatalogosModIns() {
     llenarSelectModIns('editGradoModIns', gradosActivos, 'id_grado', 'grado', true, 'Seleccione...');
     llenarSelectModIns('editSeccionModIns', seccionesActivas, 'id_seccion', 'seccion', true, 'Seleccione...');
     llenarSelectModIns('editModalidadModIns', modalidadesActivas, 'id_modalidad', 'modalidad', true, 'Seleccione...');
+    llenarSelectModIns('editCondicionAnteriorModIns', condicionesModIns, 'id_condicion_academica', 'condicion_academica', true, 'Seleccione...');
 }
 
 function llenarSelectModIns(idSelect, lista, campoVal, campoTxt, incluirVacio, textoVacio) {
@@ -144,6 +148,13 @@ function abrirModalVerInscripcion(idInscripcion) {
 
     const est = ins.estudiantes_tabla || {};
     const anoObj = anosModIns.find(function (a) { return String(a.id_ano) === String(ins.id_ano); });
+    const condAntObj = condicionesModIns.find(function (c) {
+        return String(c.id_condicion_academica) === String(ins.id_condicion_academica_anterior);
+        });
+    const elVerCondAnt = document.getElementById('verCondicionAnteriorModIns');
+        if (elVerCondAnt) {
+            elVerCondAnt.value = condAntObj ? condAntObj.condicion_academica : 'No registrada (Reinscripción / N/A)';
+        }
 
     document.getElementById('verSigerdModIns').value = est.codigo_sigerd || '';
     document.getElementById('verNombreModIns').value = [est.primer_nombre, est.segundo_nombre, est.primer_apellido, est.segundo_apellido].filter(Boolean).join(' ');
@@ -189,6 +200,7 @@ async function abrirModalEditarInscripcion(idInscripcion) {
 
     await cargarTitulosModalEditModIns();
     document.getElementById('editTituloModIns').value = ins.id_titulo || '';
+    document.getElementById('editCondicionAnteriorModIns').value = ins.id_condicion_academica_anterior || '';
 
     new bootstrap.Modal(document.getElementById('modalEditarInscripcion')).show();
 }
@@ -201,6 +213,7 @@ async function guardarCambioInscripcion() {
         const idSeccion = document.getElementById('editSeccionModIns').value;
         const idModalidad = document.getElementById('editModalidadModIns').value;
         const idTitulo = document.getElementById('editTituloModIns').value;
+        const idCondicionAnterior = document.getElementById('editCondicionAnteriorModIns').value;
 
         if (!idInscripcion || !idGrado || !idSeccion || !idModalidad || !idTitulo) {
             mensajeError('Complete todos los campos obligatorios (*).');
@@ -213,9 +226,11 @@ async function guardarCambioInscripcion() {
                 id_grado: Number(idGrado),
                 id_seccion: Number(idSeccion),
                 id_modalidad: Number(idModalidad),
-                id_titulo: Number(idTitulo)
+                id_titulo: Number(idTitulo),
+                id_condicion_academica_anterior: idCondicionAnterior ? Number(idCondicionAnterior) : null
             })
             .eq('id_inscripcion', Number(idInscripcion));
+
 
         if (error) throw error;
 

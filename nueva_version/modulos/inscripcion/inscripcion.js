@@ -51,7 +51,8 @@ async function inicializarInscripcion() {
         'cmbModalidadIns',
         'cmbTituloIns',
         'cmbGradoIns',
-        'cmbSeccionIns'
+        'cmbSeccionIns',
+        'cmbCondicionAnteriorIns'
     ].forEach(id => hacerSelectBuscable(id));
 
     hacerSelectBuscableRemoto('cmbCentroProcedenciaEst', buscarCentrosEducativosRapido);
@@ -133,7 +134,6 @@ function configurarEventosInscripcion() {
     configurarExclusionDocumentoEstudianteIns();
     configurarExclusionDocumentoTutorIns();
 }
-
 
 async function verificarCedulaTutorAlDigitar() {
     const inpCed = document.getElementById('txtCedulaTutor');
@@ -377,6 +377,8 @@ async function cargarCatalogosAcademicosIns() {
     llenarSelect('cmbModalidadIns', modalidades.filter(m => m.activo), 'id_modalidad', 'modalidad');
     llenarSelect('cmbGradoIns', grados.filter(g => g.activo), 'id_grado', 'grado');
     llenarSelect('cmbSeccionIns', secciones.filter(s => s.activo), 'id_seccion', 'seccion');
+    llenarSelect('cmbCondicionAnteriorIns', condiciones, 'id_condicion_academica', 'condicion_academica');
+
 }
 
 function llenarSelect(idSelect, lista, campoValor, campoTexto) {
@@ -740,6 +742,7 @@ async function guardarInscripcionCompleta() {
             const idTitulo = leerValorCampo('cmbTituloIns');
             const idGrado = leerValorCampo('cmbGradoIns');
             const idSeccion = leerValorCampo('cmbSeccionIns');
+            const idCondicionAnterior = leerValorCampo('cmbCondicionAnteriorIns');
 
             if (!codigoSigerd || !primerNombre || !primerApellido || !sexo || !idNacionalidad) {
                 cambiarPestanaInscripcion('tab-estudiante-btn');
@@ -758,7 +761,7 @@ async function guardarInscripcionCompleta() {
                 return;
             }
 
-            if (!idAno || !idModalidad || !idTitulo || !idGrado || !idSeccion) {
+            if (!idAno || !idModalidad || !idTitulo || !idGrado || !idSeccion || !idCondicionAnterior) {
                 cambiarPestanaInscripcion('tab-matricula-btn');
                 mensajeError('Complete todos los campos obligatorios (*) de la Asignación Académica.');
                 return;
@@ -858,7 +861,8 @@ async function guardarInscripcionCompleta() {
                 id_titulo: Number(idTitulo),
                 id_grado: Number(idGrado),
                 id_seccion: Number(idSeccion),
-                id_condicion_academica: null
+                id_condicion_academica: null,
+                id_condicion_academica_anterior: idCondicionAnterior ? Number(idCondicionAnterior) : null
             };
 
             const dispositivosSeleccionados = [];
