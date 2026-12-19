@@ -702,8 +702,11 @@ function renderEstadisticaEdadesHtml(datos, centro, tituloRep, anoTxt, secTxt = 
     }).join('');
 }
 
-function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
+function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt, catalogoDocsObligatorios = []) {
     const grupos = new Map();
+
+    // Asegurar solo documentos obligatorios activos del catálogo
+    const obligatoriosCatalogo = catalogoDocsObligatorios.filter(d => d.obligatorio === true && d.activo !== false);
 
     datos.forEach(item => {
         const g = item.grados_tabla?.grado || 'Sin Grado';
@@ -713,10 +716,34 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
         const claveCurso = `${g}|${m}|${t}|${s}`;
 
         const e = item.estudiantes_tabla || {};
-        // Filtrar SOLO documentos pendientes que sean OBLIGATORIOS
-        const docsObligPendientes = (e.documentos_depositados_tabla || []).filter(
-            doc => doc.pendiente && doc.catalogo_documentos_tabla?.obligatorio === true
-        );
+        const docsEstudiante = e.documentos_depositados_tabla || [];
+
+        const docsObligPendientes = [];
+
+        // 1. Revisar documentos obligatorios según el catálogo completo
+        if (obligatoriosCatalogo.length > 0) {
+            obligatoriosCatalogo.forEach(catDoc => {
+                const reg = docsEstudiante.find(d => d.id_documento === catDoc.id_documento);
+                
+                // Es pendiente si no existe registro o si existe con pendiente === true
+                if (!reg || reg.pendiente === true) {
+                    docsObligPendientes.push({
+                        nombre_documento: catDoc.nombre_documento,
+                        observacion: reg?.observacion || ''
+                    });
+                }
+            });
+        } else {
+            // Respaldo por si no se pasa el catálogo en la llamada
+            docsEstudiante.forEach(doc => {
+                if (doc.pendiente && doc.catalogo_documentos_tabla?.obligatorio === true) {
+                    docsObligPendientes.push({
+                        nombre_documento: doc.catalogo_documentos_tabla?.nombre_documento || 'Documento',
+                        observacion: doc.observacion || ''
+                    });
+                }
+            });
+        }
 
         if (!docsObligPendientes.length) return;
 
@@ -724,7 +751,7 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
             grupos.set(claveCurso, {
                 oferta: [g, m, t].filter(Boolean).join(' - '),
                 seccion: s,
-                columnasDocs: new Map(), // id_documento -> nombre_documento
+                columnasDocs: new Map(),
                 estudiantes: []
             });
         }
@@ -738,13 +765,12 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
         const observaciones = [];
 
         docsObligPendientes.forEach(doc => {
-            const nomDoc = (doc.catalogo_documentos_tabla?.nombre_documento || 'Documento').trim();
-            const claveDoc = nomDoc.toLowerCase(); // Clave única por nombre de documento
+            const nomDoc = (doc.nombre_documento || 'Documento').trim();
+            const claveDoc = nomDoc.toLowerCase();
             grupo.columnasDocs.set(claveDoc, nomDoc);
             pendientesIds.add(claveDoc);
             if (doc.observacion) observaciones.push(`${nomDoc}: ${doc.observacion}`);
         });
-
 
         grupo.estudiantes.push({
             noOrden: item.numero_orden,
@@ -760,12 +786,15 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
         return `${armarCabeceraReporteHtml(centro, titulo, anoTxt, 'Filtros seleccionados', '')}
                 <p class="text-center text-success fw-semibold my-4">No hay estudiantes con documentos obligatorios pendientes.</p>`;
     }
+
     return bloques.map((grupo, idxGrupo) => {
         const esUltimo = idxGrupo === bloques.length - 1;
         const estiloSalto = esUltimo ? '' : 'page-break-after: always; break-after: page; margin-bottom: 24px;';
         const cabecera = armarCabeceraReporteHtml(centro, titulo, anoTxt, grupo.oferta, grupo.seccion);
 
-        const listaCols = Array.from(grupo.columnasDocs.entries()); // [[idDoc, nomDoc], ...]
+        const listaCols = Array.from(grupo.columnasDocs.entries())
+        .sort((a, b) => a[1].localeCompare(b[1], 'es'));
+
         const estudiantesOrdenados = ordenarPorNumeroOAlfa(
             grupo.estudiantes,
             est => est.noOrden,
@@ -815,6 +844,7 @@ function renderDocumentosPendientesHtml(datos, centro, titulo, anoTxt) {
             </div>`;
     }).join('');
 }
+
 
 function renderRegistroGradoHtml(datos, centro, titulo, anoTxt) {
     const anoRef = obtenerAnoReferenciaEscolar(anoTxt);

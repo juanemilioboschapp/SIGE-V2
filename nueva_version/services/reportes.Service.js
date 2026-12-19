@@ -112,7 +112,7 @@ async function obtenerOfertasMatriculadasPorAnoReporte(id_ano) {
 }
 
 async function obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
-    // 1. Obtener matrícula filtrada usando la misma relación ya probada
+    // 1. Obtener matrícula filtrada
     let queryMat = supabaseClient
         .from('estudiantes_inscritos_tabla')
         .select(`
@@ -142,36 +142,69 @@ async function obtenerDatosReporteDocumentosPendientes({ id_ano, id_grado, id_mo
     if (errMat) throw errMat;
     if (!matriculas || matriculas.length === 0) return [];
 
-    // 2. Consultar documentos pendientes de esos estudiantes
+    // 2. Obtener catálogo de documentos obligatorios activos
+    const { data: docsObligatorios, error: errCat } = await supabaseClient
+        .from('catalogo_documentos_tabla')
+        .select('id_tipo_documento, nombre_documento, obligatorio')
+        .eq('obligatorio', true)
+        .eq('activo', true);
+
+    if (errCat) throw errCat;
+    if (!docsObligatorios || docsObligatorios.length === 0) return [];
+
+    // 3. Consultar TODOS los documentos registrados de esos estudiantes (sin filtrar pendiente=true)
     const idsEstudiantes = matriculas.map(m => m.estudiantes_tabla.id_estudiante);
-    const { data: docsPendientes, error: errDocs } = await supabaseClient
+    const { data: docsRegistrados, error: errDocs } = await supabaseClient
         .from('documentos_depositados_tabla')
-        .select(`
-            id_documento, id_estudiante, id_tipo_documento, pendiente, observacion,
-            catalogo_documentos_tabla ( id_tipo_documento, nombre_documento, obligatorio )
-        `)
-        .eq('pendiente', true)
+        .select('id_documento, id_estudiante, id_tipo_documento, pendiente, observacion')
         .in('id_estudiante', idsEstudiantes);
 
     if (errDocs) throw errDocs;
-    if (!docsPendientes || docsPendientes.length === 0) return [];
 
-    // 3. Agrupar documentos por id_estudiante y devolver solo quienes tienen pendientes
-    const mapaDocs = new Map();
-    docsPendientes.forEach(d => {
-        if (!mapaDocs.has(d.id_estudiante)) mapaDocs.set(d.id_estudiante, []);
-        mapaDocs.get(d.id_estudiante).push(d);
+    // Agrupar registros por id_estudiante -> Map(id_tipo_documento -> registro)
+    const mapaDocsPorEst = new Map();
+    (docsRegistrados || []).forEach(d => {
+        if (!mapaDocsPorEst.has(d.id_estudiante)) {
+            mapaDocsPorEst.set(d.id_estudiante, new Map());
+        }
+        mapaDocsPorEst.get(d.id_estudiante).set(d.id_tipo_documento, d);
     });
 
-    return matriculas
-        .filter(m => mapaDocs.has(m.estudiantes_tabla.id_estudiante))
-        .map(m => ({
-            ...m,
-            estudiantes_tabla: {
-                ...m.estudiantes_tabla,
-                documentos_depositados_tabla: mapaDocs.get(m.estudiantes_tabla.id_estudiante)
+    // 4. Armar lista de pendientes reales por estudiante (sin registro o con pendiente === true)
+    const resultado = [];
+    matriculas.forEach(m => {
+        const idEst = m.estudiantes_tabla.id_estudiante;
+        const regsEst = mapaDocsPorEst.get(idEst) || new Map();
+        const faltantes = [];
+
+        docsObligatorios.forEach(cat => {
+            const reg = regsEst.get(cat.id_tipo_documento);
+            if (!reg || reg.pendiente === true) {
+                faltantes.push({
+                    id_tipo_documento: cat.id_tipo_documento,
+                    pendiente: true,
+                    observacion: reg?.observacion || '',
+                    catalogo_documentos_tabla: {
+                        id_tipo_documento: cat.id_tipo_documento,
+                        nombre_documento: cat.nombre_documento,
+                        obligatorio: true
+                    }
+                });
             }
-        }));
+        });
+
+        if (faltantes.length > 0) {
+            resultado.push({
+                ...m,
+                estudiantes_tabla: {
+                    ...m.estudiantes_tabla,
+                    documentos_depositados_tabla: faltantes
+                }
+            });
+        }
+    });
+
+    return resultado;
 }
 
 async function obtenerDatosReporteRegistroGrado({ id_ano, id_grado, id_modalidad, id_titulo, id_seccion }) {
